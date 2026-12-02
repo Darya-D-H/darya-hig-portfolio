@@ -2,41 +2,68 @@
 /**
  * Hero
  *
- * Home's opening band: eyebrow, one enormous sentence (Darya's own line on
- * quality), her signature beneath it, and two actions, centred, with no
- * image. Nothing else here animates: it is above the fold and holds the
- * LCP element, and a fade-in on the first thing a visitor sees reads as
- * slowness. The signature is the one exception: it writes itself once on
- * load (see Signature). See docs/01-information-architecture.md §2.1.
+ * Home's opening band: Darya's signature drawn in dots, and one small line
+ * naming her role, both inside the page's h1, so it reads "Darya, Software
+ * Developer". Nothing else: no headline, eyebrow or buttons. The band fills
+ * the screen below the nav (min-h-hero, a minimum, never a fixed height).
+ *
+ * lib/hero-dots.ts draws the signature as dots on the canvas, over a faint
+ * grid, and pushes them aside under the pointer. The canvas is decorative
+ * and aria-hidden; the SVG signature stays in the h1 and names it. With
+ * JavaScript the SVG is hidden visually from first paint; without it, or if
+ * the canvas fails, the SVG shows and writes itself. The role line is the
+ * LCP element and never animates. See docs/01-information-architecture.md
+ * §2.1 and docs/04-motion.md §3a.
  *
  * @example
- * <Hero headline="…" />
+ * <Hero />
  */
 import Section from "@/components/layout/Section.astro";
-import Button from "@/components/ui/Button.astro";
-import Eyebrow from "@/components/ui/Eyebrow.astro";
 import Signature from "@/components/ui/Signature.astro";
 import { site } from "@/site.config";
-
-interface Props {
-  headline: string;
-}
-
-const { headline } = Astro.props;
 ---
 
-<Section padding="hero" labelledBy="hero-title">
-  <div class="mx-auto max-w-content-md text-center">
-    <Eyebrow>{site.role}</Eyebrow>
-    <h1 id="hero-title" class="mt-3 text-hero">
-      {headline}
-    </h1>
-    <Signature class="mx-auto mt-6" />
-    <div class="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
-      <Button href="/projects">View projects</Button>
-      <Button variant="plain" href="/contact">
-        Get in touch
-      </Button>
-    </div>
-  </div>
+<Section
+  labelledBy="hero-title"
+  padding="hero"
+  class="relative flex min-h-hero flex-col justify-center overflow-hidden"
+>
+  {/* Hidden until hero-dots.ts starts, so without it there is no canvas. */}
+  <canvas
+    data-hero-canvas
+    hidden
+    aria-hidden="true"
+    class="absolute inset-0 size-full"
+  ></canvas>
+  <h1 id="hero-title" class="relative flex flex-col items-center text-center">
+    {/*
+     * The comma is part of the image's name: browsers put a space between
+     * an image and the text after it, so a separate hidden comma would
+     * read "Darya , Software Developer".
+     */}
+    <Signature label="Darya," class="hero-signature" />
+    <span class="mt-6 text-body text-text-secondary">{site.role}</span>
+  </h1>
 </Section>
+
+<style>
+  /*
+   * Hidden from first paint whenever JavaScript runs, because the canvas
+   * draws it instead; still in the accessibility tree, so it names the h1.
+   * hero-dots.ts removes this class if the canvas cannot start.
+   */
+  /* Global: the SVG is Signature's markup, outside this file's scope. */
+  :global(.js .hero-signature) {
+    opacity: 0;
+  }
+</style>
+
+<script>
+  import { initHeroDots, teardownHeroDots } from "@/lib/hero-dots";
+
+  // Home only: Astro bundles this with the Hero, so no other page loads it.
+  // It runs on every page load (the router may bring Home in later), and
+  // initHeroDots does nothing where there is no hero.
+  document.addEventListener("astro:page-load", initHeroDots);
+  document.addEventListener("astro:before-swap", teardownHeroDots);
+</script>

@@ -319,7 +319,7 @@ Above 1068px the year takes column 1 of a four-column grid, level with the title
 
 ### 4.2a `Signature`
 
-Darya's signature, `darya`, the Home hero's main element (restyle, 2026-12-02): an inline `<svg role="img">`, `--size-signature` (36rem, capped at the container) wide, in primary ink (`currentColor`). It takes a `label` prop: in the hero it sits inside the `<h1>` with the label `Darya`, so the heading reads `Darya, Software Developer`; anywhere else it defaults to `Darya's signature`.
+Darya's signature, `darya`, the Home hero's main element (restyle, 2026-12-02): an inline `<svg role="img">`, `--size-signature` (36rem, capped at the container) wide, in primary ink (`currentColor`). It takes a `label` prop: in the hero it sits inside the `<h1>` with the label `Darya,` (the comma is part of the label, because browsers put a space between an image and the text after it), so the heading reads `Darya, Software Developer`; anywhere else it defaults to `Darya's signature`.
 
 - **The letters** are "darya" set in Yellowtail (Astigmatic, Apache License 2.0) and converted once to filled paths, so no font file is requested. Darya chose this over a hand-drawn SVG (2026-11-24).
 - **The writing** is a mask holding **one continuous pen stroke**, traced by hand over the letters, that never lifts (Darya's call, 2026-11-24: a signature is one cursive stroke, not letters drawn one at a time). It runs through the letters in the order a hand would, along the joins from one letter into the next, and doubles back over its own line where a pen would: up the bowl of each "a" and back down it, back up the tail of the "y" into the final "a". Drawn with `stroke-dashoffset` (`pathLength="1"`, dash `1 2`, so nothing shows before the pen starts, not even a round cap).
