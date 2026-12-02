@@ -90,6 +90,10 @@ Sticky translucent bar, 44px tall.
       <li><a href="/projects">Projects</a></li>
       …
     </ul>
+    <button type="button" hidden aria-pressed="false">
+      <!-- ThemeToggle (§2.3a), at every width; 8px from its neighbours -->
+      <span class="sr-only">Dark theme</span>
+    </button>
     <button aria-expanded="false" aria-controls="mobile-menu">
       <!-- shown below 735px -->
       <span class="sr-only">Menu</span>

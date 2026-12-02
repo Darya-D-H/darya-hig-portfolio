@@ -2,11 +2,14 @@ import { expect, test, type Page } from "@playwright/test";
 import { follow } from "./helpers";
 
 // docs/07-test-plan.md §4, theme.spec.ts: the theme is set before first
-// paint, follows the system until a choice is stored, and survives a
-// client-side navigation. The toggle's own cases arrive with it (R.1b).
+// paint, follows the system until the toggle stores a choice, and survives
+// a reload and a client-side navigation.
 
 const BLACK = "rgb(0, 0, 0)";
 const WHITE = "rgb(255, 255, 255)";
+// The theme-color metas take the --color-surface token, which the CSS
+// minifier may shorten.
+const BLACK_HEX = /^#000(000)?$/;
 
 type FirstFrame = { theme?: string; background: string };
 
@@ -84,6 +87,66 @@ test("the theme survives a client-side navigation", async ({ page }) => {
   await expect(html).toHaveCSS("background-color", BLACK);
 });
 
+const toggle = (page: Page) => page.getByRole("button", { name: "Dark theme" });
+
+test("the toggle switches the theme and remembers it", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const html = page.locator("html");
+  await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
+
+  await toggle(page).click();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
+  await expect(html).toHaveCSS("background-color", BLACK);
+  // The browser chrome follows the choice, not the light system.
+  await expect(
+    page.locator('meta[name="theme-color"]').first(),
+  ).toHaveAttribute("content", BLACK_HEX);
+
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
+
+  await follow(
+    page,
+    page.getByRole("main").getByRole("link", { name: "See all projects" }),
+  );
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.locator('meta[name="theme-color"]').first(),
+  ).toHaveAttribute("content", BLACK_HEX);
+
+  await toggle(page).click();
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "light");
+});
+
+test("the toggle works from the keyboard", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await toggle(page).focus();
+  await page.keyboard.press("Space");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
+test("the toggle still switches when storage is blocked", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("blocked", "SecurityError");
+    };
+  });
+  await page.goto("/");
+  await toggle(page).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
@@ -99,4 +162,9 @@ test.describe("without JavaScript", () => {
       await expect(html).toHaveCSS("background-color", background);
     });
   }
+
+  test("the toggle, which cannot work, is not shown", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("[data-theme-toggle]")).toBeHidden();
+  });
 });
