@@ -127,8 +127,35 @@ test.describe("prev and next", () => {
 
 test("Home renders exactly three featured projects", async ({ page }) => {
   await page.goto("/");
-  const featured = page.getByRole("region", { name: "Featured projects" });
-  await expect(featured.locator("[data-card-link]")).toHaveCount(3);
+  const featured = page.getByRole("region", { name: "Selected work" });
+  await expect(featured.locator("[data-row-link]")).toHaveCount(3);
+  await expect(featured.locator("img")).toHaveCount(3);
+  // No chips: the stack lives on the detail page and the Skills page.
+  await expect(featured.getByRole("list")).toHaveCount(0);
+});
+
+test("a featured row is one link, named by its title, ringed as a row", async ({
+  page,
+  browserName,
+}) => {
+  // WebKit's default Tab order skips links, as Safari's does, so the ring
+  // is checked where Tab reaches them (as in keyboard.spec.ts).
+  test.skip(browserName === "webkit", "Tab skips links in WebKit");
+  await page.goto("/");
+  const featured = page.getByRole("region", { name: "Selected work" });
+  const row = featured.locator(".row-link").first();
+  await expect(row.getByRole("link")).toHaveCount(1);
+  await expect(row.getByRole("link")).toHaveAccessibleName("Invoice Tracker");
+  // The cue is for the eye; a second link to the same place is noise.
+  await expect(row.getByText("Read the case study")).toHaveAttribute(
+    "aria-hidden",
+    "true",
+  );
+  await row.getByRole("link").focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(row).toHaveCSS("outline-style", "solid");
+  await expect(row.getByRole("link")).toHaveCSS("outline-style", "none");
 });
 
 test.describe("Experience", () => {

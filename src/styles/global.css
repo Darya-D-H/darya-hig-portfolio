@@ -523,3 +523,38 @@
     }
   }
 }
+
+@layer components {
+  /*
+   * The whole-row link (docs/03-components.md §3.3), for FeaturedRow and
+   * ProjectRow. The row holds exactly one link, marked data-row-link and
+   * normally the title: its ::after stretches over the row, so the whole
+   * row is clickable while the link's accessible name stays the title. The
+   * focus ring and the hover fill belong to the row, not the title text.
+   */
+  .row-link {
+    position: relative;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .row-link [data-row-link]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .row-link [data-row-link]:focus-visible {
+    outline: none;
+  }
+
+  .row-link:hover,
+  .row-link:has([data-row-link]:focus-visible) {
+    background-color: var(--color-surface-sunken);
+  }
+
+  .row-link:has([data-row-link]:focus-visible) {
+    outline: var(--size-focus-ring) solid var(--color-focus);
+    outline-offset: var(--size-focus-offset);
+  }
+}

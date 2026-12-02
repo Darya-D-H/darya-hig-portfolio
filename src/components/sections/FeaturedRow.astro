@@ -1,0 +1,57 @@
+---
+/**
+ * FeaturedRow
+ *
+ * One of Home's three featured projects: the image at full content width,
+ * then an eyebrow (project type · year, each only if present), the title,
+ * a one-line summary and a "Read the case study ›" cue. The whole row is
+ * one link through .row-link (global.css): the title is the <a>, so its
+ * accessible name is just the title, and the cue is visual only. No card,
+ * no tags. See docs/03-components.md §3.3 and §4.1.
+ *
+ * @example
+ * <FeaturedRow project={entry} />
+ */
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import Chevron from "@/components/ui/Chevron.astro";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  /** The h-level of the title within the page outline. */
+  headingLevel?: "h2" | "h3";
+}
+
+const { project, headingLevel: Heading = "h3" } = Astro.props;
+const { title, summary, thumbnail, thumbnailAlt, projectType, year } =
+  project.data;
+const eyebrow = [projectType, year].filter(Boolean).join(" · ");
+---
+
+<article class="row-link group -m-4 rounded-card p-4 md:-m-6 md:p-6">
+  <Image
+    src={thumbnail}
+    alt={thumbnailAlt}
+    widths={[640, 980, 1280, 1960]}
+    sizes="(min-width: 1069px) 980px, (min-width: 735px) 692px, calc(100vw - 44px)"
+    loading="lazy"
+    class="aspect-16/10 w-full rounded-card object-cover"
+  />
+  {eyebrow && <p class="mt-6 text-eyebrow text-text-secondary">{eyebrow}</p>}
+  <Heading class:list={["text-headline", eyebrow ? "mt-2" : "mt-6"]}>
+    <a href={`/projects/${project.id}`} data-row-link>
+      {title}
+    </a>
+  </Heading>
+  <p class="mt-2 max-w-content-md text-body-lg text-text-secondary">
+    {summary}
+  </p>
+  {/* The row is already the link; this only says so to the eye. */}
+  <span
+    aria-hidden="true"
+    class="mt-4 inline-flex items-center text-body-lg text-link underline-offset-2 group-hover:underline"
+  >
+    Read the case study
+    <Chevron />
+  </span>
+</article>

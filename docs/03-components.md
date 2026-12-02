@@ -268,6 +268,8 @@ Wrapper that fades and lifts its children when they scroll into view. Full spec 
 | Summary | `text-body-lg`, secondary ink                  | Not clamped                                                         |
 | Cue     | `TextLink` styling with chevron, `aria-hidden` | `Read the case study ›`; visual only, the row is already the link   |
 
+The row's fill and focus ring reach 16px past its content (24px from 735px), with `--radius-card` corners, so hover and focus have room around the image; negative margins of the same size keep the content on the column edge. The cue underlines while the row is hovered.
+
 **`ProjectRow`** (`/projects`, one per project):
 
 | Element    | Token                                  | Notes                                                                                                                      |

@@ -46,8 +46,8 @@ async function targets(page: Page): Promise<Target[]> {
     return [...document.querySelectorAll("a[href], button, [role='button']")]
       .filter((el) => visible(el) && !inSentence(el))
       .map((el) => {
-        const card = el.matches("[data-card-link]")
-          ? el.closest(".card")
+        const card = el.matches("[data-card-link], [data-row-link]")
+          ? el.closest(".card, .row-link")
           : null;
         const box = (card ?? el).getBoundingClientRect();
         return {
