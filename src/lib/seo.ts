@@ -18,7 +18,7 @@ export const DESCRIPTION_LIMIT = 160;
 
 /**
  * "Skills" → "Skills — Darya". Home, with no title, is "Darya — Software
- * Engineer". A title that already carries the suffix is left alone.
+ * Developer". A title that already carries the suffix is left alone.
  */
 export function pageTitle(title?: string): string {
   const clean = title?.replace(/\s+/g, " ").trim();
