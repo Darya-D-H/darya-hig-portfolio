@@ -128,7 +128,6 @@
   --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
-  --space-7: 28px;
   --space-8: 32px;
   --space-10: 40px;
   --space-12: 48px;
@@ -148,7 +147,6 @@
   --spacing-4: var(--space-4);
   --spacing-5: var(--space-5);
   --spacing-6: var(--space-6);
-  --spacing-7: var(--space-7);
   --spacing-8: var(--space-8);
   --spacing-10: var(--space-10);
   --spacing-12: var(--space-12);
@@ -162,6 +160,7 @@
   /* Sizing tokens as spacing: h-nav, min-h-touch, size-touch. */
   --spacing-nav: var(--size-nav-height);
   --spacing-touch: var(--size-touch-min);
+  --spacing-hero: var(--size-hero-min-height);
 
   /* ---- layout: containers and breakpoints (§4) ---- */
   --container-content: 980px;
@@ -234,9 +233,8 @@
   --size-focus-ring: 2px;
   --size-focus-offset: 2px;
   --size-hairline: 1px;
-  --size-timeline-dot: 9px;
-  --size-timeline-dot-sm: 7px;
-  --size-signature: 7rem;
+  --size-signature: 36rem;
+  --size-hero-min-height: calc(100svh - var(--size-nav-height));
 }
 
 @layer base {
