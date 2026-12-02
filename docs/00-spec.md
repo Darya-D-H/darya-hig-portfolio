@@ -346,11 +346,10 @@ The build is done when all of these are true and demonstrable:
 
 These do not block the documentation phase, but need answers before the phases they affect.
 
-| #   | Question                                                                                                | Blocks              | Default if unanswered                          |
-| --- | ------------------------------------------------------------------------------------------------------- | ------------------- | ---------------------------------------------- |
-| 1   | Which host?                                                                                             | Phase 7, deployment | Build stays host-agnostic; nothing is deployed |
-| 2   | Custom domain, or a platform subdomain?                                                                 | Phase 7             | Platform subdomain                             |
-| 9   | Does the quality line (`Quality is the part nobody asked for.`) live anywhere now it has left the hero? | Phase R, task R.2   | It is dropped; About is unchanged              |
+| #   | Question                                | Blocks              | Default if unanswered                          |
+| --- | --------------------------------------- | ------------------- | ---------------------------------------------- |
+| 1   | Which host?                             | Phase 7, deployment | Build stays host-agnostic; nothing is deployed |
+| 2   | Custom domain, or a platform subdomain? | Phase 7             | Platform subdomain                             |
 
 ### Resolved
 
@@ -363,3 +362,4 @@ These do not block the documentation phase, but need answers before the phases t
 | 6   | Error page copy                   | Plain-language message as the h1, a blue `Go to Home ›` text link (not a button), and the status code small in secondary ink at the bottom (2026-11-21)                       | [docs/01-information-architecture.md](01-information-architecture.md) §8                                                 |
 | 8   | Repository licence                | MIT for code; written content and images all rights reserved (2026-11-21)                                                                                                     | `LICENSE`, `README.md`                                                                                                   |
 | 10  | Dark theme                        | Yes, light and dark with a nav toggle, following the system until used (2026-12-02)                                                                                           | [ADR-0006](adr/ADR-0006-dark-theme.md), [docs/02-design-tokens.md](02-design-tokens.md) §1a                              |
+| 9   | The quality line                  | `Quality is the part nobody asked for.` is dropped with the old hero; About is unchanged (2026-12-02)                                                                         | [docs/01-information-architecture.md](01-information-architecture.md) §2.1                                               |

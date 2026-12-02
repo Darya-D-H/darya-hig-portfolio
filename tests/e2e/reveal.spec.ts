@@ -57,7 +57,7 @@ test.describe("with motion", () => {
   }) => {
     await page.goto("/");
     const hero = page.getByRole("region", {
-      name: /Quality is the part nobody asked for/,
+      name: "Darya, Software Developer",
     });
     await expect(hero.locator("[data-reveal]")).toHaveCount(0);
     expect(await opacity(hero)).toBe(1);

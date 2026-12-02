@@ -58,10 +58,10 @@ The interaction is the one on johnyvino.com's hero (Darya's pick, 2026-12-02): a
 | Role line  | `text-body`, secondary ink, `mt-6`                           | `Software Developer`, from `site.role`                                      |
 
 - **The interaction:** the pointer pushes signature dots out of a circle around it, and they spring back to their places when it moves on. Grid dots near the pointer brighten and lean away slightly. Touch drags do the same, without stopping the page from scrolling. Numbers and the reduced-motion rule are in [docs/04-motion.md](04-motion.md) §3a.
-- **Semantics:** the signature and the role line sit inside the page's `<h1>`. The canvas is `aria-hidden`; the signature's accessible name comes from the SVG `Signature` (label `Darya`), which stays in the DOM, so the h1 reads `Darya, Software Developer`.
+- **Semantics:** the signature and the role line sit inside the page's `<h1>`. The canvas is `aria-hidden`; the signature's accessible name comes from the SVG `Signature` (label `Darya,`; the comma is in the label because browsers put a space between an image and the text after it), which stays in the DOM, so the h1 reads `Darya, Software Developer`.
 - **Without JavaScript** (or if the canvas fails to start) the SVG signature shows instead and writes itself once, as before. With JavaScript, the SVG is hidden visually from first paint, so there is no flash of one signature turning into the other.
 - **Both themes.** Dark is the look Darya pointed at: black band, light dots. Light is the same composition, dark dots on white. The hero follows the site theme ([docs/02-design-tokens.md](02-design-tokens.md) §1a); the canvas recolours on a theme switch without rebuilding the dots.
-- **No headline, no eyebrow, no buttons.** The nav already carries Projects and Contact. The quality line `Quality is the part nobody asked for.` leaves the hero; whether it lives anywhere else is open question 9 in the spec.
+- **No headline, no eyebrow, no buttons.** The nav already carries Projects and Contact. The quality line `Quality is the part nobody asked for.` left with the old hero and is not used elsewhere (Darya, 2026-12-02; spec question 9).
 - The role line is the 5-second answer to "what does she do" (spec §1), so it is never removed and never animated. It is the LCP element; the canvas is not an LCP candidate.
 
 ### 2.2 About — `#f5f5f7` band

@@ -173,26 +173,24 @@ test.describe("Experience", () => {
   });
 });
 
-test("Home's headline is Darya's line on quality, with nothing above the eyebrow", async ({
+test("Home's hero is the signature and the role line in the h1, and nothing else", async ({
   page,
 }) => {
   await page.goto("/");
   const hero = page.locator('section[aria-labelledby="hero-title"]');
-  await expect(hero.locator("h1")).toHaveText(
-    /Quality is the part nobody asked for\.$/,
-  );
-  await expect(hero.locator("blockquote")).toHaveCount(0);
+  const h1 = hero.getByRole("heading", { level: 1 });
+  await expect(h1).toHaveAccessibleName("Darya, Software Developer");
+  await expect(hero).toHaveText("Software Developer");
+  await expect(hero.getByRole("link")).toHaveCount(0);
+  await expect(hero.getByRole("button")).toHaveCount(0);
+  await expect(hero.locator("p, blockquote")).toHaveCount(0);
 });
 
 test.describe("the signature", () => {
-  test("sits under the headline as a named image", async ({ page }) => {
+  test("is a named image inside the hero's h1", async ({ page }) => {
     await page.goto("/");
-    const hero = page.locator('section[aria-labelledby="hero-title"]');
-    const signature = hero.getByRole("img", { name: "Darya's signature" });
-    await expect(signature).toBeVisible();
-    const h1 = await hero.locator("h1").boundingBox();
-    const sig = await signature.boundingBox();
-    expect(sig!.y).toBeGreaterThan(h1!.y + h1!.height);
+    const h1 = page.getByRole("heading", { level: 1 });
+    await expect(h1.getByRole("img", { name: "Darya," })).toHaveCount(1);
   });
 
   test("loads no font of its own", async ({ page }) => {
