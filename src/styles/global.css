@@ -362,6 +362,16 @@
     background-color: var(--color-surface);
     color: var(--color-text-primary);
     font-family: var(--font-sans);
+    /*
+     * Where scrollbars take up room (Windows, Linux), keep their lane even
+     * while the menu locks scrolling, so opening it never shifts the page,
+     * and short and long pages line up. The lane is the browser's, so the
+     * nav cannot run under it; its track takes the page colour so it reads
+     * as page beside the nav. The thumb is tertiary ink: 3:1 or better on
+     * the surface in both themes.
+     */
+    scrollbar-gutter: stable;
+    scrollbar-color: var(--color-text-tertiary) var(--color-surface);
   }
 
   body {

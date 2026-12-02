@@ -158,7 +158,7 @@ This is the single most failure-prone component on the site. The contract:
 - The trigger is a real `<button type="button">` with `aria-expanded` and `aria-controls`.
 - While open, focus is **trapped** inside the panel: `Tab` from the last item wraps to the first, `Shift+Tab` from the first wraps to the last.
 - On open, focus moves to the first link in the panel. On close, focus returns to the trigger button. Returning focus is what keyboard users rely on and what gets missed.
-- While open, the rest of the page is `inert` (with an `aria-hidden` fallback where `inert` is unsupported), and `overflow: hidden` is set on `<body>` to stop background scroll.
+- While open, the rest of the page is `inert` (with an `aria-hidden` fallback where `inert` is unsupported), and `overflow: hidden` is set on `<body>` to stop background scroll. `scrollbar-gutter: stable` on `<html>` keeps the scrollbar's lane reserved meanwhile, so where scrollbars take up room (Windows, Linux) the page does not shift when the menu opens.
 - The scrim is a `<div>` with no role; it is not a button, because its function is duplicated by the close button, which is focusable.
 - Icon-only buttons carry a visually hidden label (`Menu` / `Close menu`).
 

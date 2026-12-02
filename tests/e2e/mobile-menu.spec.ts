@@ -23,6 +23,20 @@ test("the trigger starts collapsed", async ({ page }) => {
   await expect(page.locator("#mobile-menu")).toBeHidden();
 });
 
+test("opening locks scroll without shifting the page", async ({ page }) => {
+  await page.goto("/projects");
+  const wordmark = page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Darya" });
+  const before = await wordmark.boundingBox();
+  await trigger(page).click();
+  await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
+  expect((await wordmark.boundingBox())?.x).toBe(before?.x);
+  // Headless browsers draw no scrollbar, so the shift a real one causes
+  // cannot show up above; this guards the rule that prevents it.
+  await expect(page.locator("html")).toHaveCSS("scrollbar-gutter", "stable");
+});
+
 test("opening moves focus to the first link", async ({ page }) => {
   await openMenu(page);
   await expect(page.locator("#mobile-menu")).toBeVisible();
