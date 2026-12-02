@@ -1,0 +1,61 @@
+---
+/**
+ * ThemeToggle
+ *
+ * The nav's light/dark switch: one 44px button whose pressed state means
+ * "dark theme is on". A drawn sun shows in light and a moon in dark. It is
+ * rendered hidden and lib/theme.ts unhides it, so without JavaScript it is
+ * never shown. See docs/03-components.md §2.3a.
+ *
+ * @example
+ * <ThemeToggle class="md:-mr-3" />
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<button
+  type="button"
+  hidden
+  aria-pressed="false"
+  data-theme-toggle
+  class:list={[
+    "flex size-touch items-center justify-center text-text-primary",
+    className,
+  ]}
+>
+  <span class="sr-only">Dark theme</span>
+  <svg
+    aria-hidden="true"
+    class="glyph dark:hidden"
+    viewBox="0 0 18 18"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+  >
+    <circle cx="9" cy="9" r="3"></circle>
+    <path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2M3.7 3.7l1.4 1.4M12.9 12.9l1.4 1.4M3.7 14.3l1.4-1.4M12.9 5.1l1.4-1.4"></path>
+  </svg>
+  <svg
+    aria-hidden="true"
+    class="glyph hidden dark:block"
+    viewBox="0 0 18 18"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linejoin="round"
+  >
+    <path d="M15.5 10.3A6.6 6.6 0 1 1 7.7 2.5a5.6 5.6 0 0 0 7.8 7.8z"></path>
+  </svg>
+</button>
+
+<style>
+  .glyph {
+    width: var(--space-5);
+    height: var(--space-5);
+  }
+</style>

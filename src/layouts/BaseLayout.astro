@@ -160,12 +160,14 @@ const socialAlt = image
   import { initLightbox } from "@/lib/lightbox";
   import { initMenu } from "@/lib/menu";
   import { initReveal } from "@/lib/reveal";
+  import { initTheme } from "@/lib/theme";
 
   // astro:page-load fires on the first load and after every client-side
-  // navigation; DOMContentLoaded fires only once. All three are idempotent.
+  // navigation; DOMContentLoaded fires only once. All four are idempotent.
   document.addEventListener("astro:page-load", () => {
     initMenu();
     initReveal();
     initLightbox();
+    initTheme();
   });
 </script>

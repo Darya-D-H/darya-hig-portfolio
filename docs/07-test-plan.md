@@ -61,7 +61,7 @@ Lives in `tests/unit/`. There are only a handful of pure functions, and each get
 | `lib/projects.ts` | `getAdjacent`: first project has no `prev`, last has no `next`, a middle one has both; a single-project list has neither; drafts are skipped as neighbours; an unknown slug throws. Duplicate `order` values throw and name both files                                                                      |
 
 | `lib/hero-dots.ts` (2026-12-02) | Sampling: a filled square of side 40 at pitch 4 gives 100 dots, an empty shape gives none; repel: a dot at the pointer moves, a dot exactly at the radius does not; spring: a displaced dot settles within 0.1px in under 60 steps and never overshoots by more than 1px; frame-time scaling: two 8ms steps ≈ one 16ms step |
-| `lib/theme.ts` (2026-12-02) | Stored `dark` beats a light system; no stored value follows the system; `localStorage` throwing still toggles; `aria-pressed` and the `theme-color` metas follow the toggle |
+| `lib/theme.ts` (2026-12-02) | A toggle stores the choice and dispatches `themechange`; `localStorage` throwing still toggles; `aria-pressed` and the `theme-color` metas follow the toggle; the button is unhidden and bound once however often `initTheme` runs. The first theme (stored `dark` beats a light system, no stored value follows the system) is chosen by the inline head script, so `theme.spec.ts` checks it in a browser |
 | `usedIn()` in `lib/projects.ts` (2026-12-02) | Per docs/06 §3: case, whitespace, near miss, drafts, order |
 | `scripts/contrast.mjs` (2026-12-02) | The dark block's values stay out of the light palette; dark lays them over light, so `--color-white` keeps its value; a missing dark block throws instead of passing |
 
