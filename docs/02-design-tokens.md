@@ -141,7 +141,7 @@ Dark contrast, same formula as the light table:
 4. Without JavaScript, the same dark values also apply under `@media (prefers-color-scheme: dark)` on `:root:not([data-theme])`, so a no-JS visitor still gets the theme their system asks for. They just cannot toggle it.
 5. `color-scheme: light dark` on `:root`, and the active theme's `color-scheme` on `[data-theme]`, so form controls and scrollbars match.
 6. Two `<meta name="theme-color">` tags (light `#ffffff`, dark `#000000`) with `media` queries; the toggle updates them when the choice overrides the system.
-7. Switching theme is instant. Nothing transitions colour, because 40 elements fading at once reads as lag, not polish.
+7. Switching theme is one circular reveal, not a fade: the new theme grows as a circle out of the toggle until it covers the viewport, over `--duration-theme` (800ms) on `--ease-out` ([docs/04-motion.md](04-motion.md) §4a). The page is a single view-transition snapshot, so nothing transitions colour element by element; 40 elements fading at once reads as lag, not polish. Under `prefers-reduced-motion: reduce`, or in a browser without `document.startViewTransition`, the switch is instant.
 
 Images are not swapped per theme. Screenshots are content and look the same in both.
 
@@ -411,6 +411,7 @@ Values and rationale in [docs/04-motion.md](04-motion.md). Listed here because t
 | `--duration-base`      | 300ms                               |
 | `--duration-menu`      | 400ms                               |
 | `--duration-reveal`    | 600ms                               |
+| `--duration-theme`     | 800ms                               |
 | `--duration-signature` | 2200ms                              |
 | `--ease-out`           | `cubic-bezier(0.16, 1, 0.3, 1)`     |
 | `--ease-in-out`        | `cubic-bezier(0.4, 0, 0.2, 1)`      |
@@ -503,6 +504,7 @@ This is the implementation target. `src/styles/global.css` begins:
   --duration-base: 300ms;
   --duration-menu: 400ms;
   --duration-reveal: 600ms;
+  --duration-theme: 800ms;
   --duration-signature: 2200ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);

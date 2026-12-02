@@ -61,7 +61,7 @@ Lives in `tests/unit/`. There are only a handful of pure functions, and each get
 | `lib/projects.ts` | `getAdjacent`: first project has no `prev`, last has no `next`, a middle one has both; a single-project list has neither; drafts are skipped as neighbours; an unknown slug throws. Duplicate `order` values throw and name both files                                                                      |
 
 | `lib/hero-dots.ts` (2026-12-02) | Sampling: a filled square of side 40 at pitch 4 gives 100 dots, an empty shape gives none; repel: a dot at the pointer moves, a dot exactly at the radius does not; spring: a displaced dot settles within 0.1px in under 60 steps and never overshoots by more than 1px; frame-time scaling: two 8ms steps ≈ one 16ms step |
-| `lib/theme.ts` (2026-12-02) | A toggle stores the choice and dispatches `themechange`; `localStorage` throwing still toggles; `aria-pressed` and the `theme-color` metas follow the toggle; the button is unhidden and bound once however often `initTheme` runs. The first theme (stored `dark` beats a light system, no stored value follows the system) is chosen by the inline head script, so `theme.spec.ts` checks it in a browser |
+| `lib/theme.ts` (2026-12-02) | A toggle stores the choice and dispatches `themechange`; `localStorage` throwing still toggles; `aria-pressed` and the `theme-color` metas follow the toggle; the button is unhidden and bound once however often `initTheme` runs. `revealTheme` calls `setTheme` directly under reduced motion and without `startViewTransition`; otherwise it centres the circle on the toggle with the farthest corner as radius, and a second switch mid-reveal keeps the `theme-reveal` class until the latest finishes. The first theme (stored `dark` beats a light system, no stored value follows the system) is chosen by the inline head script, so `theme.spec.ts` checks it in a browser |
 | `usedIn()` in `lib/projects.ts` (2026-12-02) | Per docs/06 §3: case, whitespace, near miss, drafts, order |
 | `scripts/contrast.mjs` (2026-12-02) | The dark block's values stay out of the light palette; dark lays them over light, so `--color-white` keeps its value; a missing dark block throws instead of passing |
 
@@ -170,6 +170,7 @@ Running reduced motion as a Playwright project rather than a manual toggle is wh
 
 - First load follows the emulated `colorScheme` in both directions, with no flash: `data-theme` is set before first paint (checked on the response's first frame).
 - Toggling switches `data-theme`, flips `aria-pressed`, survives a reload and a view-transition navigation.
+- Where `startViewTransition` exists and motion is allowed, the toggle runs the `theme-reveal` animation on `::view-transition-new(root)` for `--duration-theme` and takes the class off afterwards; a double click leaves the theme, `aria-pressed` and the stored choice in agreement. Under reduced motion, and with `startViewTransition` removed, the switch has happened before the click returns.
 - With JavaScript disabled, the toggle is not visible and the dark values still apply under a dark `colorScheme`.
 
 **`hero-dots.spec.ts`** (added 2026-12-02)

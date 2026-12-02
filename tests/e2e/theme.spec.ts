@@ -135,6 +135,94 @@ test("the toggle works from the keyboard", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
+test("the new theme grows as a circle out of the toggle", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const animated = await page.evaluate(
+    () =>
+      "startViewTransition" in document &&
+      matchMedia("(prefers-reduced-motion: no-preference)").matches,
+  );
+  test.skip(!animated, "Instant here; the instant switch is tested below");
+
+  await toggle(page).click();
+  const reveal = await page
+    .waitForFunction(() => {
+      const animation = document
+        .getAnimations()
+        .find(
+          (a) =>
+            (a.effect as KeyframeEffect | null)?.pseudoElement ===
+            "::view-transition-new(root)",
+        );
+      return (
+        animation && {
+          name: (animation as CSSAnimation).animationName,
+          duration: animation.effect?.getComputedTiming().duration,
+          revealing:
+            document.documentElement.classList.contains("theme-reveal"),
+        }
+      );
+    })
+    .then((handle) => handle.jsonValue());
+  // --duration-theme
+  expect(reveal).toEqual({
+    name: "theme-reveal",
+    duration: 800,
+    revealing: true,
+  });
+
+  const html = page.locator("html");
+  await expect(html).not.toHaveClass(/theme-reveal/);
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(html).toHaveCSS("background-color", BLACK);
+});
+
+test("a double click mid-reveal leaves the theme consistent", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  await toggle(page).dblclick();
+  const html = page.locator("html");
+  await expect(html).not.toHaveClass(/theme-reveal/);
+  const theme = await html.getAttribute("data-theme");
+  await expect(toggle(page)).toHaveAttribute(
+    "aria-pressed",
+    String(theme === "dark"),
+  );
+  expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe(theme);
+  await expect(html).toHaveCSS(
+    "background-color",
+    theme === "dark" ? BLACK : WHITE,
+  );
+});
+
+/** Clicks the toggle and reads the theme before the click handler's tasks settle. */
+const switchNow = (page: Page) =>
+  page.evaluate(() => {
+    document.querySelector<HTMLButtonElement>("[data-theme-toggle]")?.click();
+    return {
+      theme: document.documentElement.dataset.theme,
+      revealing: document.documentElement.classList.contains("theme-reveal"),
+    };
+  });
+
+test("under reduced motion the switch is instant", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/");
+  expect(await switchNow(page)).toEqual({ theme: "dark", revealing: false });
+});
+
+test("without view transitions the switch is instant", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.addInitScript(() =>
+    Reflect.deleteProperty(Document.prototype, "startViewTransition"),
+  );
+  await page.goto("/");
+  expect(await switchNow(page)).toEqual({ theme: "dark", revealing: false });
+});
+
 test("the toggle still switches when storage is blocked", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.addInitScript(() => {
