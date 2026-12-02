@@ -3,8 +3,8 @@
  * ThemeToggle
  *
  * The nav's light/dark switch: one 44px button whose pressed state means
- * "dark theme is on". A drawn sun shows in light and a moon in dark. It is
- * rendered hidden and lib/theme.ts unhides it, so without JavaScript it is
+ * "dark theme is on". A drawn moon shows in light and a sun in dark: the
+ * theme a click switches to. It is rendered hidden and lib/theme.ts unhides it, so without JavaScript it is
  * never shown. See docs/03-components.md §2.3a.
  *
  * @example
@@ -30,7 +30,7 @@ const { class: className } = Astro.props;
   <span class="sr-only">Dark theme</span>
   <svg
     aria-hidden="true"
-    class="glyph dark:hidden"
+    class="glyph hidden dark:block"
     viewBox="0 0 18 18"
     fill="none"
     stroke="currentColor"
@@ -42,7 +42,7 @@ const { class: className } = Astro.props;
   </svg>
   <svg
     aria-hidden="true"
-    class="glyph hidden dark:block"
+    class="glyph dark:hidden"
     viewBox="0 0 18 18"
     fill="none"
     stroke="currentColor"
