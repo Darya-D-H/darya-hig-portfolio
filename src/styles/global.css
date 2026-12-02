@@ -157,7 +157,7 @@
   --spacing-24: var(--space-24);
   --spacing-32: var(--space-32);
   --spacing-gutter: var(--space-gutter);
-  /* Sizing tokens as spacing: h-nav, min-h-touch, size-touch. */
+  /* Sizing tokens as spacing: h-nav, min-h-touch, size-touch, min-h-hero. */
   --spacing-nav: var(--size-nav-height);
   --spacing-touch: var(--size-touch-min);
   --spacing-hero: var(--size-hero-min-height);
