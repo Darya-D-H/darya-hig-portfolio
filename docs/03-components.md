@@ -10,41 +10,42 @@ The state list is not boilerplate. The most common failure in a portfolio build 
 
 ## 1. Component inventory
 
-| Component          | Folder   | Ships JS            | Used on                                          |
-| ------------------ | -------- | ------------------- | ------------------------------------------------ |
-| `Nav`              | layout   | no                  | all                                              |
-| `MobileMenu`       | layout   | yes                 | all, below 735px                                 |
-| `Footer`           | layout   | no                  | all                                              |
-| `Container`        | layout   | no                  | all                                              |
-| `Section`          | layout   | no                  | all                                              |
-| `SkipLink`         | layout   | no                  | all                                              |
-| `Button`           | ui       | no                  | most                                             |
-| `TextLink`         | ui       | no                  | most                                             |
-| `Card`             | ui       | no                  | projects, skills, experience                     |
-| `Tag`              | ui       | no                  | projects, skills                                 |
-| `Eyebrow`          | ui       | no                  | most                                             |
-| `Divider`          | ui       | no                  | project detail                                   |
-| `Chevron`          | ui       | no                  | `Button`, `TextLink`, back link, pager, lightbox |
-| `Reveal`           | ui       | yes (shared module) | all below the fold                               |
-| `Hero`             | sections | no                  | home                                             |
-| `AboutSection`     | sections | no                  | home                                             |
-| `FeaturedProjects` | sections | no                  | home                                             |
-| `ProjectCard`      | sections | no                  | home, projects                                   |
-| `ProjectGrid`      | sections | no                  | home, projects                                   |
-| `SkillsGrid`       | sections | no                  | home, skills                                     |
-| `Timeline`         | sections | no                  | experience                                       |
-| `TimelineNode`     | sections | no                  | experience                                       |
-| `Signature`        | ui       | no (CSS animation)  | home hero                                        |
-| `ProjectMeta`      | sections | no                  | project detail                                   |
-| `ProjectPager`     | sections | no                  | project detail                                   |
-| `ErrorPage`        | sections | no                  | 404                                              |
-| `PageHeader`       | sections | no                  | projects, skills, experience                     |
-| `Gallery`          | sections | yes (lightbox)      | project detail                                   |
-| `Lightbox`         | sections | yes                 | project detail                                   |
-| `ContactPanel`     | sections | no                  | contact                                          |
-| `BackToTop`        | ui       | no                  | all (in footer)                                  |
+| Component          | Folder   | Ships JS             | Used on                                          |
+| ------------------ | -------- | -------------------- | ------------------------------------------------ |
+| `Nav`              | layout   | no                   | all                                              |
+| `MobileMenu`       | layout   | yes                  | all, below 735px                                 |
+| `Footer`           | layout   | no                   | all                                              |
+| `Container`        | layout   | no                   | all                                              |
+| `Section`          | layout   | no                   | all                                              |
+| `SkipLink`         | layout   | no                   | all                                              |
+| `Button`           | ui       | no                   | most                                             |
+| `TextLink`         | ui       | no                   | most                                             |
+| `Card`             | ui       | —                    | deleted in R.8; see §3.3                         |
+| `Tag`              | ui       | —                    | deleted in R.8; see §3.4                         |
+| `Eyebrow`          | ui       | no                   | most                                             |
+| `Divider`          | ui       | no                   | project detail                                   |
+| `Chevron`          | ui       | no                   | `Button`, `TextLink`, back link, pager, lightbox |
+| `Reveal`           | ui       | yes (shared module)  | all below the fold                               |
+| `Hero`             | sections | yes (`hero-dots.ts`) | home                                             |
+| `ThemeToggle`      | ui       | yes (`theme.ts`)     | all (in `Nav`)                                   |
+| `AboutSection`     | sections | no                   | home                                             |
+| `FeaturedProjects` | sections | no                   | home                                             |
+| `FeaturedRow`      | sections | no                   | home                                             |
+| `ProjectRow`       | sections | no                   | projects                                         |
+| `SpecRow`          | sections | no                   | project detail, skills, home skills teaser       |
+| `SkillsSheet`      | sections | no                   | home, skills                                     |
+| `Timeline`         | sections | no                   | experience (year chapters)                       |
+| `TimelineNode`     | sections | no                   | experience (one chapter)                         |
+| `Signature`        | ui       | no (CSS animation)   | home hero                                        |
+| `ProjectPager`     | sections | no                   | project detail                                   |
+| `ErrorPage`        | sections | no                   | 404                                              |
+| `PageHeader`       | sections | no                   | projects, skills, experience                     |
+| `Gallery`          | sections | yes (lightbox)       | project detail                                   |
+| `Lightbox`         | sections | yes                  | project detail                                   |
+| `ContactPanel`     | sections | no                   | contact                                          |
+| `BackToTop`        | ui       | no                   | all (in footer)                                  |
 
-Three client-side modules in total: `menu.ts`, `reveal.ts`, `lightbox.ts`. `BackToTop` is a plain anchor to `#main` with `scroll-behavior: smooth` in CSS, so it needs no JavaScript. That keeps the site inside the 15 KB JS budget with room to spare.
+Five client-side modules in total: `menu.ts`, `reveal.ts`, `lightbox.ts`, and since the 2026-12 restyle `theme.ts` (the toggle) and `hero-dots.ts` (the Home hero, loaded on Home only), plus the sub-1 KB inline theme script in `<head>`. `BackToTop` is a plain anchor to `#main` with `scroll-behavior: smooth` in CSS, so it needs no JavaScript. The budget stays 15 KB for any one page; `hero-dots.ts` has a 5 KB share of it (minified and gzipped).
 
 ---
 
@@ -114,6 +115,21 @@ Sticky translucent bar, 44px tall.
 - Every link's hit area is at least 44px tall, achieved with padding even though the text is 14–17px.
 - The nav does not trap focus and is reachable by keyboard before the main content.
 - The scrolled shadow is applied by a CSS-only technique where possible. If a scroll listener is needed, it is passive and throttled to `requestAnimationFrame`.
+
+### 2.3a `ThemeToggle` (added 2026-12-02)
+
+One `<button>` at the right end of the nav, and in the bar beside the menu button below 735px.
+
+| Aspect    | Spec                                                                                                                                                                 |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Markup    | `<button type="button" aria-pressed="false">` (or `"true"` in dark) with visually hidden text `Dark theme`                                                           |
+| Glyph     | A drawn sun in light, a moon in dark, inline SVG, `aria-hidden`, 20px, `currentColor`. Drawn for this site, not SF Symbols                                           |
+| Target    | 44 × 44px, like every nav control                                                                                                                                    |
+| Behaviour | Toggles `data-theme` on `<html>`, saves `light` or `dark` to `localStorage` `theme`, updates the `theme-color` metas, dispatches a `themechange` event on `document` |
+| Initial   | `aria-pressed` matches the theme the inline head script chose                                                                                                        |
+| No JS     | The button is rendered `hidden` and `theme.ts` unhides it, so a control that cannot work is never shown                                                              |
+
+`localStorage` access is wrapped in `try`/`catch`: a browser that refuses storage still toggles for the current page. Two states only, light and dark. "Follow the system" is what happens until the first click; there is no third button state to explain.
 
 **A note on sticky nav and anchor links:** a 44px sticky header will cover the top of any element scrolled to via a fragment link. `scroll-margin-top: calc(var(--size-nav-height) + var(--space-4))` goes on every heading that can be an anchor target. This is a one-line fix that is almost always forgotten.
 
@@ -191,33 +207,30 @@ Inline link within prose. `--color-link`, no underline at rest, underline on hov
 
 **The underline question:** WCAG 1.4.1 (Use of Color) says colour must not be the only means of conveying information — which includes distinguishing a link from surrounding text. `#0066cc` against `#1d1d1f` body text has a contrast ratio between the two _text colours_ of well under 3:1, so colour alone is not sufficient. Therefore **links inside paragraphs are always underlined at rest.** Links that stand alone (nav items, card titles, CTA rows) are not, because there is no surrounding body text to confuse them with. apple.com makes the same distinction.
 
-### 3.3 `Card`
+### 3.3 The whole-row link (was `Card`)
 
-**Props:** `tone` (`"onGrey"` | `"onWhite"`), `interactive` (boolean), `padding`. An interactive card contains exactly one link marked `data-card-link`, normally the title; the card has no `href` of its own.
+`Card` is deleted in the restyle (R.8): nothing on the site is a card any more. Its one piece of real behaviour, the stretched link, moves to a `.row-link` rule in `global.css` (`@layer components`), used by `FeaturedRow` and `ProjectRow`. The row contains exactly one link marked `data-row-link`, normally the title; the row has no `href` of its own.
 
 **States**
 
-| State                       | Appearance                                                       |
-| --------------------------- | ---------------------------------------------------------------- |
-| Default, on grey            | White surface, `--radius-card`, no border, no shadow             |
-| Default, on white           | White surface, 1px `--color-divider` border                      |
-| Hover (interactive only)    | `--shadow-card-hover`, translate `-2px` on Y, 200ms `--ease-out` |
-| Focus-visible (interactive) | 2px accent outline, 2px offset, **plus** the hover shadow        |
-| Active                      | translate back to 0, scale 0.995                                 |
+| State         | Appearance                                                          |
+| ------------- | ------------------------------------------------------------------- |
+| Default       | No fill, no border of its own (the sheet's hairlines separate rows) |
+| Hover         | `--color-surface-sunken` fill, `--duration-fast`, `--ease-out`      |
+| Focus-visible | 2px accent outline, 2px offset, on the row, plus the hover fill     |
+| Active        | Fill stays; no scale, no translate                                  |
 
-**The whole-card-link problem.** A card whose entire surface is clickable but which contains a title, a summary and three tags has a hard accessibility question: what is the link's accessible name? Three approaches, and the one we use:
+**The whole-row-link problem.** A row whose entire surface is clickable but which contains a title, a summary and a stack line has a hard accessibility question: what is the link's accessible name? Three approaches, and the one we use:
 
 - ~~Wrap everything in an `<a>`~~ — the accessible name becomes the concatenation of title, summary and every tag, which is read aloud as one long run-on string.
 - ~~`<div onclick>`~~ — not focusable, not a link, invisible to keyboard and screen reader users. Never.
-- **Used here:** the card is a `<div>`; the **title** is the `<a>`; a `::after` pseudo-element on the anchor is stretched over the whole card to capture pointer clicks. The accessible name is exactly the title, the whole card is clickable with a mouse, and the focus ring is drawn on the card (via `:focus-within`) rather than on the title text alone. Tags inside the card are not links, so there is no nested-interactive problem.
+- **Used here:** the row is an `<article>`; the **title** is the `<a>`; a `::after` pseudo-element on the anchor is stretched over the whole row to capture pointer clicks. The accessible name is exactly the title, the whole row is clickable with a mouse, and the focus ring is drawn on the row (via `:has(:focus-visible)`) rather than on the title text alone. Nothing else in the row is a link, so there is no nested-interactive problem.
 
-One consequence to accept: text inside the card is not selectable by dragging, because the overlay captures the drag. For a portfolio card that is an acceptable trade.
+One consequence to accept: text inside the row is not selectable by dragging, because the overlay captures the drag. For a project row that is an acceptable trade.
 
-### 3.4 `Tag`
+### 3.4 `Tag` (deleted in the restyle)
 
-Non-interactive chip. `--radius-xs`, `--text-caption` at 12px minimum, `--color-ink-secondary` on a `#f5f5f7` fill when on a white card, and on a white fill when on a grey band. 8px × 12px padding.
-
-Tags are **not** links and **not** filters. They are labels. Rendered as `<li>` inside a `<ul>` so the count is announced.
+The chip is gone (R.8). A non-interactive pill that looks like a button or a filter was the clearest template tell in the first version, and the HIG asks every element to have one explicit purpose. Stacks and skills are now set as text: `·`-joined lines or comma-separated lists.
 
 ### 3.5 `Eyebrow`
 
@@ -237,33 +250,72 @@ Wrapper that fades and lifts its children when they scroll into view. Full spec 
 
 ## 4. Section components
 
-### 4.1 `ProjectCard`
+### 4.1 Project rows (restyle, 2026-12-02)
 
-| Element   | Token                              | Notes                                                                                                                                                                                       |
-| --------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Thumbnail | `--radius-card` top corners, 16:10 | `astro:assets` with explicit width/height; `loading="lazy"` except the first card on the Projects page, which is eager with `fetchpriority="high"` because it is the LCP element on a phone |
-| Title     | `--text-card-title`                | The `<a>`, per the whole-card pattern above                                                                                                                                                 |
-| Summary   | `--text-body-sm`, secondary ink    | Clamped to 2 lines with `line-clamp-2`                                                                                                                                                      |
-| Tags      | `Tag`                              | Maximum 3; a 4th becomes `+2`                                                                                                                                                               |
+`ProjectCard` and `ProjectGrid` are replaced by two row components. Neither uses `Card` or `Tag`.
 
-**Empty/missing states:** the schema requires a thumbnail, its alt text and a summary, so a card can never be missing one; a project without them fails the build. Tags are optional: with none, the tag row is omitted rather than left as an empty gap.
+**`FeaturedRow`** (Home, three of them):
 
-### 4.2 `Timeline` / `TimelineNode`
+| Element | Token                                          | Notes                                                               |
+| ------- | ---------------------------------------------- | ------------------------------------------------------------------- |
+| Image   | 16:10, full content width, `--radius-card`     | `loading="lazy"`: Home's featured section is below the fold         |
+| Eyebrow | `text-eyebrow`, secondary ink                  | `projectType · year`, each part only if present; nothing if neither |
+| Title   | `text-headline`                                | The `<a>`, stretched over the row (`data-row-link`, §3.3)           |
+| Summary | `text-body-lg`, secondary ink                  | Not clamped                                                         |
+| Cue     | `TextLink` styling with chevron, `aria-hidden` | `Read the case study ›`; visual only, the row is already the link   |
 
-`<ol>` with one `<li>` per role. The vertical line is a `::before` on the `<ol>`; the dot is a `::before` on each `<li>`. Both are decorative and invisible to assistive technology.
+**`ProjectRow`** (`/projects`, one per project):
 
-| Breakpoint | Line position                                              | Card                                   |
-| ---------- | ---------------------------------------------------------- | -------------------------------------- |
-| > 1068px   | 1px line at left edge of content column, dots 9px diameter | Card offset 48px right of the line     |
-| ≤ 734px    | Line at 8px from left, dots 7px                            | Card offset 28px, full remaining width |
+| Element    | Token                                  | Notes                                                                                                                      |
+| ---------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Thumbnail  | 16:10, `--radius-sm`                   | First grid column above 734px, full width above the text below it. Eager with `fetchpriority="high"` on the first row only |
+| Title      | `text-subhead`                         | The `<a>`, stretched over the row                                                                                          |
+| Summary    | `text-body`, secondary ink             | Not clamped                                                                                                                |
+| Stack line | `text-body-sm`, secondary ink          | `tags` joined with `·`; omitted when empty                                                                                 |
+| Chevron    | `Chevron`, tertiary ink, `aria-hidden` | Right edge, vertically centred, above 734px only                                                                           |
 
-Each node: `<article>` containing `<h3>` (role), `<p>` with company and a `<time datetime="YYYY-MM">` range, and a `<ul>` of bullets.
+Shared behaviour: hover tints the row `--color-surface-sunken` over `--duration-fast`; focus draws the ring on the row via `:has(:focus-visible)` (§3.3). No lift and no shadow: on a hairline-ruled sheet a floating row breaks the sheet. The heading level is a prop (`h2` on `/projects`, `h3` on Home).
 
-Both timelines on the Experience page, roles and education, are this one component. Each collection is mapped to a shared `TimelineEntry` (title, organisation, optional URL, dates, optional location, points) in `src/lib/timeline.ts`, and `Timeline` takes `id`, `heading`, `headingHidden` and `tone`. The roles band is grey with its h2 visually hidden, because the page's h1 names it; the education band is white with a visible h2 "Education". On white, the cards take the hairline border (`Card` `onWhite`). A node with no points renders no list. Dates are formatted by `src/lib/dates.ts`.
+**Empty/missing states:** thumbnail, alt text and summary are required by the schema, so a row can never be missing one. Tags and eyebrow parts are optional and leave no gap when absent.
+
+### 4.1a `SpecRow`
+
+One labelled row of a tech-specs sheet: the project detail rows, each Skills category, and the Home skills teaser.
+
+| Prop    | Type           | Notes                                                                                      |
+| ------- | -------------- | ------------------------------------------------------------------------------------------ |
+| `id`    | `string`       | Heading id, for `aria-labelledby`. Required, so two sheets on a page can never share an id |
+| `label` | `string`       | Rendered as the row's heading                                                              |
+| `level` | `"h2" \| "h3"` | Default `h2`                                                                               |
+| `note`  | `string?`      | One line under the label, `text-body-sm`, secondary ink                                    |
+
+Markup: a `<section aria-labelledby={id}>` with a hairline `border-top`. Above 734px a four-column grid: the label (`text-subhead`, secondary ink) in column 1, the default slot in columns 2–4. At 734px and below the label sits above the content with `--space-4` between. Vertical padding `--space-8`. Reveals as one unit.
+
+### 4.1b `SkillsSheet`
+
+The Skills page and Home teaser, built from `SpecRow`. Props: `categories`, `projects`, and `usedIn: boolean`.
+
+- With `usedIn` (Skills page): each item is an `<li>` holding the skill name (`text-body`) and, when `usedIn()` returns projects, a line `Used in` followed by the project titles as links, comma-separated. Each link gets vertical padding to a 44px hit area; neighbours are at least 8px apart.
+- Without it (Home): each category's items as one comma-separated line of plain text, then `All skills ›` after the last row.
+
+### 4.2 `Timeline` / `TimelineNode` — year chapters
+
+Same names, same data path (`TimelineEntry` from `src/lib/timeline.ts`, dates from `src/lib/dates.ts`), new rendering. The hairline, the dots, their pseudo-elements and the `Card` are gone.
+
+`<ol>` with one `<li>` per entry, each an `<article>`:
+
+| Element   | Token                                                            | Notes                                                                       |
+| --------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Year      | `text-hero` (roles) or `text-headline` (education), tertiary ink | The start year, `aria-hidden="true"`. Its size comes from a `yearSize` prop |
+| Title     | `text-headline`                                                  | `<h3>`                                                                      |
+| Meta line | `text-body-sm`, secondary ink                                    | Organisation (linked when it has a URL) · `<time>` range · location         |
+| Points    | `text-body`, bulleted                                            | Omitted when empty                                                          |
+
+Above 1068px the year takes column 1 of a four-column grid, level with the title, and the rest takes columns 2–4; at and below it the year sits above the title. Entries are `--space-16` apart. `Timeline` keeps its `id`, `heading` and `headingHidden` props; `tone` goes, because the page is white throughout. The education list starts with a hairline `Divider` and a visible h2.
 
 ### 4.2a `Signature`
 
-Darya's signature, `darya`, in the Home hero below the headline: an inline `<svg role="img" aria-label="Darya's signature">`, `--size-signature` wide, in primary ink (`currentColor`).
+Darya's signature, `darya`, the Home hero's main element (restyle, 2026-12-02): an inline `<svg role="img">`, `--size-signature` (36rem, capped at the container) wide, in primary ink (`currentColor`). It takes a `label` prop: in the hero it sits inside the `<h1>` with the label `Darya`, so the heading reads `Darya, Software Developer`; anywhere else it defaults to `Darya's signature`.
 
 - **The letters** are "darya" set in Yellowtail (Astigmatic, Apache License 2.0) and converted once to filled paths, so no font file is requested. Darya chose this over a hand-drawn SVG (2026-11-24).
 - **The writing** is a mask holding **one continuous pen stroke**, traced by hand over the letters, that never lifts (Darya's call, 2026-11-24: a signature is one cursive stroke, not letters drawn one at a time). It runs through the letters in the order a hand would, along the joins from one letter into the next, and doubles back over its own line where a pen would: up the bowl of each "a" and back down it, back up the tail of the "y" into the final "a". Drawn with `stroke-dashoffset` (`pathLength="1"`, dash `1 2`, so nothing shows before the pen starts, not even a round cap).
@@ -271,6 +323,8 @@ Darya's signature, `darya`, in the Home hero below the headline: an inline `<svg
 - **Inline, not an `<img>`**, so it takes the text colour and is never an LCP candidate.
 
 To change the word or the font, the letter shapes and the strokes are regenerated together, and the stroke re-checked for coverage: a stroke that misses part of a letter leaves that part permanently hidden. Motion in [docs/04-motion.md](04-motion.md) §3.
+
+**Since the 2026-12 restyle the SVG is the hero's source and fallback, not what most visitors see.** `hero-dots.ts` samples these same filled letter shapes into dots (docs/04 §3a). With JavaScript, the `js` class on `<html>` hides the SVG visually from first paint (it stays in the accessibility tree and gives the h1 its name), and the canvas draws the dots. Without JavaScript, or if the canvas fails to start, the class is absent or removed and the SVG writes itself as described above. Changing the signature therefore changes the dots too, with no second asset to update.
 
 ### 4.3 `Gallery` and `Lightbox`
 
@@ -412,14 +466,14 @@ Each `.astro` component opens with a comment block:
 ```astro
 ---
 /**
- * ProjectCard
+ * ProjectRow
  *
- * A single project in a grid. The title is the link; the whole card is
- * clickable via a stretched ::after overlay so the accessible name stays
- * short. See docs/03-components.md §3.3.
+ * One project on the /projects sheet. The title is the link; the whole row
+ * is clickable via a stretched ::after overlay so the accessible name stays
+ * short. See docs/03-components.md §3.3 and §4.1.
  *
  * @example
- * <ProjectCard project={entry} eager={index < 3} />
+ * <ProjectRow project={entry} priority={index === 0} />
  */
 ---
 ```

@@ -2,7 +2,7 @@
 
 **Status:** Draft, awaiting approval
 **Owner:** Darya
-**Last updated:** 2026-11-20
+**Last updated:** 2026-12-02 (section restyle: hero, projects, skills, experience)
 
 ---
 
@@ -19,12 +19,11 @@ Build a static personal portfolio that presents Darya — a software developer w
 - A visitor can tell what Darya does within 5 seconds of the hero loading.
 - Any project's detail page is reachable in two clicks from the landing page.
 - The site is indistinguishable from a careful Apple-style product page in its spacing, type rhythm, and restraint — without copying Apple's content or assets.
-- Lighthouse 95+ on all four categories, mobile profile.
+- Lighthouse 95+ on all four categories, mobile profile, in both themes.
 - Zero WCAG 2.2 AA violations in automated and manual checks.
 
 ### Non-goals (v1)
 
-- Dark mode (tokens are structured so it can be added later without refactoring)
 - A blog, an RSS feed, or a CMS
 - A downloadable resume
 - A contact form, server, or database
@@ -42,7 +41,7 @@ These were confirmed during planning. If any is wrong, the spec changes before c
 3. Modern evergreen browsers only. Last two versions of Safari, Chrome, Firefox and Edge. No IE, no legacy Android WebView.
 4. Mobile-first implementation, with breakpoints modelled on apple.com.
 5. Content is realistic placeholder text marked `TODO`, which Darya replaces. Six placeholder projects.
-6. Light theme only, using the colours specified: sections `rgb(245,245,247)`, cards `rgb(255,255,255)`, accent `#0071e3`.
+6. Light and dark themes (dark added 2026-12-02; v1 was light only), following the system until the visitor picks one with the nav toggle. Light uses the colours specified: sections `rgb(245,245,247)`, cards `rgb(255,255,255)`, accent `#0071e3`. Dark values are in [docs/02-design-tokens.md](02-design-tokens.md) §1a.
 7. No Apple intellectual property is reproduced: no SF Pro font files served, no Apple logos, product renders, marketing copy, or SF Symbols glyphs.
 
 ---
@@ -57,7 +56,7 @@ These were confirmed during planning. If any is wrong, the spec changes before c
 | Content       | Astro content collections                                                                                 | built in                    | One Markdown file per project, validated by a Zod schema. See [ADR-0004](adr/ADR-0004-project-detail-pages-via-content-collections.md)                               |
 | Images        | `astro:assets` + `sharp`                                                                                  | 0.35.x                      | Automatic responsive `srcset`, AVIF/WebP, intrinsic sizing to prevent layout shift                                                                                   |
 | Fallback font | Inter via Astro's Fonts API (`fontProviders.local()`, reading the file from `@fontsource-variable/inter`) | 5.3.x                       | Served from this site to visitors without SF Pro; Apple visitors never download it. Never preloaded. See [ADR-0003](adr/ADR-0003-typography-and-sf-pro-licensing.md) |
-| Interactivity | Vanilla TypeScript                                                                                        | —                           | Mobile menu, scroll reveal, lightbox. No React, Vue or Svelte island is needed                                                                                       |
+| Interactivity | Vanilla TypeScript                                                                                        | —                           | Mobile menu, scroll reveal, lightbox, theme toggle, the Home hero dots (five modules) plus one inline theme script. No React, Vue or Svelte island is needed         |
 | Lint          | ESLint + `eslint-plugin-astro` + `eslint-plugin-jsx-a11y`                                                 | latest                      | Catches a11y mistakes in markup                                                                                                                                      |
 | Format        | Prettier + `prettier-plugin-astro` + `prettier-plugin-tailwindcss`                                        | latest                      | Consistent class ordering                                                                                                                                            |
 | Unit tests    | Vitest                                                                                                    | latest                      | For the few pure functions (slug helpers, reveal utilities)                                                                                                          |
@@ -152,9 +151,9 @@ darya-hig-portfolio/
 │   │   └── projects/<slug>/       # per-project screenshots
 │   ├── components/
 │   │   ├── layout/                # Nav, MobileMenu, Footer, Container, Section
-│   │   ├── ui/                    # Button, Card, Tag, Eyebrow, Divider, Reveal
-│   │   └── sections/              # Hero, AboutSection, FeaturedProjects, SkillsGrid,
-│   │                              # Timeline, ContactPanel, Gallery, ProjectMeta, ProjectPager, ErrorPage
+│   │   ├── ui/                    # Button, TextLink, Eyebrow, Divider, Reveal, Signature
+│   │   └── sections/              # Hero, AboutSection, FeaturedProjects, FeaturedRow, ProjectRow,
+│   │                              # SpecRow, SkillsSheet, Timeline, ContactPanel, Gallery, ProjectPager, ErrorPage
 │   ├── content.config.ts          # collection schemas (Zod) — note: src/ root, not src/content/
 │   ├── site.config.ts             # name, email, GitHub and LinkedIn URLs — the only place they are written
 │   ├── content/
@@ -208,49 +207,37 @@ One real example beats a paragraph. This is the house style for a section compon
 
 ```astro
 ---
-// src/components/sections/SkillsGrid.astro
-import Section from "@/components/layout/Section.astro";
-import Card from "@/components/ui/Card.astro";
-import Tag from "@/components/ui/Tag.astro";
+// src/components/sections/SpecRow.astro
 import Reveal from "@/components/ui/Reveal.astro";
-import { staggerDelay } from "@/lib/reveal";
-import type { SkillCategory } from "@/content/config";
 
 interface Props {
-  /** Rendered as the section's h2. */
-  heading: string;
-  categories: SkillCategory[];
-  /** Tints the band; defaults to the light grey used between white bands. */
-  tone?: "grey" | "white";
+  /** Heading id; required so two sheets on one page never share one. */
+  id: string;
+  /** The row's label, rendered as its heading. */
+  label: string;
+  level?: "h2" | "h3";
+  /** One optional line under the label. */
+  note?: string;
 }
 
-const { heading, categories, tone = "grey" } = Astro.props;
+const { id, label, level: Heading = "h2", note } = Astro.props;
 ---
 
-<Section tone={tone} labelledBy="skills-heading">
-  <h2 id="skills-heading" class="text-headline text-text-primary">
-    {heading}
-  </h2>
-
-  <ul class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-    {categories.map((category, index) => (
-      <li>
-        <Reveal delay={staggerDelay(index)}>
-          <Card>
-            <h3 class="text-card-title text-text-primary">{category.name}</h3>
-            <ul class="mt-4 flex flex-wrap gap-2">
-              {category.items.map((item) => (
-                <li>
-                  <Tag>{item}</Tag>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </Reveal>
-      </li>
-    ))}
-  </ul>
-</Section>
+<Reveal
+  as="section"
+  aria-labelledby={id}
+  class="grid gap-4 border-t border-border-subtle py-8 md:grid-cols-4 md:gap-8"
+>
+  <div>
+    <Heading id={id} class="text-subhead text-text-secondary">
+      {label}
+    </Heading>
+    {note && <p class="mt-2 text-body-sm text-text-secondary">{note}</p>}
+  </div>
+  <div class="md:col-span-3">
+    <slot />
+  </div>
+</Reveal>
 ```
 
 ### Conventions
@@ -359,10 +346,11 @@ The build is done when all of these are true and demonstrable:
 
 These do not block the documentation phase, but need answers before the phases they affect.
 
-| #   | Question                                | Blocks              | Default if unanswered                          |
-| --- | --------------------------------------- | ------------------- | ---------------------------------------------- |
-| 1   | Which host?                             | Phase 7, deployment | Build stays host-agnostic; nothing is deployed |
-| 2   | Custom domain, or a platform subdomain? | Phase 7             | Platform subdomain                             |
+| #   | Question                                                                                                | Blocks              | Default if unanswered                          |
+| --- | ------------------------------------------------------------------------------------------------------- | ------------------- | ---------------------------------------------- |
+| 1   | Which host?                                                                                             | Phase 7, deployment | Build stays host-agnostic; nothing is deployed |
+| 2   | Custom domain, or a platform subdomain?                                                                 | Phase 7             | Platform subdomain                             |
+| 9   | Does the quality line (`Quality is the part nobody asked for.`) live anywhere now it has left the hero? | Phase R, task R.2   | It is dropped; About is unchanged              |
 
 ### Resolved
 
@@ -374,3 +362,4 @@ These do not block the documentation phase, but need answers before the phases t
 | 7   | Browser support                   | Last two major versions of Safari, iOS Safari, Chrome, Edge, Firefox (2026-11-21)                                                                                             | §3 above                                                                                                                 |
 | 6   | Error page copy                   | Plain-language message as the h1, a blue `Go to Home ›` text link (not a button), and the status code small in secondary ink at the bottom (2026-11-21)                       | [docs/01-information-architecture.md](01-information-architecture.md) §8                                                 |
 | 8   | Repository licence                | MIT for code; written content and images all rights reserved (2026-11-21)                                                                                                     | `LICENSE`, `README.md`                                                                                                   |
+| 10  | Dark theme                        | Yes, light and dark with a nav toggle, following the system until used (2026-12-02)                                                                                           | [ADR-0006](adr/ADR-0006-dark-theme.md), [docs/02-design-tokens.md](02-design-tokens.md) §1a                              |

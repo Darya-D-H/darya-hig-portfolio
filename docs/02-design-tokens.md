@@ -12,21 +12,21 @@ Tailwind v4 reads its theme from a CSS-native `@theme` block, so these tokens ar
 
 ### Palette
 
-| Token                   | Value                    | Used for                                                  |
-| ----------------------- | ------------------------ | --------------------------------------------------------- |
-| `--color-canvas`        | `#ffffff`                | Page background, white bands, card surfaces               |
-| `--color-section`       | `#f5f5f7`                | Alternating section bands, as specified                   |
-| `--color-card`          | `#ffffff`                | Card surfaces sitting on a grey band                      |
-| `--color-ink`           | `#1d1d1f`                | Primary text, headings                                    |
-| `--color-ink-secondary` | `#6e6e73`                | Body copy, captions, metadata                             |
-| `--color-ink-tertiary`  | `#86868b`                | De-emphasised labels, timestamps                          |
-| `--color-ink-strong`    | `#000000`                | Nav link hover: "full black" (docs/03-components.md §2.3) |
-| `--color-accent`        | `#0071e3`                | Filled buttons, focus ring                                |
-| `--color-accent-hover`  | `#0068d1`                | Filled button hover — **darker**, see note below          |
-| `--color-link`          | `#0066cc`                | Text links                                                |
-| `--color-divider`       | `#d2d2d7`                | Hairline rules, card borders, timeline line               |
-| `--color-nav-bg`        | `rgba(255,255,255,0.72)` | Translucent nav background                                |
-| `--color-overlay`       | `rgba(0,0,0,0.48)`       | Lightbox and mobile-menu scrim                            |
+| Token                   | Value                    | Used for                                                    |
+| ----------------------- | ------------------------ | ----------------------------------------------------------- |
+| `--color-canvas`        | `#ffffff`                | Page background, white bands, card surfaces                 |
+| `--color-section`       | `#f5f5f7`                | Alternating section bands, as specified                     |
+| `--color-card`          | `#ffffff`                | Card surfaces sitting on a grey band                        |
+| `--color-ink`           | `#1d1d1f`                | Primary text, headings                                      |
+| `--color-ink-secondary` | `#6e6e73`                | Body copy, captions, metadata                               |
+| `--color-ink-tertiary`  | `#86868b`                | De-emphasised labels, timestamps                            |
+| `--color-ink-strong`    | `#000000`                | Nav link hover: "full black" (docs/03-components.md §2.3)   |
+| `--color-accent`        | `#0071e3`                | Filled buttons, focus ring                                  |
+| `--color-accent-hover`  | `#0068d1`                | Filled button hover — **darker**, see note below            |
+| `--color-link`          | `#0066cc`                | Text links                                                  |
+| `--color-divider`       | `#d2d2d7`                | Hairline rules between spec rows, project rows and sections |
+| `--color-nav-bg`        | `rgba(255,255,255,0.72)` | Translucent nav background                                  |
+| `--color-overlay`       | `rgba(0,0,0,0.48)`       | Lightbox and mobile-menu scrim                              |
 
 ### Why two blues
 
@@ -84,7 +84,62 @@ Components reference the semantic name, never the raw palette entry. This is wha
 
 In markup that means `text-text-primary`, `text-text-secondary`, `bg-surface`, `bg-surface-sunken`, `bg-surface-raised`, `border-border-subtle` and `outline-focus`, never `text-ink` or `bg-section`. The doubled `text-text-` prefix is the cost of keeping the alias names readable as custom properties; it is accepted rather than renamed.
 
-Six palette colours have no alias, because each has exactly one role and the palette name already says what it is for. Components use these directly: `--color-accent` and `--color-accent-hover` (filled buttons), `--color-link` (text links), `--color-nav-bg` and `--color-nav-bg-fallback` (the nav material), and `--color-overlay` (the scrim). A dark theme would reassign them along with the rest.
+Six palette colours have no alias, because each has exactly one role and the palette name already says what it is for. Components use these directly: `--color-accent` and `--color-accent-hover` (filled buttons), `--color-link` (text links), `--color-nav-bg` and `--color-nav-bg-fallback` (the nav material), and `--color-overlay` (the scrim). The dark theme reassigns them along with the rest (§1a).
+
+### 1a. Dark theme (added 2026-12-02)
+
+Dark mode was a v1 non-goal; Darya brought it in with the hero restyle, because the hero she picked is black. The semantic layer above was built for this, so the dark theme is a second set of values for the same palette tokens. No component changes its classes.
+
+| Token                     | Light                     | Dark                      |
+| ------------------------- | ------------------------- | ------------------------- |
+| `--color-canvas`          | `#ffffff`                 | `#000000`                 |
+| `--color-section`         | `#f5f5f7`                 | `#161617`                 |
+| `--color-card`            | `#ffffff`                 | `#1d1d1f`                 |
+| `--color-ink`             | `#1d1d1f`                 | `#f5f5f7`                 |
+| `--color-ink-secondary`   | `#6e6e73`                 | `#86868b`                 |
+| `--color-ink-tertiary`    | `#86868b`                 | `#6e6e73`                 |
+| `--color-ink-strong`      | `#000000`                 | `#ffffff`                 |
+| `--color-accent`          | `#0071e3`                 | `#0071e3`                 |
+| `--color-accent-hover`    | `#0068d1`                 | `#0068d1`                 |
+| `--color-link`            | `#0066cc`                 | `#2997ff`                 |
+| `--color-divider`         | `#d2d2d7`                 | `#424245`                 |
+| `--color-nav-bg`          | `rgb(255 255 255 / 0.72)` | `rgb(22 22 23 / 0.72)`    |
+| `--color-nav-bg-fallback` | `rgb(255 255 255 / 0.96)` | `rgb(22 22 23 / 0.96)`    |
+| `--color-overlay`         | `rgb(0 0 0 / 0.48)`       | `rgb(0 0 0 / 0.64)`       |
+| Tinted button fill        | accent at 0.10 over white | accent at 0.16 over black |
+| Tinted button hover       | accent at 0.14 over white | accent at 0.24 over black |
+
+Dark contrast, same formula as the light table:
+
+| Foreground | Background | Ratio   | Normal text | Verdict                               |
+| ---------- | ---------- | ------- | ----------- | ------------------------------------- |
+| `#f5f5f7`  | `#000000`  | 19.29:1 | pass        | Primary text                          |
+| `#f5f5f7`  | `#161617`  | 16.61:1 | pass        | Primary text on section bands         |
+| `#86868b`  | `#000000`  | 5.80:1  | pass        | Body copy                             |
+| `#86868b`  | `#161617`  | 4.99:1  | pass        | Body copy on section bands            |
+| `#6e6e73`  | `#000000`  | 4.14:1  | **fail**    | Large text only, as in light (rule 1) |
+| `#6e6e73`  | `#161617`  | 3.57:1  | **fail**    | Large text only                       |
+| `#2997ff`  | `#000000`  | 6.96:1  | pass        | Text links                            |
+| `#2997ff`  | `#161617`  | 6.00:1  | pass        | Text links on section bands           |
+| `#2997ff`  | `#001224`  | 6.26:1  | pass        | Tinted button label                   |
+| `#2997ff`  | `#001b36`  | 5.76:1  | pass        | Tinted button label, hover            |
+| `#ffffff`  | `#0071e3`  | 4.70:1  | pass        | Filled button label, unchanged        |
+| `#0071e3`  | `#000000`  | 4.47:1  | —           | Focus ring, needs 3:1 (WCAG 1.4.11)   |
+| `#0071e3`  | `#161617`  | 3.85:1  | —           | Focus ring on section bands           |
+
+`scripts/contrast.mjs` is extended to check both tables (Phase R, R.1). The three rules above hold in dark unchanged; in rule 2, "grey band" means the section surface in either theme.
+
+**How a theme is chosen**
+
+1. `<html data-theme="light|dark">` decides. Dark values are declared once, under `[data-theme="dark"]`, in `global.css`.
+2. Before the first visit's toggle, `data-theme` is set from `prefers-color-scheme`. A visitor's explicit choice is stored in `localStorage` under `theme` and wins from then on.
+3. A tiny inline script in `<head>` sets `data-theme` (and the `js` class used by the hero) before the first paint, so there is never a flash of the wrong theme. It is the only inline script on the site, under 1 KB.
+4. Without JavaScript, the same dark values also apply under `@media (prefers-color-scheme: dark)` on `:root:not([data-theme])`, so a no-JS visitor still gets the theme their system asks for. They just cannot toggle it.
+5. `color-scheme: light dark` on `:root`, and the active theme's `color-scheme` on `[data-theme]`, so form controls and scrollbars match.
+6. Two `<meta name="theme-color">` tags (light `#ffffff`, dark `#000000`) with `media` queries; the toggle updates them when the choice overrides the system.
+7. Switching theme is instant. Nothing transitions colour, because 40 elements fading at once reads as lag, not polish.
+
+Images are not swapped per theme. Screenshots are content and look the same in both.
 
 ---
 
@@ -180,25 +235,24 @@ A `clamp()` on `vw` means a user who zooms gets nothing, because the viewport wi
 
 Base unit 4px. The scale is the subset actually needed; adding an entry requires a reason.
 
-| Token            | Value | Typical use                                                                                 |
-| ---------------- | ----- | ------------------------------------------------------------------------------------------- |
-| `--space-1`      | 4px   | Icon-to-label gap                                                                           |
-| `--space-2`      | 8px   | Tag chip padding, tight stacks                                                              |
-| `--space-3`      | 12px  | Inside small components                                                                     |
-| `--space-4`      | 16px  | Default gap in a stack                                                                      |
-| `--space-5`      | 20px  | —                                                                                           |
-| `--space-6`      | 24px  | Card inner padding, mobile                                                                  |
-| `--space-7`      | 28px  | Timeline card offset from the line, mobile ([docs/03-components.md](03-components.md) §4.2) |
-| `--space-8`      | 32px  | Card inner padding, desktop; grid gutter                                                    |
-| `--space-10`     | 40px  | Heading to content                                                                          |
-| `--space-12`     | 48px  | Sub-section spacing                                                                         |
-| `--space-16`     | 64px  | Section padding, mobile                                                                     |
-| `--space-20`     | 80px  | Section padding, tablet                                                                     |
-| `--space-25`     | 100px | Section padding, desktop                                                                    |
-| `--space-18`     | 72px  | Hero padding, mobile                                                                        |
-| `--space-24`     | 96px  | Hero padding, tablet                                                                        |
-| `--space-32`     | 128px | Hero padding, desktop                                                                       |
-| `--space-gutter` | 22px  | Container side gutter, every width (§4)                                                     |
+| Token            | Value | Typical use                              |
+| ---------------- | ----- | ---------------------------------------- |
+| `--space-1`      | 4px   | Icon-to-label gap                        |
+| `--space-2`      | 8px   | Tag chip padding, tight stacks           |
+| `--space-3`      | 12px  | Inside small components                  |
+| `--space-4`      | 16px  | Default gap in a stack                   |
+| `--space-5`      | 20px  | —                                        |
+| `--space-6`      | 24px  | Card inner padding, mobile               |
+| `--space-8`      | 32px  | Card inner padding, desktop; grid gutter |
+| `--space-10`     | 40px  | Heading to content                       |
+| `--space-12`     | 48px  | Sub-section spacing                      |
+| `--space-16`     | 64px  | Section padding, mobile                  |
+| `--space-20`     | 80px  | Section padding, tablet                  |
+| `--space-25`     | 100px | Section padding, desktop                 |
+| `--space-18`     | 72px  | Hero padding, mobile                     |
+| `--space-24`     | 96px  | Hero padding, tablet                     |
+| `--space-32`     | 128px | Hero padding, desktop                    |
+| `--space-gutter` | 22px  | Container side gutter, every width (§4)  |
 
 ### Section vertical rhythm
 
@@ -274,12 +328,12 @@ A named ladder, so no component invents `z-index: 9999`.
 
 Apple leans on the white-card-on-grey-band contrast rather than drop shadows, so shadows here are restrained and exist mainly as hover feedback.
 
-| Token                 | Value                          | Use                                         |
-| --------------------- | ------------------------------ | ------------------------------------------- |
-| `--shadow-none`       | `none`                         | Default card state on a grey band           |
-| `--shadow-card-hover` | `0 4px 24px rgba(0,0,0,0.08)`  | Card hover and focus-visible                |
-| `--shadow-nav`        | `0 1px 0 rgba(0,0,0,0.06)`     | Hairline under the sticky nav once scrolled |
-| `--shadow-lightbox`   | `0 24px 64px rgba(0,0,0,0.24)` | Lightbox panel                              |
+| Token                 | Value                          | Use                                          |
+| --------------------- | ------------------------------ | -------------------------------------------- |
+| `--shadow-none`       | `none`                         | Default card state on a grey band            |
+| `--shadow-card-hover` | `0 4px 24px rgba(0,0,0,0.08)`  | Skip link (cards are gone since the restyle) |
+| `--shadow-nav`        | `0 1px 0 rgba(0,0,0,0.06)`     | Hairline under the sticky nav once scrolled  |
+| `--shadow-lightbox`   | `0 24px 64px rgba(0,0,0,0.24)` | Lightbox panel                               |
 
 Cards on a **white** band get a `1px` `--color-divider` border instead of a shadow, since a white card on a white background has nothing to separate it otherwise.
 
@@ -364,16 +418,17 @@ Values and rationale in [docs/04-motion.md](04-motion.md). Listed here because t
 
 ## 9. Sizing
 
-| Token                    | Value | Use                                                                                                  |
-| ------------------------ | ----- | ---------------------------------------------------------------------------------------------------- |
-| `--size-nav-height`      | 44px  | Nav bar height; also the HIG minimum touch target                                                    |
-| `--size-touch-min`       | 44px  | Minimum hit area on every interactive element                                                        |
-| `--size-focus-ring`      | 2px   | Focus outline width                                                                                  |
-| `--size-focus-offset`    | 2px   | Focus outline offset                                                                                 |
-| `--size-hairline`        | 1px   | Dividers                                                                                             |
-| `--size-timeline-dot`    | 9px   | Timeline node dot, from 735px                                                                        |
-| `--size-timeline-dot-sm` | 7px   | Timeline node dot, below 735px                                                                       |
-| `--size-signature`       | 7rem  | Width of the hero signature, smaller than the headline at every width; in rem so it scales with text |
+| Token                    | Value                                   | Use                                                                                                                                                                                                                                                     |
+| ------------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--size-nav-height`      | 44px                                    | Nav bar height; also the HIG minimum touch target                                                                                                                                                                                                       |
+| `--size-touch-min`       | 44px                                    | Minimum hit area on every interactive element                                                                                                                                                                                                           |
+| `--size-focus-ring`      | 2px                                     | Focus outline width                                                                                                                                                                                                                                     |
+| `--size-focus-offset`    | 2px                                     | Focus outline offset                                                                                                                                                                                                                                    |
+| `--size-hairline`        | 1px                                     | Dividers                                                                                                                                                                                                                                                |
+| `--size-signature`       | 36rem                                   | Width of the hero signature, as dots and as the SVG fallback, capped at `100%` of the container. Raised from 7rem in the 2026-12 restyle, because the signature is now the hero rather than a line under a headline. In rem so it scales with text zoom |
+| `--size-hero-min-height` | `calc(100svh - var(--size-nav-height))` | Minimum height of the Home hero band: the whole screen below the nav. `svh`, not `vh`, so mobile browser chrome does not hide it. Exposed as `--spacing-hero`, so `min-h-hero` exists                                                                   |
+
+`--space-7`, `--size-timeline-dot` and `--size-timeline-dot-sm` were removed in the 2026-12 restyle with the hairline timeline they served. The hero dots take their colours from `--color-text-primary` and `--color-text-tertiary`, so they need no tokens of their own.
 
 The 44px nav height is not a coincidence: it is the HIG's minimum comfortable touch target, and apple.com's global nav is the same height. Where a link's text is shorter than 44px tall, padding brings the hit area up to 44px even though the visible text is smaller.
 
@@ -466,7 +521,7 @@ The implementation adds four things the block above does not show. None of them 
 
 - **`@theme static`.** Every token is emitted as a custom property on `:root` whether or not a utility uses it, so all of them can be inspected in devtools and used in `var()`.
 - **Defaults are cleared** in each namespace the design owns: `--color-*`, `--font-*`, `--text-*`, `--font-weight-*`, `--tracking-*`, `--leading-*`, `--spacing-*`, `--radius-*`, `--shadow-*`, `--breakpoint-*`, `--container-*` and `--ease-*` are each set to `initial` first. So `text-sm`, `rounded-lg`, `p-7`, `font-bold` and `tracking-tight` do not exist, and a type token's line height, weight or tracking cannot be overridden on its own. The one weight token, `--font-weight-semibold: 600`, exists for the current-page nav link, which needs weight 600 at body-small size.
-- **Spacing, z-index and duration aliases.** Tailwind reads spacing from `--spacing-*`, z-index from `--z-index-*` and durations from `--transition-duration-*`, so each documented token gets a one-line alias: `--spacing-4: var(--space-4)`, `--z-index-sticky: var(--z-sticky)`, `--transition-duration-fast: var(--duration-fast)`. That gives `p-4`, `z-sticky` and `duration-fast`, and only for steps on the scale. Two sizing tokens are exposed the same way, as `--spacing-nav` and `--spacing-touch`, so `h-nav`, `min-h-touch` and `size-touch` exist.
+- **Spacing, z-index and duration aliases.** Tailwind reads spacing from `--spacing-*`, z-index from `--z-index-*` and durations from `--transition-duration-*`, so each documented token gets a one-line alias: `--spacing-4: var(--space-4)`, `--z-index-sticky: var(--z-sticky)`, `--transition-duration-fast: var(--duration-fast)`. That gives `p-4`, `z-sticky` and `duration-fast`, and only for steps on the scale. Three sizing tokens are exposed the same way, as `--spacing-nav`, `--spacing-touch` and `--spacing-hero`, so `h-nav`, `min-h-touch`, `size-touch` and `min-h-hero` exist.
 - **Transition defaults.** `--default-transition-duration` is `var(--duration-fast)` and `--default-transition-timing-function` is `var(--ease-in-out)`, so a bare `transition-colors` uses the hover timing from [docs/04-motion.md](04-motion.md) §5.
 
 `npm run check:tokens` catches what the theme cannot prevent: arbitrary values (`text-[23px]`, `bg-(--x)`), bare durations and z-indexes (`duration-300`, `z-10`), and raw hex, `px` or `ms` in a component's styles.

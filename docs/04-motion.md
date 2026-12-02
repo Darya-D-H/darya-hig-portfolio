@@ -67,22 +67,22 @@ The signature effect. Implemented in `src/lib/reveal.ts`.
 
 ### The stagger cap
 
-A six-card grid at 80ms each takes 480ms for the last card to begin, and nearly 1.1s to finish. Past about five steps a stagger stops reading as "elegant sequence" and starts reading as "slow page". So the delay is `min(index, 4) * 80ms`: the first five cards cascade, and everything after shares the fifth delay. On the six-project grid that means cards 5 and 6 arrive together, which is imperceptible and keeps the grid feeling responsive.
+Six rows at 80ms each take 480ms for the last to begin, and nearly 1.1s to finish. Past about five steps a stagger stops reading as "elegant sequence" and starts reading as "slow page". So the delay is `min(index, 4) * 80ms`: the first five rows cascade, and everything after shares the fifth delay. On the six-project list that means rows 5 and 6 arrive together, which is imperceptible.
 
 ### What reveals, and what does not
 
-| Element                                    | Reveals?                               |
-| ------------------------------------------ | -------------------------------------- |
-| Hero eyebrow, headline, subhead, CTAs      | **No** — above the fold, renders final |
-| Hero signature                             | **Draws once on load**; see below      |
-| Nav, footer                                | No                                     |
-| Section headings below the fold            | Yes                                    |
-| Project cards, skill cards, timeline nodes | Yes, staggered within their group      |
-| Project detail prose sections              | Yes, per section, not per paragraph    |
-| Images                                     | Yes, but see the LCP note below        |
-| Anything inside an open lightbox           | No                                     |
+| Element                                | Reveals?                                                                                        |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Hero role line                         | **No** — above the fold, renders final                                                          |
+| Hero signature                         | **Dots**, still on load, moved only by the pointer (§3a); the SVG write-on runs only without JS |
+| Nav, footer                            | No                                                                                              |
+| Section headings below the fold        | Yes                                                                                             |
+| Project rows, spec rows, year chapters | Yes, staggered within their group; the first `/projects` row never reveals (LCP)                |
+| Project detail prose sections          | Yes, per section, not per paragraph                                                             |
+| Images                                 | Yes, but see the LCP note below                                                                 |
+| Anything inside an open lightbox       | No                                                                                              |
 
-**The signature is the one thing above the fold that moves** (decided with Darya, 2026-11-24). It writes itself once, as if being signed, in **one continuous cursive stroke**: a mask holding a single pen stroke that never lifts reveals the letters as it is drawn with `stroke-dashoffset` (details in [docs/03-components.md](03-components.md) §4.2a). CSS only, no script, so it adds nothing to the three client modules. The stroke runs over `--duration-signature` (2.2s) after a `--duration-base` pause, eased with `--ease-in-out` so the pen starts gently and settles at the end of the word. It replays when Home is reached by a client-side navigation, because the page is new each time. It costs nothing against LCP because an inline SVG is not an LCP candidate, and the headline beside it is already final. Under reduced motion it is drawn from the start, and with scripts off it is drawn too, because the animation is CSS.
+**The signature write-on is now the no-JavaScript fallback** (restyle, 2026-12-02). With JavaScript the hero shows the signature as dots (§3a), and nothing on Home animates on load. Without it, the SVG signature still writes itself once, as decided with Darya on 2026-11-24: **one continuous cursive stroke**, a mask holding a single pen stroke that never lifts, drawn with `stroke-dashoffset` over `--duration-signature` (2.2s) after a `--duration-base` pause, eased with `--ease-in-out` (details in [docs/03-components.md](03-components.md) §4.2a). CSS only. Under reduced motion it is drawn from the start.
 
 **Per section, not per paragraph.** Revealing individual paragraphs makes reading feel like a slideshow, because the next paragraph is still invisible when you reach it.
 
@@ -148,16 +148,49 @@ Two things to notice. First, the initial hidden state lives **inside** `prefers-
 
 ---
 
+## 3a. Hero dots (added 2026-12-02)
+
+The Home hero draws Darya's signature as dots on one `<canvas>` that covers the band, over a faint dot grid. The pointer pushes dots away and they spring back. Rebuilt in `src/lib/hero-dots.ts` after the interaction on johnyvino.com's hero, with this site's own code and values.
+
+| Parameter            | Value                                                                             | Why                                                                     |
+| -------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Signature dot pitch  | 4 CSS px                                                                          | Dense enough to read as letters at 36rem, sparse enough to see the dots |
+| Signature dot radius | 1 CSS px                                                                          | Reads as a dot matrix, not a fill                                       |
+| Grid pitch           | 24 CSS px                                                                         | `--space-6`; quiet at rest                                              |
+| Grid dot             | 1 CSS px, `--color-text-tertiary` at 0.35 opacity                                 | Visible as texture, never as content                                    |
+| Repel radius         | 96 CSS px                                                                         | About a fingertip-and-a-half; big enough to part a letter               |
+| Repel strength       | Falls off linearly to 0 at the radius edge                                        |                                                                         |
+| Return               | Spring: stiffness 0.08, damping 0.86 per frame at 60 Hz, scaled by frame time     | Settles in under a second with no visible overshoot ringing             |
+| Grid response        | Within 160px: opacity up to 1, nudged up to 4px away                              | The field reacts; the grid never moves far enough to look broken        |
+| Colours              | `--color-text-primary` (signature), `--color-text-tertiary` (grid), read from CSS | Recolours on `themechange` without resampling                           |
+
+**How it runs**
+
+- **Sampling:** the SVG signature's filled paths are drawn once to an offscreen canvas at the signature's laid-out size, and every 4px cell whose centre is inside a letter becomes a dot. No font, no image file, no second copy of the letters.
+- **The loop runs only when something moves.** `requestAnimationFrame` starts on `pointermove` over the band and stops when every dot is back within 0.1px and the pointer has left. At rest the page does no work.
+- **Off screen, it stops.** An `IntersectionObserver` pauses everything when the hero is out of view.
+- **Touch:** `pointermove` from a touch drag repels too. The listener is passive and never calls `preventDefault`, so the page still scrolls.
+- **Device pixels:** the canvas is sized by `devicePixelRatio`, capped at 2.
+- **Resize:** a `ResizeObserver` resamples after 150ms of quiet. Text zoom changes the signature's size, so it resamples too.
+- **View transitions:** init on `astro:page-load`, idempotent, and tear down listeners and observers on `astro:before-swap`, like `reveal.ts`.
+- **Failure:** if the 2D context is unavailable or sampling throws, the module removes the `js` hiding class from the signature and leaves the SVG in place.
+
+**Reduced motion.** The dots are drawn once, at rest, and the module adds no pointer listeners. The hero looks the same and does not respond. This follows WCAG 2.3.3: motion started by interaction can be turned off.
+
+**No effect on load.** The dots appear in place on the first frame; they do not fly in, fade in or assemble. A hero that animates on load costs LCP and reads as slowness (§1, rule 4).
+
+**Performance budget.** Under 5 KB minified and gzipped. One canvas, no per-dot DOM. A 36rem signature at a 4px pitch is roughly 2,000–3,000 dots plus about 1,500 grid dots on a laptop screen; each frame is a single pass over two typed arrays. If a mid-range phone drops below 60 fps in the Phase 6 device check, raise the pitch to 5px before anything else.
+
 ## 4. Page transitions
 
 Astro's `<ClientRouter />` from `astro:transitions`, added once in `BaseLayout`.
 
-| Property           | Value                                                                                                                                              |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Default transition | Cross-fade, 300ms, `--ease-in-out`                                                                                                                 |
-| Persisted elements | Nav and footer carry `transition-persist`, so they do not flicker between pages                                                                    |
-| Shared element     | A project card's thumbnail and its detail-page hero image share a `transition:name`, so the image appears to expand into place                     |
-| Reduced motion     | Astro's built-in animations already respect `prefers-reduced-motion`; we additionally force `transition: none` on persisted elements to be certain |
+| Property           | Value                                                                                                                                               |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Default transition | Cross-fade, 300ms, `--ease-in-out`                                                                                                                  |
+| Persisted elements | Nav and footer carry `transition-persist`, so they do not flicker between pages                                                                     |
+| Shared element     | A project row's thumbnail (Home or `/projects`) and its detail-page hero image share a `transition:name`, so the image appears to expand into place |
+| Reduced motion     | Astro's built-in animations already respect `prefers-reduced-motion`; we additionally force `transition: none` on persisted elements to be certain  |
 
 **The reveal-after-navigation problem.** View transitions swap the DOM without a full page load, so a reveal initialised on first load will not be wired up to the new page's elements. `initReveal()` must therefore run on `astro:page-load`, which fires both on the initial load and after every transition — not on `DOMContentLoaded`, which fires only once. The same applies to `initMenu()` and `initLightbox()`.
 
@@ -177,18 +210,18 @@ Each `init()` must be idempotent: re-running it on a page that has already been 
 
 ## 5. Interaction feedback
 
-| Interaction           | Animation                            | Duration | Easing          |
-| --------------------- | ------------------------------------ | -------- | --------------- |
-| Button hover          | Background colour shift              | 200ms    | `--ease-in-out` |
-| Button press          | `scale(0.97)`                        | 100ms    | `--ease-out`    |
-| Plain-button hover    | Chevron `translateX(2px)`            | 200ms    | `--ease-in-out` |
-| Card hover            | `translateY(-2px)` + shadow fade in  | 200ms    | `--ease-out`    |
-| Link hover            | Underline appears                    | 200ms    | `--ease-in-out` |
-| Focus ring            | Appears instantly                    | 0ms      | —               |
-| Nav shadow on scroll  | Opacity fade                         | 200ms    | `--ease-in-out` |
-| Mobile menu           | `translateY(-100%)` → `0`            | 400ms    | `--ease-nav`    |
-| Lightbox open         | Opacity 0→1, image `scale(0.98)`→`1` | 300ms    | `--ease-out`    |
-| Lightbox image change | Opacity cross-fade                   | 200ms    | `--ease-in-out` |
+| Interaction           | Animation                              | Duration | Easing          |
+| --------------------- | -------------------------------------- | -------- | --------------- |
+| Button hover          | Background colour shift                | 200ms    | `--ease-in-out` |
+| Button press          | `scale(0.97)`                          | 100ms    | `--ease-out`    |
+| Plain-button hover    | Chevron `translateX(2px)`              | 200ms    | `--ease-in-out` |
+| Row hover             | `--color-surface-sunken` fill fades in | 200ms    | `--ease-out`    |
+| Link hover            | Underline appears                      | 200ms    | `--ease-in-out` |
+| Focus ring            | Appears instantly                      | 0ms      | —               |
+| Nav shadow on scroll  | Opacity fade                           | 200ms    | `--ease-in-out` |
+| Mobile menu           | `translateY(-100%)` → `0`              | 400ms    | `--ease-nav`    |
+| Lightbox open         | Opacity 0→1, image `scale(0.98)`→`1`   | 300ms    | `--ease-out`    |
+| Lightbox image change | Opacity cross-fade                     | 200ms    | `--ease-in-out` |
 
 **The focus ring never animates.** A fading focus indicator is harder to locate, and for someone tabbing quickly through a page the ring needs to be at full strength the instant it lands.
 
@@ -215,16 +248,17 @@ This is the one place `!important` is permitted, and the reason is in the spec's
 
 ### What changes under reduced motion
 
-| Element         | Normal           | Reduced                                      |
-| --------------- | ---------------- | -------------------------------------------- |
-| Scroll reveal   | Fade + 24px lift | No animation; content visible from the start |
-| Page transition | 300ms cross-fade | Instant swap                                 |
-| Mobile menu     | 400ms slide      | Instant open/close                           |
-| Lightbox        | Fade + scale     | Instant                                      |
-| Button press    | `scale(0.97)`    | No scale; colour change only                 |
-| Card hover      | Lift + shadow    | Shadow only, no movement                     |
-| `BackToTop`     | Smooth scroll    | Instant jump                                 |
-| Hero signature  | Draws once       | Already written                              |
+| Element                | Normal                                                 | Reduced                                      |
+| ---------------------- | ------------------------------------------------------ | -------------------------------------------- |
+| Scroll reveal          | Fade + 24px lift                                       | No animation; content visible from the start |
+| Page transition        | 300ms cross-fade                                       | Instant swap                                 |
+| Mobile menu            | 400ms slide                                            | Instant open/close                           |
+| Lightbox               | Fade + scale                                           | Instant                                      |
+| Button press           | `scale(0.97)`                                          | No scale; colour change only                 |
+| Row hover              | Fill fades in                                          | Fill appears at once                         |
+| `BackToTop`            | Smooth scroll                                          | Instant jump                                 |
+| Hero dots              | Pushed by the pointer, spring back; grid dots brighten | Drawn once, static; no pointer response      |
+| Hero signature (no JS) | Draws once                                             | Already written                              |
 
 Note that hover and focus **colour** changes are kept. Reduced motion means less movement, not less feedback — removing the hover state entirely would make the interface feel broken, and `prefers-reduced-motion` is specifically about motion, not about contrast or state indication.
 
@@ -247,7 +281,7 @@ Recorded so these do not get added later without a decision:
 | Scale-on-scroll images              | Continuous scroll-linked transform on a large image; expensive and distracting on a portfolio                                                                                                                                                                                                                  |
 | Text that animates in word by word  | Slows reading and plays badly with screen readers                                                                                                                                                                                                                                                              |
 | Marquee / auto-scrolling tech logos | Auto-moving content needs a pause control under WCAG 2.2.2, and it adds nothing                                                                                                                                                                                                                                |
-| Custom cursor                       | Breaks pointer affordances and accessibility expectations                                                                                                                                                                                                                                                      |
+| Custom cursor                       | Breaks pointer affordances and accessibility expectations. The hero dots react to the real cursor; the cursor itself is never replaced or hidden                                                                                                                                                               |
 | Loading spinners or skeletons       | A static site has nothing to wait for; a spinner would be theatre                                                                                                                                                                                                                                              |
 | Preloader or whole-page blur-in     | Considered with Darya, 2026-11-24. Every page's text is in the first response, and hiding it until a script decides would delay LCP on every page. If real screenshots load slowly after Phase 8, the candidate is a build-time blurred placeholder per image that sharpens on load and is skipped when cached |
 
