@@ -235,7 +235,7 @@ Two of these have automated stand-ins that run in CI on every pull request: `key
 
 ### Contrast verification
 
-Any new or changed colour is checked before it lands. The script used for the ratios in [docs/02-design-tokens.md](02-design-tokens.md):
+Any new or changed colour is checked before it lands. The `verify` CI job runs the script on every pull request and push to `main`, and fails if any ratio or verdict differs from the table in [docs/02-design-tokens.md](02-design-tokens.md). The script used for those ratios:
 
 ```js
 // scripts/contrast.mjs — node scripts/contrast.mjs

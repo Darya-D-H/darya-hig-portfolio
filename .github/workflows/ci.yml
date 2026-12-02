@@ -31,6 +31,8 @@ jobs:
 
       - run: npm run check:tokens
 
+      - run: node scripts/contrast.mjs
+
   # The full Playwright matrix (docs/07-test-plan.md §4): Chromium, WebKit
   # and Firefox at every width, reduced motion, and the axe scans. On Linux,
   # so no engine has SF Pro and every page renders in Inter.
