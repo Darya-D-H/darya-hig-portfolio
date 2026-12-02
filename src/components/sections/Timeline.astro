@@ -71,20 +71,19 @@ const headingId = `${id}-heading`;
   @reference "@/styles/global.css";
 
   /*
-   * Mobile first: the line a small step in, small dots, cards a short way
-   * off the line. From md: the line at the column edge, full-size dots,
-   * cards further off it. Values per docs/03-components.md §4.2.
+   * Mobile first: the line a small step in, cards a short way off it. From
+   * md: the line at the column edge, cards further off it. Interim values on
+   * the spacing scale; R.7 replaces this hairline timeline with year chapters.
    */
   .timeline {
     --line-x: var(--space-2);
-    --dot: var(--size-timeline-dot-sm);
-    --offset: var(--space-7);
+    --dot: var(--space-2);
+    --offset: var(--space-8);
     position: relative;
     padding-inline-start: calc(var(--line-x) + var(--offset));
 
     @variant md {
       --line-x: var(--spacing-0);
-      --dot: var(--size-timeline-dot);
       --offset: var(--space-12);
     }
   }
