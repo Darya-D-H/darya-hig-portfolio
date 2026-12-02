@@ -67,22 +67,22 @@ The signature effect. Implemented in `src/lib/reveal.ts`.
 
 ### The stagger cap
 
-A six-card grid at 80ms each takes 480ms for the last card to begin, and nearly 1.1s to finish. Past about five steps a stagger stops reading as "elegant sequence" and starts reading as "slow page". So the delay is `min(index, 4) * 80ms`: the first five cards cascade, and everything after shares the fifth delay. On the six-project grid that means cards 5 and 6 arrive together, which is imperceptible and keeps the grid feeling responsive.
+Six rows at 80ms each take 480ms for the last to begin, and nearly 1.1s to finish. Past about five steps a stagger stops reading as "elegant sequence" and starts reading as "slow page". So the delay is `min(index, 4) * 80ms`: the first five rows cascade, and everything after shares the fifth delay. On the six-project list that means rows 5 and 6 arrive together, which is imperceptible.
 
 ### What reveals, and what does not
 
-| Element                                    | Reveals?                               |
-| ------------------------------------------ | -------------------------------------- |
-| Hero eyebrow, headline, subhead, CTAs      | **No** — above the fold, renders final |
-| Hero signature                             | **Draws once on load**; see below      |
-| Nav, footer                                | No                                     |
-| Section headings below the fold            | Yes                                    |
-| Project cards, skill cards, timeline nodes | Yes, staggered within their group      |
-| Project detail prose sections              | Yes, per section, not per paragraph    |
-| Images                                     | Yes, but see the LCP note below        |
-| Anything inside an open lightbox           | No                                     |
+| Element                                | Reveals?                                                                         |
+| -------------------------------------- | -------------------------------------------------------------------------------- |
+| Hero role line                         | **No** — above the fold, renders final                                           |
+| Hero signature                         | **Draws once on load**; see below                                                |
+| Nav, footer                            | No                                                                               |
+| Section headings below the fold        | Yes                                                                              |
+| Project rows, spec rows, year chapters | Yes, staggered within their group; the first `/projects` row never reveals (LCP) |
+| Project detail prose sections          | Yes, per section, not per paragraph                                              |
+| Images                                 | Yes, but see the LCP note below                                                  |
+| Anything inside an open lightbox       | No                                                                               |
 
-**The signature is the one thing above the fold that moves** (decided with Darya, 2026-11-24). It writes itself once, as if being signed, in **one continuous cursive stroke**: a mask holding a single pen stroke that never lifts reveals the letters as it is drawn with `stroke-dashoffset` (details in [docs/03-components.md](03-components.md) §4.2a). CSS only, no script, so it adds nothing to the three client modules. The stroke runs over `--duration-signature` (2.2s) after a `--duration-base` pause, eased with `--ease-in-out` so the pen starts gently and settles at the end of the word. It replays when Home is reached by a client-side navigation, because the page is new each time. It costs nothing against LCP because an inline SVG is not an LCP candidate, and the headline beside it is already final. Under reduced motion it is drawn from the start, and with scripts off it is drawn too, because the animation is CSS.
+**The signature is the one thing above the fold that moves** (decided with Darya, 2026-11-24). It writes itself once, as if being signed, in **one continuous cursive stroke**: a mask holding a single pen stroke that never lifts reveals the letters as it is drawn with `stroke-dashoffset` (details in [docs/03-components.md](03-components.md) §4.2a). CSS only, no script, so it adds nothing to the three client modules. The stroke runs over `--duration-signature` (2.2s) after a `--duration-base` pause, eased with `--ease-in-out` so the pen starts gently and settles at the end of the word. It replays when Home is reached by a client-side navigation, because the page is new each time. It costs nothing against LCP because an inline SVG is not an LCP candidate, and the role line under it, the LCP element, is already final. Since the 2026-12 restyle the signature is most of the hero, so the write-on is the first thing a visitor watches: keep it at 2.2s, not longer. Under reduced motion it is drawn from the start, and with scripts off it is drawn too, because the animation is CSS.
 
 **Per section, not per paragraph.** Revealing individual paragraphs makes reading feel like a slideshow, because the next paragraph is still invisible when you reach it.
 
@@ -152,12 +152,12 @@ Two things to notice. First, the initial hidden state lives **inside** `prefers-
 
 Astro's `<ClientRouter />` from `astro:transitions`, added once in `BaseLayout`.
 
-| Property           | Value                                                                                                                                              |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Default transition | Cross-fade, 300ms, `--ease-in-out`                                                                                                                 |
-| Persisted elements | Nav and footer carry `transition-persist`, so they do not flicker between pages                                                                    |
-| Shared element     | A project card's thumbnail and its detail-page hero image share a `transition:name`, so the image appears to expand into place                     |
-| Reduced motion     | Astro's built-in animations already respect `prefers-reduced-motion`; we additionally force `transition: none` on persisted elements to be certain |
+| Property           | Value                                                                                                                                               |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Default transition | Cross-fade, 300ms, `--ease-in-out`                                                                                                                  |
+| Persisted elements | Nav and footer carry `transition-persist`, so they do not flicker between pages                                                                     |
+| Shared element     | A project row's thumbnail (Home or `/projects`) and its detail-page hero image share a `transition:name`, so the image appears to expand into place |
+| Reduced motion     | Astro's built-in animations already respect `prefers-reduced-motion`; we additionally force `transition: none` on persisted elements to be certain  |
 
 **The reveal-after-navigation problem.** View transitions swap the DOM without a full page load, so a reveal initialised on first load will not be wired up to the new page's elements. `initReveal()` must therefore run on `astro:page-load`, which fires both on the initial load and after every transition — not on `DOMContentLoaded`, which fires only once. The same applies to `initMenu()` and `initLightbox()`.
 
@@ -177,18 +177,18 @@ Each `init()` must be idempotent: re-running it on a page that has already been 
 
 ## 5. Interaction feedback
 
-| Interaction           | Animation                            | Duration | Easing          |
-| --------------------- | ------------------------------------ | -------- | --------------- |
-| Button hover          | Background colour shift              | 200ms    | `--ease-in-out` |
-| Button press          | `scale(0.97)`                        | 100ms    | `--ease-out`    |
-| Plain-button hover    | Chevron `translateX(2px)`            | 200ms    | `--ease-in-out` |
-| Card hover            | `translateY(-2px)` + shadow fade in  | 200ms    | `--ease-out`    |
-| Link hover            | Underline appears                    | 200ms    | `--ease-in-out` |
-| Focus ring            | Appears instantly                    | 0ms      | —               |
-| Nav shadow on scroll  | Opacity fade                         | 200ms    | `--ease-in-out` |
-| Mobile menu           | `translateY(-100%)` → `0`            | 400ms    | `--ease-nav`    |
-| Lightbox open         | Opacity 0→1, image `scale(0.98)`→`1` | 300ms    | `--ease-out`    |
-| Lightbox image change | Opacity cross-fade                   | 200ms    | `--ease-in-out` |
+| Interaction           | Animation                              | Duration | Easing          |
+| --------------------- | -------------------------------------- | -------- | --------------- |
+| Button hover          | Background colour shift                | 200ms    | `--ease-in-out` |
+| Button press          | `scale(0.97)`                          | 100ms    | `--ease-out`    |
+| Plain-button hover    | Chevron `translateX(2px)`              | 200ms    | `--ease-in-out` |
+| Row hover             | `--color-surface-sunken` fill fades in | 200ms    | `--ease-out`    |
+| Link hover            | Underline appears                      | 200ms    | `--ease-in-out` |
+| Focus ring            | Appears instantly                      | 0ms      | —               |
+| Nav shadow on scroll  | Opacity fade                           | 200ms    | `--ease-in-out` |
+| Mobile menu           | `translateY(-100%)` → `0`              | 400ms    | `--ease-nav`    |
+| Lightbox open         | Opacity 0→1, image `scale(0.98)`→`1`   | 300ms    | `--ease-out`    |
+| Lightbox image change | Opacity cross-fade                     | 200ms    | `--ease-in-out` |
 
 **The focus ring never animates.** A fading focus indicator is harder to locate, and for someone tabbing quickly through a page the ring needs to be at full strength the instant it lands.
 
@@ -222,7 +222,7 @@ This is the one place `!important` is permitted, and the reason is in the spec's
 | Mobile menu     | 400ms slide      | Instant open/close                           |
 | Lightbox        | Fade + scale     | Instant                                      |
 | Button press    | `scale(0.97)`    | No scale; colour change only                 |
-| Card hover      | Lift + shadow    | Shadow only, no movement                     |
+| Row hover       | Fill fades in    | Fill appears at once                         |
 | `BackToTop`     | Smooth scroll    | Instant jump                                 |
 | Hero signature  | Draws once       | Already written                              |
 

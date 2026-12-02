@@ -119,7 +119,7 @@ Running reduced motion as a Playwright project rather than a manual toggle is wh
 
 - Elements below the fold start at opacity 0 and reach opacity 1 after scrolling into view.
 - An element that has revealed does not re-animate when scrolled away from and back.
-- **Hero content is at full opacity on load**, never animated.
+- **Hero content is at full opacity on load**, never animated; the signature is the one exception and is checked as drawn under reduced motion.
 - In the `reduced-motion` project, every `[data-reveal]` element is at opacity 1 immediately, without scrolling.
 - With JavaScript disabled, all content is visible.
 
@@ -133,16 +133,19 @@ Running reduced motion as a Playwright project rather than a manual toggle is wh
 
 - Every `a`, `button` and `[role="button"]` on every page has a bounding box of at least 44 × 44 px.
 - Adjacent interactive elements are at least 8px apart.
-- Measured the way WCAG 2.5.8 allows: a link inside a sentence is exempt (its size is the line of text); a card's title link is measured by the card, which its `::after` covers; a visually hidden element is skipped, and the skip link is measured separately, when focused.
+- Measured the way WCAG 2.5.8 allows: a link inside a sentence is exempt (its size is the line of text); a row's title link is measured by the row, which its `::after` covers; a `Used in` project link on the Skills page is measured on its own and must reach 44px through padding; a visually hidden element is skipped, and the skip link is measured separately, when focused.
 
 **`content.spec.ts`**
 
-- All six projects have a detail page reachable from the grid.
+- All six projects have a detail page reachable from the `/projects` list.
+- Home shows exactly three featured rows, the hero contains only the signature and the role line inside the `<h1>`, and the `<h1>`'s accessible name is `Darya, Software Developer`.
+- Every project detail page shows the Challenge, Solution and Outcome rows, each a `<section>` labelled by its h2; optional rows are absent, not empty, when their data is missing.
+- The Skills page lists `Used in` links only for skills a published project actually uses, and each link resolves to that project's page.
 - Home renders exactly three featured projects.
 - A project without a live link renders no live link, and no stray separator.
 - A project without `designSystem` renders no design-system heading.
 - The sparse project (`cli-toolkit`) renders without a meta strip and without visual gaps.
-- Prev/next: the first project in grid order has only a _Next_ link, the last only a _Previous_ link, and following _Next_ from the first project visits all six in grid order.
+- Prev/next: the first project in list order has only a _Next_ link, the last only a _Previous_ link, and following _Next_ from the first project visits all six in list order.
 - The pager sits inside `nav[aria-label="More projects"]`, and each link's text includes the neighbour's title.
 
 **`fonts.spec.ts`** — guards the rules in [docs/02-design-tokens.md](02-design-tokens.md) §2:
@@ -191,7 +194,7 @@ Two of these have automated stand-ins that run in CI on every pull request: `key
 - `VO+U` heading list reads as a sensible table of contents for each page.
 - The links list has no duplicates and no meaningless entries ("read more" ×6).
 - Images are described usefully, or correctly skipped.
-- The timeline reads as an ordered list of roles with dates.
+- The year chapters read as an ordered list of roles with dates, and the large year is not announced (it is `aria-hidden`; the dates line carries it).
 - The lightbox announces its position.
 - The nav announces the current page.
 
@@ -268,7 +271,7 @@ After every run, `scripts/lighthouse-summary.mjs` posts one annotation per page 
 
 **Margins on 2026-11-23** (median of three, mobile): Projects 1.81s on its first card image, the slowest page; Invoice Tracker 1.66s; Home 1.58s; every other page under 1.6s. On every page about 0.9 to 1.1s of LCP is render delay, waiting on render-blocking CSS and the font before first paint, not image download. That is the lever to pull first if a budget gets tight, for example once real screenshots replace the placeholders.
 
-Two findings from getting Projects under budget: content above the fold must not be revealed (an element at opacity 0 does not count as painted), and card images need a candidate near what a phone needs, because a 412px phone at 1.75x wants about 644px and was being sent 960w.
+Two findings from getting Projects under budget: content above the fold must not be revealed (an element at opacity 0 does not count as painted), and row thumbnails need a candidate near what a phone needs, because a 412px phone at 1.75x wants about 644px and was being sent 960w.
 
 | Metric                | Budget   | Fails if        |
 | --------------------- | -------- | --------------- |

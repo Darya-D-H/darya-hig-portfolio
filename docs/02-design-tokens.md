@@ -12,21 +12,21 @@ Tailwind v4 reads its theme from a CSS-native `@theme` block, so these tokens ar
 
 ### Palette
 
-| Token                   | Value                    | Used for                                                  |
-| ----------------------- | ------------------------ | --------------------------------------------------------- |
-| `--color-canvas`        | `#ffffff`                | Page background, white bands, card surfaces               |
-| `--color-section`       | `#f5f5f7`                | Alternating section bands, as specified                   |
-| `--color-card`          | `#ffffff`                | Card surfaces sitting on a grey band                      |
-| `--color-ink`           | `#1d1d1f`                | Primary text, headings                                    |
-| `--color-ink-secondary` | `#6e6e73`                | Body copy, captions, metadata                             |
-| `--color-ink-tertiary`  | `#86868b`                | De-emphasised labels, timestamps                          |
-| `--color-ink-strong`    | `#000000`                | Nav link hover: "full black" (docs/03-components.md §2.3) |
-| `--color-accent`        | `#0071e3`                | Filled buttons, focus ring                                |
-| `--color-accent-hover`  | `#0068d1`                | Filled button hover — **darker**, see note below          |
-| `--color-link`          | `#0066cc`                | Text links                                                |
-| `--color-divider`       | `#d2d2d7`                | Hairline rules, card borders, timeline line               |
-| `--color-nav-bg`        | `rgba(255,255,255,0.72)` | Translucent nav background                                |
-| `--color-overlay`       | `rgba(0,0,0,0.48)`       | Lightbox and mobile-menu scrim                            |
+| Token                   | Value                    | Used for                                                    |
+| ----------------------- | ------------------------ | ----------------------------------------------------------- |
+| `--color-canvas`        | `#ffffff`                | Page background, white bands, card surfaces                 |
+| `--color-section`       | `#f5f5f7`                | Alternating section bands, as specified                     |
+| `--color-card`          | `#ffffff`                | Card surfaces sitting on a grey band                        |
+| `--color-ink`           | `#1d1d1f`                | Primary text, headings                                      |
+| `--color-ink-secondary` | `#6e6e73`                | Body copy, captions, metadata                               |
+| `--color-ink-tertiary`  | `#86868b`                | De-emphasised labels, timestamps                            |
+| `--color-ink-strong`    | `#000000`                | Nav link hover: "full black" (docs/03-components.md §2.3)   |
+| `--color-accent`        | `#0071e3`                | Filled buttons, focus ring                                  |
+| `--color-accent-hover`  | `#0068d1`                | Filled button hover — **darker**, see note below            |
+| `--color-link`          | `#0066cc`                | Text links                                                  |
+| `--color-divider`       | `#d2d2d7`                | Hairline rules between spec rows, project rows and sections |
+| `--color-nav-bg`        | `rgba(255,255,255,0.72)` | Translucent nav background                                  |
+| `--color-overlay`       | `rgba(0,0,0,0.48)`       | Lightbox and mobile-menu scrim                              |
 
 ### Why two blues
 
@@ -180,25 +180,24 @@ A `clamp()` on `vw` means a user who zooms gets nothing, because the viewport wi
 
 Base unit 4px. The scale is the subset actually needed; adding an entry requires a reason.
 
-| Token            | Value | Typical use                                                                                 |
-| ---------------- | ----- | ------------------------------------------------------------------------------------------- |
-| `--space-1`      | 4px   | Icon-to-label gap                                                                           |
-| `--space-2`      | 8px   | Tag chip padding, tight stacks                                                              |
-| `--space-3`      | 12px  | Inside small components                                                                     |
-| `--space-4`      | 16px  | Default gap in a stack                                                                      |
-| `--space-5`      | 20px  | —                                                                                           |
-| `--space-6`      | 24px  | Card inner padding, mobile                                                                  |
-| `--space-7`      | 28px  | Timeline card offset from the line, mobile ([docs/03-components.md](03-components.md) §4.2) |
-| `--space-8`      | 32px  | Card inner padding, desktop; grid gutter                                                    |
-| `--space-10`     | 40px  | Heading to content                                                                          |
-| `--space-12`     | 48px  | Sub-section spacing                                                                         |
-| `--space-16`     | 64px  | Section padding, mobile                                                                     |
-| `--space-20`     | 80px  | Section padding, tablet                                                                     |
-| `--space-25`     | 100px | Section padding, desktop                                                                    |
-| `--space-18`     | 72px  | Hero padding, mobile                                                                        |
-| `--space-24`     | 96px  | Hero padding, tablet                                                                        |
-| `--space-32`     | 128px | Hero padding, desktop                                                                       |
-| `--space-gutter` | 22px  | Container side gutter, every width (§4)                                                     |
+| Token            | Value | Typical use                              |
+| ---------------- | ----- | ---------------------------------------- |
+| `--space-1`      | 4px   | Icon-to-label gap                        |
+| `--space-2`      | 8px   | Tag chip padding, tight stacks           |
+| `--space-3`      | 12px  | Inside small components                  |
+| `--space-4`      | 16px  | Default gap in a stack                   |
+| `--space-5`      | 20px  | —                                        |
+| `--space-6`      | 24px  | Card inner padding, mobile               |
+| `--space-8`      | 32px  | Card inner padding, desktop; grid gutter |
+| `--space-10`     | 40px  | Heading to content                       |
+| `--space-12`     | 48px  | Sub-section spacing                      |
+| `--space-16`     | 64px  | Section padding, mobile                  |
+| `--space-20`     | 80px  | Section padding, tablet                  |
+| `--space-25`     | 100px | Section padding, desktop                 |
+| `--space-18`     | 72px  | Hero padding, mobile                     |
+| `--space-24`     | 96px  | Hero padding, tablet                     |
+| `--space-32`     | 128px | Hero padding, desktop                    |
+| `--space-gutter` | 22px  | Container side gutter, every width (§4)  |
 
 ### Section vertical rhythm
 
@@ -274,12 +273,12 @@ A named ladder, so no component invents `z-index: 9999`.
 
 Apple leans on the white-card-on-grey-band contrast rather than drop shadows, so shadows here are restrained and exist mainly as hover feedback.
 
-| Token                 | Value                          | Use                                         |
-| --------------------- | ------------------------------ | ------------------------------------------- |
-| `--shadow-none`       | `none`                         | Default card state on a grey band           |
-| `--shadow-card-hover` | `0 4px 24px rgba(0,0,0,0.08)`  | Card hover and focus-visible                |
-| `--shadow-nav`        | `0 1px 0 rgba(0,0,0,0.06)`     | Hairline under the sticky nav once scrolled |
-| `--shadow-lightbox`   | `0 24px 64px rgba(0,0,0,0.24)` | Lightbox panel                              |
+| Token                 | Value                          | Use                                          |
+| --------------------- | ------------------------------ | -------------------------------------------- |
+| `--shadow-none`       | `none`                         | Default card state on a grey band            |
+| `--shadow-card-hover` | `0 4px 24px rgba(0,0,0,0.08)`  | Skip link (cards are gone since the restyle) |
+| `--shadow-nav`        | `0 1px 0 rgba(0,0,0,0.06)`     | Hairline under the sticky nav once scrolled  |
+| `--shadow-lightbox`   | `0 24px 64px rgba(0,0,0,0.24)` | Lightbox panel                               |
 
 Cards on a **white** band get a `1px` `--color-divider` border instead of a shadow, since a white card on a white background has nothing to separate it otherwise.
 
@@ -364,16 +363,17 @@ Values and rationale in [docs/04-motion.md](04-motion.md). Listed here because t
 
 ## 9. Sizing
 
-| Token                    | Value | Use                                                                                                  |
-| ------------------------ | ----- | ---------------------------------------------------------------------------------------------------- |
-| `--size-nav-height`      | 44px  | Nav bar height; also the HIG minimum touch target                                                    |
-| `--size-touch-min`       | 44px  | Minimum hit area on every interactive element                                                        |
-| `--size-focus-ring`      | 2px   | Focus outline width                                                                                  |
-| `--size-focus-offset`    | 2px   | Focus outline offset                                                                                 |
-| `--size-hairline`        | 1px   | Dividers                                                                                             |
-| `--size-timeline-dot`    | 9px   | Timeline node dot, from 735px                                                                        |
-| `--size-timeline-dot-sm` | 7px   | Timeline node dot, below 735px                                                                       |
-| `--size-signature`       | 7rem  | Width of the hero signature, smaller than the headline at every width; in rem so it scales with text |
+| Token                    | Value | Use                                                                                                                                                                                                                                                                      |
+| ------------------------ | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--size-nav-height`      | 44px  | Nav bar height; also the HIG minimum touch target                                                                                                                                                                                                                        |
+| `--size-touch-min`       | 44px  | Minimum hit area on every interactive element                                                                                                                                                                                                                            |
+| `--size-focus-ring`      | 2px   | Focus outline width                                                                                                                                                                                                                                                      |
+| `--size-focus-offset`    | 2px   | Focus outline offset                                                                                                                                                                                                                                                     |
+| `--size-hairline`        | 1px   | Dividers                                                                                                                                                                                                                                                                 |
+| `--size-signature`       | 16rem | Width of the hero signature. Raised from 7rem in the 2026-12 restyle, because the signature is now the hero rather than a line under a headline. In rem so it scales with text zoom                                                                                      |
+| `--size-hero-min-height` | 80svh | Minimum height of the Home hero band. Short of the viewport on purpose, so the top edge of the grey About band shows and says "scroll" without an arrow. `svh`, not `vh`, so mobile browser chrome does not hide it. Exposed as `--spacing-hero`, so `min-h-hero` exists |
+
+`--space-7`, `--size-timeline-dot` and `--size-timeline-dot-sm` were removed in the 2026-12 restyle with the hairline timeline they served.
 
 The 44px nav height is not a coincidence: it is the HIG's minimum comfortable touch target, and apple.com's global nav is the same height. Where a link's text is shorter than 44px tall, padding brings the hit area up to 44px even though the visible text is smaller.
 
@@ -466,7 +466,7 @@ The implementation adds four things the block above does not show. None of them 
 
 - **`@theme static`.** Every token is emitted as a custom property on `:root` whether or not a utility uses it, so all of them can be inspected in devtools and used in `var()`.
 - **Defaults are cleared** in each namespace the design owns: `--color-*`, `--font-*`, `--text-*`, `--font-weight-*`, `--tracking-*`, `--leading-*`, `--spacing-*`, `--radius-*`, `--shadow-*`, `--breakpoint-*`, `--container-*` and `--ease-*` are each set to `initial` first. So `text-sm`, `rounded-lg`, `p-7`, `font-bold` and `tracking-tight` do not exist, and a type token's line height, weight or tracking cannot be overridden on its own. The one weight token, `--font-weight-semibold: 600`, exists for the current-page nav link, which needs weight 600 at body-small size.
-- **Spacing, z-index and duration aliases.** Tailwind reads spacing from `--spacing-*`, z-index from `--z-index-*` and durations from `--transition-duration-*`, so each documented token gets a one-line alias: `--spacing-4: var(--space-4)`, `--z-index-sticky: var(--z-sticky)`, `--transition-duration-fast: var(--duration-fast)`. That gives `p-4`, `z-sticky` and `duration-fast`, and only for steps on the scale. Two sizing tokens are exposed the same way, as `--spacing-nav` and `--spacing-touch`, so `h-nav`, `min-h-touch` and `size-touch` exist.
+- **Spacing, z-index and duration aliases.** Tailwind reads spacing from `--spacing-*`, z-index from `--z-index-*` and durations from `--transition-duration-*`, so each documented token gets a one-line alias: `--spacing-4: var(--space-4)`, `--z-index-sticky: var(--z-sticky)`, `--transition-duration-fast: var(--duration-fast)`. That gives `p-4`, `z-sticky` and `duration-fast`, and only for steps on the scale. Three sizing tokens are exposed the same way, as `--spacing-nav`, `--spacing-touch` and `--spacing-hero`, so `h-nav`, `min-h-touch`, `size-touch` and `min-h-hero` exist.
 - **Transition defaults.** `--default-transition-duration` is `var(--duration-fast)` and `--default-transition-timing-function` is `var(--ease-in-out)`, so a bare `transition-colors` uses the hover timing from [docs/04-motion.md](04-motion.md) §5.
 
 `npm run check:tokens` catches what the theme cannot prevent: arbitrary values (`text-[23px]`, `bg-(--x)`), bare durations and z-indexes (`duration-300`, `z-10`), and raw hex, `px` or `ms` in a component's styles.

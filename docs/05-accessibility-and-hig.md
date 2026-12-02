@@ -18,14 +18,14 @@ This document covers both, and is explicit about where they disagree — because
 
 ### 1.1 The six core principles, applied to this site
 
-| Principle       | HIG intent                                                                           | How it lands here                                                                                                                                                                   |
-| --------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Clarity**     | Legible, precise, immediately comprehensible; every element has one explicit purpose | One primary CTA per view. 17px minimum body text. The hero states what Darya does in one sentence. No element requires explanation                                                  |
-| **Deference**   | The UI supports content; chrome recedes                                              | No heavy borders, no saturated panels, no decorative illustration. The nav is 44px and translucent. The content is the project work                                                 |
-| **Depth**       | Convey spatial relationships through layers                                          | White cards on grey bands; nav floating above content via material; lightbox in the top layer with a scrim. Z-order is a named token ladder, not ad-hoc values                      |
-| **Hierarchy**   | The eye knows where to look first                                                    | The type scale spans 12px to 56px with real jumps between steps. Eyebrow → headline → body is one repeated pattern. The primary action is a filled pill; everything else is quieter |
-| **Harmony**     | Software geometry echoes hardware geometry                                           | The 28px card radius and 980px pill radius echo Apple hardware corners. Concentric radii on nested elements                                                                         |
-| **Consistency** | Use established patterns; don't break interaction conventions                        | Standard link and button behaviour, no custom scrolling, no custom cursor, no hijacked gestures. Safari's swipe-back is never intercepted                                           |
+| Principle       | HIG intent                                                                           | How it lands here                                                                                                                                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Clarity**     | Legible, precise, immediately comprehensible; every element has one explicit purpose | One primary CTA per view. 17px minimum body text. The hero names Darya and her role and nothing else. No element requires explanation, and nothing looks pressable that is not (no chips, since the 2026-12 restyle) |
+| **Deference**   | The UI supports content; chrome recedes                                              | No heavy borders, no saturated panels, no decorative illustration. The nav is 44px and translucent. The content is the project work                                                                                  |
+| **Depth**       | Convey spatial relationships through layers                                          | Hairline-ruled sheets on white, grey bands between Home sections; nav floating above content via material; lightbox in the top layer with a scrim. Z-order is a named token ladder, not ad-hoc values                |
+| **Hierarchy**   | The eye knows where to look first                                                    | The type scale spans 12px to 56px with real jumps between steps. Eyebrow → headline → body is one repeated pattern. The primary action is a filled pill; everything else is quieter                                  |
+| **Harmony**     | Software geometry echoes hardware geometry                                           | The 28px card radius and 980px pill radius echo Apple hardware corners. Concentric radii on nested elements                                                                                                          |
+| **Consistency** | Use established patterns; don't break interaction conventions                        | Standard link and button behaviour, no custom scrolling, no custom cursor, no hijacked gestures. Safari's swipe-back is never intercepted                                                                            |
 
 **The audit questions**, which get asked at review of every page:
 
@@ -40,8 +40,8 @@ The HIG requires that text scale to 200% without truncation, clipping or overlap
 
 1. **All font sizes in `rem`**, so the reader's browser font-size preference is honoured. See [docs/02-design-tokens.md](02-design-tokens.md) §2.
 2. **No `vw`-based type and no `clamp()` on viewport units.** Both ignore zoom, because zooming does not change the viewport width in CSS pixels. Breakpoint-based sizes instead.
-3. **No fixed heights on anything containing text.** Containers grow. A card with `height: 320px` breaks the moment text scales.
-4. **`line-clamp` is used in exactly one place** — the two-line project summary — and the clamp is on a `-webkit-line-clamp` with the container free to grow, so at 200% the card gets taller rather than cutting words off mid-sentence. Everywhere else, text wraps.
+3. **No fixed heights on anything containing text.** Containers grow. A row with `height: 320px` breaks the moment text scales. The Home hero uses a _minimum_ height (`min-h-hero`), never a fixed one, so it grows too.
+4. **`line-clamp` is not used.** The restyle removed the one clamp (the card summary): rows have the width to show a 140-character summary whole, and text cut off mid-sentence at 200% is worse than a taller row. Everywhere, text wraps.
 5. **Tested at 200% zoom** on every page as a release gate, and additionally with the browser default font size set to 20px.
 
 The HIG's 11pt minimum text size maps to our 12px caption floor, which is the smallest size used anywhere.
@@ -50,7 +50,7 @@ The HIG's 11pt minimum text size maps to our 12px caption floor, which is the sm
 
 Per the HIG, translucent material belongs on the **control layer only**: navigation bars, toolbars, sidebars, tab bars. Never on content cards, text boxes or list backgrounds, because it collapses the layer hierarchy.
 
-On this site that means exactly two surfaces use material: the sticky nav, and the lightbox chrome. Project cards are opaque white. This is stated here because "frosted glass everything" is the single most common way an Apple-inspired web design goes wrong.
+On this site that means exactly two surfaces use material: the sticky nav, and the lightbox chrome. Project rows and spec rows are opaque, on white. This is stated here because "frosted glass everything" is the single most common way an Apple-inspired web design goes wrong.
 
 Implementation notes (prefix requirement, `@supports` fallback, performance) are in [docs/02-design-tokens.md](02-design-tokens.md) §7.
 

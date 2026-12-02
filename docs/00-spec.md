@@ -2,7 +2,7 @@
 
 **Status:** Draft, awaiting approval
 **Owner:** Darya
-**Last updated:** 2026-11-20
+**Last updated:** 2026-12-02 (section restyle: hero, projects, skills, experience)
 
 ---
 
@@ -152,9 +152,9 @@ darya-hig-portfolio/
 │   │   └── projects/<slug>/       # per-project screenshots
 │   ├── components/
 │   │   ├── layout/                # Nav, MobileMenu, Footer, Container, Section
-│   │   ├── ui/                    # Button, Card, Tag, Eyebrow, Divider, Reveal
-│   │   └── sections/              # Hero, AboutSection, FeaturedProjects, SkillsGrid,
-│   │                              # Timeline, ContactPanel, Gallery, ProjectMeta, ProjectPager, ErrorPage
+│   │   ├── ui/                    # Button, TextLink, Eyebrow, Divider, Reveal, Signature
+│   │   └── sections/              # Hero, AboutSection, FeaturedProjects, FeaturedRow, ProjectRow,
+│   │                              # SpecRow, SkillsSheet, Timeline, ContactPanel, Gallery, ProjectPager, ErrorPage
 │   ├── content.config.ts          # collection schemas (Zod) — note: src/ root, not src/content/
 │   ├── site.config.ts             # name, email, GitHub and LinkedIn URLs — the only place they are written
 │   ├── content/
@@ -208,49 +208,37 @@ One real example beats a paragraph. This is the house style for a section compon
 
 ```astro
 ---
-// src/components/sections/SkillsGrid.astro
-import Section from "@/components/layout/Section.astro";
-import Card from "@/components/ui/Card.astro";
-import Tag from "@/components/ui/Tag.astro";
+// src/components/sections/SpecRow.astro
 import Reveal from "@/components/ui/Reveal.astro";
-import { staggerDelay } from "@/lib/reveal";
-import type { SkillCategory } from "@/content/config";
 
 interface Props {
-  /** Rendered as the section's h2. */
-  heading: string;
-  categories: SkillCategory[];
-  /** Tints the band; defaults to the light grey used between white bands. */
-  tone?: "grey" | "white";
+  /** Heading id; required so two sheets on one page never share one. */
+  id: string;
+  /** The row's label, rendered as its heading. */
+  label: string;
+  level?: "h2" | "h3";
+  /** One optional line under the label. */
+  note?: string;
 }
 
-const { heading, categories, tone = "grey" } = Astro.props;
+const { id, label, level: Heading = "h2", note } = Astro.props;
 ---
 
-<Section tone={tone} labelledBy="skills-heading">
-  <h2 id="skills-heading" class="text-headline text-text-primary">
-    {heading}
-  </h2>
-
-  <ul class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-    {categories.map((category, index) => (
-      <li>
-        <Reveal delay={staggerDelay(index)}>
-          <Card>
-            <h3 class="text-card-title text-text-primary">{category.name}</h3>
-            <ul class="mt-4 flex flex-wrap gap-2">
-              {category.items.map((item) => (
-                <li>
-                  <Tag>{item}</Tag>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </Reveal>
-      </li>
-    ))}
-  </ul>
-</Section>
+<Reveal
+  as="section"
+  aria-labelledby={id}
+  class="grid gap-4 border-t border-border-subtle py-8 md:grid-cols-4 md:gap-8"
+>
+  <div>
+    <Heading id={id} class="text-subhead text-text-secondary">
+      {label}
+    </Heading>
+    {note && <p class="mt-2 text-body-sm text-text-secondary">{note}</p>}
+  </div>
+  <div class="md:col-span-3">
+    <slot />
+  </div>
+</Reveal>
 ```
 
 ### Conventions
@@ -359,10 +347,11 @@ The build is done when all of these are true and demonstrable:
 
 These do not block the documentation phase, but need answers before the phases they affect.
 
-| #   | Question                                | Blocks              | Default if unanswered                          |
-| --- | --------------------------------------- | ------------------- | ---------------------------------------------- |
-| 1   | Which host?                             | Phase 7, deployment | Build stays host-agnostic; nothing is deployed |
-| 2   | Custom domain, or a platform subdomain? | Phase 7             | Platform subdomain                             |
+| #   | Question                                                                                                | Blocks              | Default if unanswered                          |
+| --- | ------------------------------------------------------------------------------------------------------- | ------------------- | ---------------------------------------------- |
+| 1   | Which host?                                                                                             | Phase 7, deployment | Build stays host-agnostic; nothing is deployed |
+| 2   | Custom domain, or a platform subdomain?                                                                 | Phase 7             | Platform subdomain                             |
+| 9   | Does the quality line (`Quality is the part nobody asked for.`) live anywhere now it has left the hero? | Phase R, task R.2   | It is dropped; About is unchanged              |
 
 ### Resolved
 

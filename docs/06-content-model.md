@@ -28,7 +28,7 @@ const projects = defineCollection({
     z.object({
       // --- identity ---
       title: z.string().max(60),
-      summary: z.string().max(140), // one line, used on cards and in meta description
+      summary: z.string().max(140), // one line, used in project rows and in meta description
       order: z.number().int().positive(), // explicit grid order, ascending
       featured: z.boolean().default(false), // exactly 3 must be true
 
@@ -38,7 +38,7 @@ const projects = defineCollection({
       projectType: z.string().optional(), // eyebrow on the detail page
 
       // --- imagery ---
-      thumbnail: image(), // 16:10, card image
+      thumbnail: image(), // 16:10, Home featured row and /projects row
       thumbnailAlt: z.string(), // required: no image without a description
       hero: image().optional(), // detail page banner; falls back to thumbnail
       heroAlt: z.string().optional(),
@@ -55,14 +55,19 @@ const projects = defineCollection({
         data: z.array(z.string()).default([]),
         tooling: z.array(z.string()).default([]),
       }),
-      tags: z.array(z.string()).max(3), // the <=3 shown on the card
+      tags: z.array(z.string()).max(3), // the <=3 shown as the stack line on /projects
 
       // --- design system notes (section omitted entirely if absent) ---
       designSystem: z
         .object({
           notes: z.string(),
           palette: z
-            .array(z.object({ name: z.string(), value: z.string() }))
+            .array(
+              z.object({
+                name: z.string(),
+                value: z.string().regex(/^#[0-9a-f]{6}$/i),
+              }),
+            )
             .optional(),
           typeSample: z.string().optional(),
         })
@@ -92,9 +97,11 @@ const projects = defineCollection({
 
 **`image()` rather than `z.string()` for image paths.** The `image()` helper resolves the path at build time and hands the component an object carrying intrinsic width and height. That means every `<Image>` renders with explicit dimensions, which eliminates layout shift by construction rather than by remembering to type width and height by hand. A missing or misspelled file is a build error, not a broken image in production. One caveat: Astro resolves the path only when a page renders the image, so a draft, or any project before the pages exist, would slip through. `tests/unit/content-images.test.ts` closes that gap by checking every image path in the front matter, so `verify` names the file and the path.
 
-**`thumbnailAlt` is required, `heroAlt` is not.** The thumbnail is the card's only image and always needs a description. The hero image on the detail page is frequently the same screenshot shown larger, in which case repeating the alt text is noise for a screen reader — so `heroAlt` is optional and falls back to `thumbnailAlt`, and if the hero is genuinely decorative it can be set to `""`.
+**`thumbnailAlt` is required, `heroAlt` is not.** The thumbnail is a project row's only image and always needs a description. The hero image on the detail page is frequently the same screenshot shown larger, in which case repeating the alt text is noise for a screen reader — so `heroAlt` is optional and falls back to `thumbnailAlt`, and if the hero is genuinely decorative it can be set to `""`.
 
 **`challenge`, `solution` and `outcome` are front matter fields, not the Markdown body.** This forces all three to exist — a project file cannot be committed with a solution and no outcome. The Markdown body is left free for any additional prose a particular project needs, rendered after the outcome section.
+
+**Palette values are validated as `#rrggbb`.** The value is written into an inline `style` attribute for the swatch. Astro escapes the attribute, so this is not an XSS hole, but an unvalidated string can still carry extra declarations (`red; background-image: url(…)`) into the page. A regex costs nothing and makes a typo a build error (restyle review, 2026-12-02).
 
 **`gallery` has `.min(2)`.** A one-image "gallery" with a lightbox is worse than a single inline image. If there is only one screenshot, it belongs as the hero.
 
@@ -121,7 +128,7 @@ if (featured.length !== 3) {
 }
 ```
 
-A loud build failure beats a layout that quietly renders two cards in a three-column grid.
+A loud build failure beats a Home page that quietly shows two featured projects, or four.
 
 ### Example file
 
@@ -275,6 +282,17 @@ const skills = defineCollection({
 
 No proficiency levels, for the reasons given in [docs/01-information-architecture.md](01-information-architecture.md) §5.
 
+### `Used in` is derived, never typed (restyle, 2026-12-02)
+
+The Skills page lists, under each skill, the projects that used it. That list is computed at build time by `usedIn(item, projects)` in `src/lib/projects.ts`, so it cannot drift from the projects themselves:
+
+- A project uses a skill when the skill's name equals an entry in any of the project's `stack` groups or its `tags`, compared trimmed and case-insensitively. `Tailwind CSS` matches `tailwind css`; it does not match `Tailwind`.
+- Drafts are excluded. Projects come back in `order`, the same sequence as `/projects`.
+- No match returns an empty list, and the page renders the skill name alone.
+- Practices such as `Accessibility` or `code review` match only if a project lists them. If Darya wants them linked, she adds them to that project's `stack.tooling`; there is no alias table.
+
+A unit test covers the matching rules: case, whitespace, a near-miss that must not match, drafts, and order.
+
 ### Placeholder categories
 
 | File           | Name      | Items                                                         |
@@ -297,7 +315,7 @@ Six projects, varied deliberately so the templates are tested against realistic 
 | 1   | `invoice-tracker`   | yes      | The complete record: every optional field populated, 4 gallery images, both links                                                |
 | 2   | `component-library` | yes      | Has `designSystem` with a palette and type sample — the design-system section at full size                                       |
 | 3   | `api-gateway`       | yes      | **No gallery, no live link.** Source link only. Tests that the gallery and link sections vanish cleanly rather than leaving gaps |
-| 4   | `booking-widget`    | no       | **Long title and long summary**, at the 60- and 140-character limits, to test card clamping and heading wrap                     |
+| 4   | `booking-widget`    | no       | **Long title and long summary**, at the 60- and 140-character limits, to test row wrapping and heading wrap                      |
 | 5   | `cli-toolkit`       | no       | **Minimum viable record**: no `year`, no `role`, no `designSystem`, 2 gallery images. Tests that the meta strip omits itself     |
 | 6   | `portfolio-site`    | no       | This site, self-referentially. Tests a project whose live link points to the host site itself                                    |
 
@@ -318,7 +336,7 @@ Projects 3 and 5 are the important ones. A set of six fully-populated records wi
 | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Slugs are lowercase kebab-case, and never change once published | A changed slug is a broken URL                                                                                       |
 | `summary` is one sentence, under 140 characters                 | It is reused as the page's meta description, where longer text is truncated by search engines                        |
-| `title` under 60 characters                                     | Longer titles wrap to three lines on a card at mobile width                                                          |
+| `title` under 60 characters                                     | Longer titles wrap to three lines in a project row at mobile width                                                   |
 | Images live in `src/assets/projects/<slug>/`, not in `public/`  | Only `src/assets` goes through `astro:assets` optimisation; anything in `public/` is served unprocessed at full size |
 | Alt text describes the content, not the medium                  | "Invoice list showing five overdue invoices", not "screenshot of the app"                                            |
 | `draft: true` excludes a project from production                | Lets a half-written case study be committed without publishing it                                                    |

@@ -7,11 +7,11 @@
 ## 1. Sitemap
 
 ```
-/                        Home          — hero, about, featured projects, skills grid
-/projects                Projects      — full card grid
+/                        Home          — hero, about, selected work, skills
+/projects                Projects      — all projects as spec rows
 /projects/[slug]         Project       — detail page, one per project (6 at launch)
-/skills                  Skills        — category cards
-/experience              Experience    — vertical timeline
+/skills                  Skills        — spec sheet, with where each skill was used
+/experience              Experience    — year chapters, roles then education
 /contact                 Contact       — email button and social links
 /404                     Not found
 ```
@@ -38,29 +38,31 @@ The footer repeats the four nav links, adds the social links, a copyright line, 
 
 ## 2. Home — `/`
 
-Four sections, in this order. Bands alternate between white and `#f5f5f7` so each section reads as a distinct slab.
+Four sections, in this order: hero, about, featured projects, skills. Hero and featured projects are white; about and skills are `#f5f5f7`.
+
+**Restyle, decided with Darya 2026-12-02.** The first version read as a generic portfolio template: a centred headline over two buttons, then rows of equal cards full of tag chips. The restyle keeps the apple.com colours, type and tokens and changes composition only. Home goes almost empty above the fold; Projects and Skills become tech-spec sheets; Experience becomes year chapters. Darya pointed to johnyvino.com as the feel for Home: a near-silent opening and image-led work below it. It is a reference for restraint, not a template: nothing of that site's layout, copy or assets is copied.
 
 ### 2.1 Hero — white band
 
-Full-width, generous vertical padding, centred text. No image, no illustration. The restraint is the point; an Apple product page opens with one enormous sentence. The one drawn element is Darya's signature, which is handwriting rather than illustration.
+Almost nothing. The signature, one small line naming the role, and space.
 
-| Element       | Token                                            | Placeholder content                                                                                                               |
-| ------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Eyebrow       | `text-eyebrow`, accent colour                    | `Software Developer`                                                                                                              |
-| Headline      | `text-hero`                                      | `Quality is the part nobody asked for.` _(TODO: Darya's own line, a placeholder until she settles it)_                            |
-| Signature     | Inline SVG, primary ink, `--size-signature` wide | `darya`, set in Yellowtail and converted to shapes (Darya's choice, 2026-11-24), in place of a subhead. No stack or location line |
-| Primary CTA   | Button, filled pill                              | `View projects` → `/projects`                                                                                                     |
-| Secondary CTA | Button, text link with chevron                   | `Get in touch ›` → `/contact`                                                                                                     |
+| Element   | Token                                                    | Content                                                                          |
+| --------- | -------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Signature | Inline SVG, primary ink, `--size-signature` wide (16rem) | `darya`, the existing letter shapes and pen stroke (§4.2a of the components doc) |
+| Role line | `text-body`, secondary ink, `mt-4`                       | `Software Developer`, from `site.role`                                           |
 
-**Behaviour:** the hero does not animate in on load. Content above the fold appears immediately — a fade-in on the first thing a visitor sees reads as slowness, and it hurts LCP. Everything below the fold reveals on scroll. This is a deliberate exception to the motion spec and is recorded in [docs/04-motion.md](04-motion.md).
+- Both sit inside the page's `<h1>`, centred horizontally and vertically in a band at least `--size-hero-min-height` tall (80svh). The accessible name is `Darya, Software Developer`: the signature's label in the hero is `Darya`, followed by a visually hidden comma.
+- The band is shorter than the viewport on purpose, so the top edge of the grey About band shows on most screens. That change of tone is the only cue to scroll; there is no arrow, chevron or "scroll" label.
+- **No headline, no eyebrow, no buttons.** The nav already carries Projects and Contact, and a second pair of the same links in the hero is the template this replaces. The quality line `Quality is the part nobody asked for.` leaves the hero; whether it lives anywhere else is open question 9 in the spec.
+- The role line is the 5-second answer to "what does she do" (spec §1), so it is never removed or animated.
 
-**The signature is the one exception** (decided with Darya, 2026-11-24): it writes itself once on load, as if signed. An inline SVG is not an LCP candidate, so the draw costs nothing against the 2.0s budget, and the headline beside it still renders final. Under reduced motion it appears already written. Details in [docs/04-motion.md](04-motion.md) §3.
+**Behaviour:** nothing animates except the signature, which writes itself once on load as before ([docs/04-motion.md](04-motion.md) §3). Under reduced motion it is already written. The role line is the LCP element and renders final.
 
-**The headline** is Darya's own line on quality (2026-11-24), so it carries no attribution: the signature below it signs it.
+**Considered and declined:** interactive text (words that respond to the pointer). It needs a fourth client module, which is an ask-first change, and it does nothing for a recruiter. It can be revisited after v1.
 
 ### 2.2 About — `#f5f5f7` band
 
-A short self-introduction. Two columns on desktop, stacked on mobile: a section heading on the left, two or three paragraphs on the right. No portrait photo in v1 (adding one is a content decision, not a layout one — the layout reserves space for it should Darya want it later).
+Unchanged by the restyle. A short self-introduction. Two columns on desktop, stacked on mobile: a section heading on the left, two or three paragraphs on the right. No portrait photo in v1 (adding one is a content decision, not a layout one — the layout reserves space for it should Darya want it later).
 
 | Element                                      | Placeholder content                                                                                                                                            |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -71,17 +73,27 @@ A short self-introduction. Two columns on desktop, stacked on mobile: a section 
 
 ### 2.3 Featured projects — white band
 
-Exactly three projects, chosen by a `featured: true` flag in the project front matter. The build fails if the count is not three, so this cannot silently drift.
+Exactly three projects, chosen by `featured: true`. The build fails if the count is not three.
 
-- Desktop: three columns.
-- `≤1068px`: three columns become two, with the third wrapping.
-- `≤734px`: single column.
+No cards and no grid. The three projects stack, one per row, each led by its image at full content width, so the work is the largest thing on the page after the hero's silence.
 
-Each card shows thumbnail, title, one-line summary, and up to three tech tags. The whole card is one link to the detail page. Below the grid, a text link: `See all projects ›` → `/projects`.
+| Element | Token                                             | Content                                         |
+| ------- | ------------------------------------------------- | ----------------------------------------------- |
+| Image   | 16:10, full content width, `--radius-card`        | The project's `thumbnail`                       |
+| Eyebrow | `text-eyebrow`, secondary ink, `mt-6`             | `projectType · year`, each part only if present |
+| Title   | `text-headline`, `mt-2`                           | The project title; this is the link             |
+| Summary | `text-body-lg`, secondary ink, `max-w-content-md` | One line, not clamped                           |
+| Link    | `TextLink` with chevron                           | `Read the case study ›`                         |
 
-### 2.4 Skills grid — `#f5f5f7` band
+- Rows are separated by the section-padding scale (64 / 80 / 100px, [docs/02-design-tokens.md](02-design-tokens.md) §3), not dividers.
+- The whole row is one link, using the `.row-link` pattern ([docs/03-components.md](03-components.md) §3.3) (title is the `<a>`, its `::after` covers the row), so the accessible name stays the title. `Read the case study ›` is visual only (`aria-hidden`), because a second link to the same place is noise for a screen reader.
+- No tags. The stack lives on the detail page and the Skills page.
+- Below the last row: `See all projects ›` → `/projects`.
+- Section heading: a visible h2 `Selected work`.
 
-A teaser, not the full Skills page. Four category cards, each listing its top items as tags. Below: `All skills ›` → `/skills`.
+### 2.4 Skills — `#f5f5f7` band
+
+A teaser of the Skills page in the same spec-sheet form (§5), without the `Used in` lines: one row per category with `showOnHome: true`, the category name on the left and its items as a single comma-separated line on the right. No chips. Below: `All skills ›` → `/skills`.
 
 This is the one piece of duplication across pages, and it is intentional: a recruiter who never leaves the landing page should still see the stack.
 
@@ -91,34 +103,32 @@ This is the one piece of duplication across pages, and it is intentional: a recr
 
 ### Structure
 
-| Element                 | Content                                                                                                                           |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Page header, white band | Eyebrow `Work`; h1 `Projects`; one-line intro: `TODO: A selection of things I've built, with notes on the decisions behind them.` |
-| Grid, `#f5f5f7` band    | All six project cards                                                                                                             |
+| Element                  | Content                                                                                                                           |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Page header, white band  | Eyebrow `Work`; h1 `Projects`; one-line intro: `TODO: A selection of things I've built, with notes on the decisions behind them.` |
+| Project list, white band | All published projects as spec rows, separated by hairline dividers                                                               |
 
-### Grid behaviour
+The page is white throughout (restyle, 2026-12-02): rows on a hairline rhythm read as one sheet, and a grey band under them added nothing.
 
-| Viewport   | Columns |
-| ---------- | ------- |
-| > 1068px   | 3       |
-| 735–1068px | 2       |
-| ≤ 734px    | 1       |
-
-Cards reveal on scroll in a staggered sequence, 80ms apart, row by row rather than one long cascade — a six-item cascade at 80ms each takes 480ms to finish and starts to feel like a loading spinner. The first row is the exception: it sits above the fold on arrival, so it renders at its final state, like the hero. Its first image is the page's LCP element on a phone, and a revealed element cannot count as painted until its fade begins.
-
-### Card anatomy
+### Row anatomy
 
 ```
-┌─────────────────────────────┐
-│  [ 16:10 thumbnail ]        │   rounded top corners, 28px
-│                             │
-│  Project title              │   card title type
-│  One-line summary, two      │   body-sm, secondary ink
-│  lines maximum.             │
-│                             │
-│  [PHP] [Astro] [MySQL]      │   up to 3 tags
-└─────────────────────────────┘
+──────────────────────────────────────────────────────────
+[ thumbnail 16:10 ]   Project title                    ›
+  (one third)         One-line summary, secondary ink.
+                      PHP · Laravel · MySQL
+──────────────────────────────────────────────────────────
 ```
+
+| Viewport | Layout                                                              |
+| -------- | ------------------------------------------------------------------- |
+| > 734px  | Thumbnail in the first of three grid columns, text in the other two |
+| ≤ 734px  | Thumbnail full width above the text                                 |
+
+- Title `text-subhead`, the row's one link (stretched over the row). Summary `text-body`, secondary ink, not clamped. Stack line `text-body-sm`, secondary ink: the project's `tags`, joined with `·`, as plain text, not chips.
+- A hairline `Divider` above the first row and below every row.
+- The whole row is the target: hover tints the row `--color-surface-sunken`; focus draws the ring around the row.
+- The first row loads its thumbnail eagerly with `fetchpriority="high"` and never reveals: on a phone it is the LCP element. Every other row reveals on scroll, 80ms stagger, capped.
 
 No filters, no sort, no search. Six items do not need them, and each control would be another thing to make accessible.
 
@@ -132,38 +142,70 @@ By an explicit `order` field in front matter, ascending. Not by date, because "m
 
 Generated from the `projects` collection. Content model in [docs/06-content-model.md](06-content-model.md).
 
+Laid out like a tech-specs page (restyle, 2026-12-02): a short header and the hero image, then every fact in a labelled row. A recruiter scans the labels down the left; an engineer reads the right.
+
 ### Section order
 
-1. **Back link** — `‹ Projects`, pinned at the top of the content column, above the title. Fulfils the HIG requirement that a hierarchical screen always offers a route back to its parent.
-2. **Header, white band** — eyebrow (project type), h1 (title), one-paragraph summary.
-3. **Meta strip** — a thin row of label/value pairs. Not selected during planning, so v1 shows only `Year` and `Role` if present in front matter, and nothing if absent.
-4. **Hero image** — the project's primary screenshot, full content width, 28px radius.
-5. **Challenge / Solution / Outcome** — three subsections, each with an h2 and prose. This is the case-study spine a recruiter skims.
-6. **Tech stack** — a tag cloud grouped by role: language, framework, database, tooling.
-7. **Design system notes** — prose plus an optional small swatch and type-sample block, for projects where the design system is worth describing. Omitted entirely when the front matter field is absent.
-8. **Gallery** — 2–6 screenshots in a grid, each opening a lightbox. Full interaction spec in [docs/03-components.md](03-components.md).
-9. **External links** — `View live site ›` and `View source ›` as text links with chevrons. Rendered only when the URL exists.
-10. **Previous / next projects** — a two-up pair of links to the neighbouring projects, separated from the links above by a divider. Component spec in [docs/03-components.md](03-components.md) §4.5.
-11. **Footer CTA, `#f5f5f7` band** — `See all projects ›` and `Get in touch ›`.
+1. **Back link** — `‹ Projects`, above the title. Fulfils the HIG requirement that a hierarchical screen always offers a route back to its parent.
+2. **Header** — eyebrow (project type), h1 (title), one-paragraph summary.
+3. **Hero image** — the project's primary screenshot, full content width, `--radius-card`. The LCP element: eager, never revealed.
+4. **Spec rows** — each a `<section>` with its h2 as the row label. A hairline divider above each row.
+
+| Row (h2 label)  | Content                                                              | Rendered when           |
+| --------------- | -------------------------------------------------------------------- | ----------------------- |
+| `Overview`      | Year and Role as a `<dl>`, side by side                              | Year or Role exists     |
+| `Challenge`     | Prose                                                                | Always (required field) |
+| `Solution`      | Prose                                                                | Always                  |
+| `Outcome`       | Prose                                                                | Always                  |
+| `Notes`         | The free Markdown body                                               | The body is not empty   |
+| `Stack`         | A `<dl>`: Language, Framework, Data, Tooling, each a `·`-joined line | Any group has items     |
+| `Design system` | Prose, then the optional palette swatches and type sample            | `designSystem` exists   |
+| `Gallery`       | The gallery grid; each image opens the lightbox                      | `gallery` exists        |
+| `Links`         | `View live site ›`, `View source ›`                                  | Either URL exists       |
+
+5. **Previous / next projects** — the two-up pair, after the last row's divider. Component spec in [docs/03-components.md](03-components.md) §4.5.
+6. **Footer CTA, `#f5f5f7` band** — `See all projects ›` and `Get in touch ›`.
+
+**Row layout:** above 734px, the label takes the first of four grid columns (`text-subhead`, secondary ink) and the content the other three. At 734px and below, the label sits above its content. Prose keeps `max-w-content-md` inside its column. The Gallery row's grid spans the content columns only.
+
+**Tags become text.** The stack is set as lines, not chips: a chip that looks pressable but is not was the clearest template tell in the first version, and the HIG asks every element to have one explicit purpose.
 
 **Prev/next rules:**
 
-- Neighbours follow the Projects grid order (`order` ascending, drafts excluded), so the pair walks the same sequence a recruiter sees on `/projects`.
-- No wraparound. The first project shows only _Next_, the last only _Previous_. Jumping from the last project back to the first without saying so is disorienting, for the same reason the lightbox does not wrap.
+- Neighbours follow the Projects order (`order` ascending, drafts excluded), so the pair walks the same sequence a recruiter sees on `/projects`.
+- No wraparound. The first project shows only _Next_, the last only _Previous_.
 - Each link shows its direction and the neighbouring project's title — never a bare arrow.
 
 ### Band rhythm
 
-Alternating white and grey bands on a page this long becomes stripey. Instead the detail page is white throughout, and separation comes from spacing and hairline dividers, with one grey band at the end to close the page. This is how Apple handles long-form product detail pages.
+White throughout, separated by hairlines and spacing, with one grey band at the end to close the page.
 
 ---
 
 ## 5. Skills — `/skills`
 
-| Element                        | Content                                        |
-| ------------------------------ | ---------------------------------------------- |
-| Page header, white band        | Eyebrow `Toolkit`; h1 `Skills`; one-line intro |
-| Category cards, `#f5f5f7` band | Four cards                                     |
+| Element                 | Content                                        |
+| ----------------------- | ---------------------------------------------- |
+| Page header, white band | Eyebrow `Toolkit`; h1 `Skills`; one-line intro |
+| Spec rows, white band   | One row per category, hairline between rows    |
+
+A tech-specs sheet (restyle, 2026-12-02): the category on the left, and on the right each skill with the projects that used it. The list proves the skill instead of asserting it.
+
+```
+──────────────────────────────────────────────────────────
+Backend          PHP
+                 Used in Invoice Tracker, API Gateway
+                 Laravel
+                 Used in Invoice Tracker
+──────────────────────────────────────────────────────────
+Frontend         TypeScript
+                 Used in Component Library, Portfolio Site
+```
+
+- Category: h2 (`text-subhead`) in the first of four columns, with its optional description under it in `text-body-sm`, secondary ink. At 734px and below it sits above the items.
+- Items: a `<ul>`, one `<li>` per skill. The skill name in `text-body`; under it, `Used in` and the project titles in `text-body-sm`, secondary ink, each title a link to that project.
+- `Used in` is derived at build time, never typed: a project uses a skill when the skill's name matches an entry in the project's `stack` or `tags` (rules in [docs/06-content-model.md](06-content-model.md) §3). A skill no published project uses shows its name alone, with no `Used in` line and no "none".
+- Each project link is a 44px-tall target (padding, not type size) with at least 8px between neighbours ([docs/05-accessibility-and-hig.md](05-accessibility-and-hig.md) §1.4).
 
 ### Categories (placeholder)
 
@@ -174,49 +216,56 @@ Alternating white and grey bands on a page this long becomes stripey. Instead th
 | Tooling   | Git, GitHub Actions, Vite, npm, Docker                        |
 | Practices | Accessibility, responsive design, design systems, code review |
 
-Each card: an h3 heading, an optional one-line description, then items as tag chips in a wrapping row.
+**No proficiency bars, levels, or percentages.** They are self-assessed, unverifiable, and invite a recruiter to screen you out on a number you invented. The decision is recorded here so it does not get re-litigated. `Used in` is not a level: it is a fact the reader can click through and check.
 
-**No proficiency bars, levels, or percentages.** They are self-assessed, unverifiable, and invite a recruiter to screen you out on a number you invented. The decision is recorded here so it does not get re-litigated.
-
-Cards reveal on scroll, 80ms stagger.
+Rows reveal on scroll, 80ms stagger, capped.
 
 ---
 
 ## 6. Experience — `/experience`
 
-| Element                  | Content                                                                             |
-| ------------------------ | ----------------------------------------------------------------------------------- |
-| Page header, white band  | Eyebrow `Career`; h1 `Experience`; one-line intro                                   |
-| Timeline, `#f5f5f7` band | One node per role, newest first                                                     |
-| Education, white band    | Visible h2 `Education`; the same timeline, one node per qualification, newest first |
+| Element                 | Content                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------- |
+| Page header, white band | Eyebrow `Career`; h1 `Experience`; one-line intro                                     |
+| Roles, white band       | One chapter per role, newest first                                                    |
+| Education, white band   | Visible h2 `Education`, after a hairline; one chapter per qualification, newest first |
 
 Education lives here rather than on a page of its own (decided with Darya, 2026-11-24): a recruiter reads it beside the work history, and one or two entries would make a thin page. The roles band keeps its visually hidden h2, because the page's h1 already names it.
 
-### Desktop timeline (> 1068px)
+### Year chapters (restyle, 2026-12-02)
 
-A single vertical hairline at the left of the content column, with a dot at each node and the role card to the right of the line.
+No line, no dots, no cards. Each role is a chapter that opens with the year it started, set large:
 
 ```
- ●───┐  ┌──────────────────────────────┐
- │   │  │ Senior Engineer              │
- │   └──│ Company · 2024 — Present     │
- │      │ • Bullet                     │
- │      │ • Bullet                     │
- │      └──────────────────────────────┘
- │
- ●───┐  ┌──────────────────────────────┐
- │   └──│ Engineer                     │
+2024
+Software Developer
+Company · Jan 2024 — Present · Remote
+• Shipped …
+• Cut …
+
+2022
+Junior Developer
+Company · Mar 2022 — Dec 2023
+• Built …
 ```
 
-Deliberately _not_ the alternating left/right zigzag timeline. It reads as a decorative infographic, it doubles the horizontal space needed, and it forces an awkward reading order for screen readers and for anyone scanning quickly.
+| Element   | Token                                   | Notes                                                                |
+| --------- | --------------------------------------- | -------------------------------------------------------------------- |
+| Year      | `text-hero`, tertiary ink               | The start year. `aria-hidden="true"`: the dates line already says it |
+| Title     | `text-headline`, `mt-2`                 | `<h3>`                                                               |
+| Meta line | `text-body-sm`, secondary ink, `mt-2`   | Organisation · dates · location, as before                           |
+| Points    | `text-body`, `mt-4`, `max-w-content-md` | Bulleted list; omitted when empty                                    |
 
-### Mobile (≤ 734px)
+- Chapters are separated by `--space-16` (64px). Above 1068px the year sits in the first of four columns, level with the title, and the chapter in the other three; at and below 1068px the year sits above the title.
+- Two roles starting in the same year both show the year; nothing is merged.
+- Tertiary ink at `text-hero` size passes the 3:1 large-text minimum on white (3.6:1). It is only used at large-text size.
+- Education uses the same chapter at a smaller year (`text-headline`), so the two halves read as one history with a clear order of importance.
 
-The line and dots stay, moved to the far left with a reduced indent, and the cards go full width. The structure is identical, so there is no separate mobile component and no risk of the two drifting apart.
+Deliberately not the hairline-and-dots timeline of the first version, and not an alternating zigzag: the year itself is the marker, so nothing decorative is needed to carry it.
 
 ### Semantics
 
-The timeline is an ordered list (`<ol>`), one `<li>` per role. The line and dots are drawn with CSS pseudo-elements and are invisible to assistive technology. Each role is an `<article>` with an `<h3>` naming the title, and the company and dates in a `<p>`, with the date range also in a `<time>` element.
+Each list is an ordered list (`<ol>`), one `<li>` per entry, each holding an `<article>` with an `<h3>` naming the role or qualification, and the organisation and dates in a `<p>` with each date in a `<time>` element. The large year is hidden from assistive technology.
 
 ### Node content
 
@@ -229,8 +278,6 @@ The timeline is an ordered list (`<ol>`), one `<li>` per role. The line and dots
 | Bullets         | 2–4 achievement lines, each starting with a verb and, where possible, carrying a number |
 
 ### Education
-
-The same timeline as the roles, on a white band: the hairline, a dot per entry, and a card per qualification, newest first (Darya's call, 2026-11-24, so the two halves of the page read as one history). The semantics match a role: an `<li>` holding an `<article>` with an `<h3>` naming the qualification, and the institution and dates in a `<p>`, each date in a `<time>`.
 
 | Field         | Placeholder                                                               |
 | ------------- | ------------------------------------------------------------------------- |
@@ -296,17 +343,19 @@ Every page except Home and 404 opens with the same block: eyebrow, h1, one-line 
 | Page           | Band sequence                         |
 | -------------- | ------------------------------------- |
 | Home           | white → grey → white → grey           |
-| Projects       | white → grey                          |
+| Projects       | white throughout                      |
 | Project detail | white throughout → grey (closing CTA) |
-| Skills         | white → grey                          |
-| Experience     | white → grey → white                  |
-| Contact        | white                                 |
+| Skills         | white throughout                      |
+| Experience     | white throughout                      |
+
+Since the 2026-12 restyle, the list pages are single white sheets ruled by hairlines, the way a tech-specs page is. Grey bands are kept for Home's rhythm and the detail page's closing CTA.
+| Contact | white |
 
 A page never opens on grey. The nav is translucent white, and a grey band immediately beneath it muddies the blur.
 
 ### Heading hierarchy
 
-Exactly one `h1` per page. Section headings are `h2`. Card and node titles are `h3`. No level is ever skipped, and heading level is never chosen for its size — size comes from a type token applied to the semantically correct element.
+Exactly one `h1` per page. Section headings are `h2`. Row and chapter titles are `h3`, except `/projects` rows and spec-row labels, which are `h2` because no section heading sits above them. No level is ever skipped, and heading level is never chosen for its size — size comes from a type token applied to the semantically correct element.
 
 ### SEO per page
 
