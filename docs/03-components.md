@@ -176,11 +176,11 @@ Grey band. Four nav links in a `<nav aria-label="Footer">`, social links, `BackT
 
 **Variants**
 
-| Variant  | Appearance                                                                     | Use                                          |
-| -------- | ------------------------------------------------------------------------------ | -------------------------------------------- |
-| `filled` | `--color-accent` background, white label, `--radius-pill`, 12px × 24px padding | One primary action per view                  |
-| `tinted` | `rgba(0,113,227,0.1)` background, `--color-link` label, pill                   | Secondary action on a white band             |
-| `plain`  | No background, `--color-link` label with a trailing chevron                    | Tertiary; this is apple.com's `Learn more ›` |
+| Variant  | Appearance                                                                                              | Use                                          |
+| -------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `filled` | `--color-accent` background, `--color-white` label in both themes, `--radius-pill`, 12px × 24px padding | One primary action per view                  |
+| `tinted` | accent at 0.10 background (0.16 in dark), `--color-link` label, pill                                    | Secondary action on a white band             |
+| `plain`  | No background, `--color-link` label with a trailing chevron                                             | Tertiary; this is apple.com's `Learn more ›` |
 
 **States**
 

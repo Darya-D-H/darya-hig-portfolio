@@ -12,21 +12,22 @@ Tailwind v4 reads its theme from a CSS-native `@theme` block, so these tokens ar
 
 ### Palette
 
-| Token                   | Value                    | Used for                                                    |
-| ----------------------- | ------------------------ | ----------------------------------------------------------- |
-| `--color-canvas`        | `#ffffff`                | Page background, white bands, card surfaces                 |
-| `--color-section`       | `#f5f5f7`                | Alternating section bands, as specified                     |
-| `--color-card`          | `#ffffff`                | Card surfaces sitting on a grey band                        |
-| `--color-ink`           | `#1d1d1f`                | Primary text, headings                                      |
-| `--color-ink-secondary` | `#6e6e73`                | Body copy, captions, metadata                               |
-| `--color-ink-tertiary`  | `#86868b`                | De-emphasised labels, timestamps                            |
-| `--color-ink-strong`    | `#000000`                | Nav link hover: "full black" (docs/03-components.md §2.3)   |
-| `--color-accent`        | `#0071e3`                | Filled buttons, focus ring                                  |
-| `--color-accent-hover`  | `#0068d1`                | Filled button hover — **darker**, see note below            |
-| `--color-link`          | `#0066cc`                | Text links                                                  |
-| `--color-divider`       | `#d2d2d7`                | Hairline rules between spec rows, project rows and sections |
-| `--color-nav-bg`        | `rgba(255,255,255,0.72)` | Translucent nav background                                  |
-| `--color-overlay`       | `rgba(0,0,0,0.48)`       | Lightbox and mobile-menu scrim                              |
+| Token                   | Value                    | Used for                                                       |
+| ----------------------- | ------------------------ | -------------------------------------------------------------- |
+| `--color-canvas`        | `#ffffff`                | Page background, white bands, card surfaces                    |
+| `--color-section`       | `#f5f5f7`                | Alternating section bands, as specified                        |
+| `--color-card`          | `#ffffff`                | Card surfaces sitting on a grey band                           |
+| `--color-ink`           | `#1d1d1f`                | Primary text, headings                                         |
+| `--color-ink-secondary` | `#6e6e73`                | Body copy, captions, metadata                                  |
+| `--color-ink-tertiary`  | `#86868b`                | De-emphasised labels, timestamps                               |
+| `--color-ink-strong`    | `#000000`                | Nav link hover: "full black" (docs/03-components.md §2.3)      |
+| `--color-white`         | `#ffffff`                | Filled button label, lightbox focus ring; white in both themes |
+| `--color-accent`        | `#0071e3`                | Filled buttons, focus ring                                     |
+| `--color-accent-hover`  | `#0068d1`                | Filled button hover — **darker**, see note below               |
+| `--color-link`          | `#0066cc`                | Text links                                                     |
+| `--color-divider`       | `#d2d2d7`                | Hairline rules between spec rows, project rows and sections    |
+| `--color-nav-bg`        | `rgba(255,255,255,0.72)` | Translucent nav background                                     |
+| `--color-overlay`       | `rgba(0,0,0,0.48)`       | Lightbox and mobile-menu scrim                                 |
 
 ### Why two blues
 
@@ -84,11 +85,13 @@ Components reference the semantic name, never the raw palette entry. This is wha
 
 In markup that means `text-text-primary`, `text-text-secondary`, `bg-surface`, `bg-surface-sunken`, `bg-surface-raised`, `border-border-subtle` and `outline-focus`, never `text-ink` or `bg-section`. The doubled `text-text-` prefix is the cost of keeping the alias names readable as custom properties; it is accepted rather than renamed.
 
-Six palette colours have no alias, because each has exactly one role and the palette name already says what it is for. Components use these directly: `--color-accent` and `--color-accent-hover` (filled buttons), `--color-link` (text links), `--color-nav-bg` and `--color-nav-bg-fallback` (the nav material), and `--color-overlay` (the scrim). The dark theme reassigns them along with the rest (§1a).
+Seven palette colours have no alias, because each has a narrow role and the palette name already says what it is for. Components use these directly: `--color-accent` and `--color-accent-hover` (filled buttons), `--color-white` (the filled button label and the lightbox focus ring), `--color-link` (text links), `--color-nav-bg` and `--color-nav-bg-fallback` (the nav material), and `--color-overlay` (the scrim). The dark theme reassigns them along with the rest, except `--color-white`, which exists so those two stay white when the surface turns black (§1a).
 
 ### 1a. Dark theme (added 2026-12-02)
 
-Dark mode was a v1 non-goal; Darya brought it in with the hero restyle, because the hero she picked is black. The semantic layer above was built for this, so the dark theme is a second set of values for the same palette tokens. No component changes its classes.
+Dark mode was a v1 non-goal; Darya brought it in with the hero restyle, because the hero she picked is black. The semantic layer above was built for this, so the dark theme is a second set of values for the same palette tokens. Components keep their classes, with two exceptions: the tinted button adds `dark:` fills for its stronger tint, and the filled button label and lightbox focus ring use `--color-white` rather than the surface colour, which is black in dark.
+
+The dark values are written once, in `global.css`, inside `@variant dark` on `:root`. The `dark` custom variant matches `[data-theme="dark"]` and, under `prefers-color-scheme: dark`, `:root:not([data-theme])`, so the no-JS fallback (rule 4 below) never repeats the list.
 
 | Token                     | Light                     | Dark                      |
 | ------------------------- | ------------------------- | ------------------------- |
@@ -99,6 +102,7 @@ Dark mode was a v1 non-goal; Darya brought it in with the hero restyle, because 
 | `--color-ink-secondary`   | `#6e6e73`                 | `#86868b`                 |
 | `--color-ink-tertiary`    | `#86868b`                 | `#6e6e73`                 |
 | `--color-ink-strong`      | `#000000`                 | `#ffffff`                 |
+| `--color-white`           | `#ffffff`                 | `#ffffff`                 |
 | `--color-accent`          | `#0071e3`                 | `#0071e3`                 |
 | `--color-accent-hover`    | `#0068d1`                 | `#0068d1`                 |
 | `--color-link`            | `#0066cc`                 | `#2997ff`                 |
@@ -127,7 +131,7 @@ Dark contrast, same formula as the light table:
 | `#0071e3`  | `#000000`  | 4.47:1  | —           | Focus ring, needs 3:1 (WCAG 1.4.11)   |
 | `#0071e3`  | `#161617`  | 3.85:1  | —           | Focus ring on section bands           |
 
-`scripts/contrast.mjs` is extended to check both tables (Phase R, R.1). The three rules above hold in dark unchanged; in rule 2, "grey band" means the section surface in either theme.
+`scripts/contrast.mjs` checks both tables, reading the dark values from the `@variant dark` block; the two focus-ring rows are held to 3:1, the rest to 4.5:1. The three rules above hold in dark unchanged; in rule 2, "grey band" means the section surface in either theme.
 
 **How a theme is chosen**
 

@@ -67,17 +67,54 @@ const socialAlt = image
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
+    {/*
+     * The site's only inline script, run before first paint so there is
+     * never a flash of the wrong theme (docs/02-design-tokens.md §1a). The
+     * stored choice wins; without one, or when storage is blocked, the
+     * system preference decides. It ships unminified, so its comments live
+     * out here, where the build drops them, to keep it under 1 KB.
+     *
+     * The router copies the next page's <html> attributes on every
+     * client-side navigation, so the incoming document gets the same
+     * treatment before the swap. Doing it after (astro:after-swap) lets
+     * WebKit style one frame with no-js on, and the reveal transition then
+     * animates every below-the-fold element from visible back to hidden.
+     */}
     <script is:inline>
-      // The router copies the next page's <html class="no-js"> on every
-      // client-side navigation. Strip it from the incoming document before
-      // the swap: removing it after (astro:after-swap) lets WebKit style one
-      // frame with no-js on, and the reveal transition then animates every
-      // below-the-fold element from visible back to hidden.
-      document.documentElement.classList.remove("no-js");
-      document.addEventListener("astro:before-swap", (event) =>
-        event.newDocument.documentElement.classList.remove("no-js"),
-      );
+      (() => {
+        const root = document.documentElement;
+        let theme = null;
+        try {
+          theme = localStorage.getItem("theme");
+        } catch {
+          /* storage blocked */
+        }
+        if (theme !== "light" && theme !== "dark") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+        const prepare = (html, value) => {
+          html.classList.remove("no-js");
+          html.classList.add("js");
+          html.dataset.theme = value;
+        };
+        prepare(root, theme);
+        document.addEventListener("astro:before-swap", (event) =>
+          prepare(event.newDocument.documentElement, root.dataset.theme),
+        );
+      })();
     </script>
+    <meta
+      name="theme-color"
+      content="#ffffff"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#000000"
+      media="(prefers-color-scheme: dark)"
+    />
     <title>{fullTitle}</title>
     <meta name="description" content={summary} />
     {/* The 404 is served at any unknown URL and is noindex: no canonical. */}
