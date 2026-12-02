@@ -56,6 +56,12 @@ Implementation notes (prefix requirement, `@supports` fallback, performance) are
 
 **Scroll edge transition:** the HIG describes nav bars reacting as content scrolls beneath them — transparent at rest, frosted once content passes under. Ours adds a hairline shadow on scroll, which is the soft iOS-style transition rather than the harder macOS one.
 
+### 1.3a Appearance (added 2026-12-02)
+
+The HIG asks apps to support both appearances and to respect the system setting. The site now does: it follows `prefers-color-scheme` until the visitor uses the theme toggle, then remembers the choice. Every contrast pair is checked in both themes ([docs/02-design-tokens.md](02-design-tokens.md) §1a), and the axe and visual suites run in both. The toggle is a real `<button>` with `aria-pressed`, 44px, and is hidden when JavaScript is off rather than shown broken.
+
+The Home hero's dot effect is decorative: the canvas is `aria-hidden`, the h1's name comes from the SVG signature, and the effect stops responding under reduced motion (WCAG 2.3.3).
+
 ### 1.4 Touch targets
 
 | Requirement                      | Value      | Where enforced                                                     |
@@ -73,14 +79,13 @@ The sticky nav, the full-screen mobile menu and the footer respect `env(safe-are
 
 ### 1.6 What the HIG asks for that this project deliberately does not do
 
-| HIG expectation                                          | Why it does not apply                                                                                                                                                           |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Semantic system colours (`label`, `systemBackground`)    | A web page has no access to them. We approximate with a semantic token layer that maps to fixed values, which is what makes a dark theme a token swap later                     |
-| Dark Mode with a dual-tier background system             | Out of scope for v1 by decision. The token structure is built for it: adding a theme means reassigning `--color-*` under `prefers-color-scheme: dark`, not rewriting components |
-| SF Symbols                                               | Not licensed for web use. Alternatives in [docs/02-design-tokens.md](02-design-tokens.md) §7                                                                                    |
-| Tab bars, sheets, popovers, platform navigation patterns | Native app components. A five-page static site uses links                                                                                                                       |
-| Liquid Glass as a full four-layer material               | We use the translucent base + blur + hairline. The heavier edge highlight and large elevation shadow would fight the "deference" principle on a page this quiet                 |
-| PWA `display: standalone`, manifest, apple-touch-icon    | A portfolio is not an app someone installs to their home screen. A favicon and an `apple-touch-icon` ship; a manifest and standalone display do not                             |
+| HIG expectation                                          | Why it does not apply                                                                                                                                                                                       |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Semantic system colours (`label`, `systemBackground`)    | A web page has no access to them. We approximate with a semantic token layer that maps to fixed values, which is what made the dark theme a token swap (2026-12-02, [ADR-0006](adr/ADR-0006-dark-theme.md)) |
+| SF Symbols                                               | Not licensed for web use. Alternatives in [docs/02-design-tokens.md](02-design-tokens.md) §7                                                                                                                |
+| Tab bars, sheets, popovers, platform navigation patterns | Native app components. A five-page static site uses links                                                                                                                                                   |
+| Liquid Glass as a full four-layer material               | We use the translucent base + blur + hairline. The heavier edge highlight and large elevation shadow would fight the "deference" principle on a page this quiet                                             |
+| PWA `display: standalone`, manifest, apple-touch-icon    | A portfolio is not an app someone installs to their home screen. A favicon and an `apple-touch-icon` ship; a manifest and standalone display do not                                                         |
 
 ### 1.7 Where the HIG and WCAG disagree
 

@@ -23,8 +23,10 @@ Five top-level pages. There is no About page; the about content is a section on 
 The global nav shows four links. Home is reached via the wordmark on the left, which is standard on apple.com and saves a slot.
 
 ```
-[ Darya ]                 Projects   Skills   Experience   Contact
+[ Darya ]           Projects   Skills   Experience   Contact   [ ◐ ]
 ```
+
+The last control is the theme toggle (added 2026-12-02): one button that switches between light and dark. Below 735px it sits in the bar beside the menu button, so it never hides inside the menu. Details in [docs/03-components.md](03-components.md) §2.3a.
 
 This is a **flat** hierarchy, which is what the HIG recommends when content divides into a few equal categories. The one exception is `/projects/[slug]`, which is hierarchical and therefore needs an explicit way back — covered in section 5.
 
@@ -38,27 +40,29 @@ The footer repeats the four nav links, adds the social links, a copyright line, 
 
 ## 2. Home — `/`
 
-Four sections, in this order: hero, about, featured projects, skills. Hero and featured projects are white; about and skills are `#f5f5f7`.
+Four sections, in this order: hero, about, featured projects, skills. Hero and featured projects sit on the page surface; about and skills on the section surface (`#f5f5f7` in light, `#161617` in dark).
 
-**Restyle, decided with Darya 2026-12-02.** The first version read as a generic portfolio template: a centred headline over two buttons, then rows of equal cards full of tag chips. The restyle keeps the apple.com colours, type and tokens and changes composition only. Home goes almost empty above the fold; Projects and Skills become tech-spec sheets; Experience becomes year chapters. Darya pointed to johnyvino.com as the feel for Home: a near-silent opening and image-led work below it. It is a reference for restraint, not a template: nothing of that site's layout, copy or assets is copied.
+**Restyle, decided with Darya 2026-12-02.** The first version read as a generic portfolio template: a centred headline over two buttons, then rows of equal cards full of tag chips. The restyle keeps the apple.com colours, type and tokens and changes composition only. Home opens on a single interactive signature; Projects and Skills become tech-spec sheets; Experience becomes year chapters. Darya pointed to johnyvino.com for Home: its interactive dot-matrix hero, and a near-silent opening with image-led work below. The interaction is rebuilt in this repo's own code; nothing of that site's code, typeface, copy or assets is used. The same day, the site gained a dark theme alongside the light one ([docs/02-design-tokens.md](02-design-tokens.md) §1a).
 
-### 2.1 Hero — white band
+### 2.1 Hero — full screen, in the page's theme
 
-Almost nothing. The signature, one small line naming the role, and space.
+Darya's signature, drawn in dots, that move away from the pointer and drift back. Under it, one small line naming the role. Nothing else.
 
-| Element   | Token                                                    | Content                                                                          |
-| --------- | -------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Signature | Inline SVG, primary ink, `--size-signature` wide (16rem) | `darya`, the existing letter shapes and pen stroke (§4.2a of the components doc) |
-| Role line | `text-body`, secondary ink, `mt-4`                       | `Software Developer`, from `site.role`                                           |
+The interaction is the one on johnyvino.com's hero (Darya's pick, 2026-12-02): a headline drawn as a dot matrix over a faint dot grid, where the pointer pushes the dots aside and they spring back. It is rebuilt here from scratch in this repo's own code, on Darya's signature rather than a headline, in her tokens. None of that site's code, typeface, words or assets are used.
 
-- Both sit inside the page's `<h1>`, centred horizontally and vertically in a band at least `--size-hero-min-height` tall (80svh). The accessible name is `Darya, Software Developer`: the signature's label in the hero is `Darya`, followed by a visually hidden comma.
-- The band is shorter than the viewport on purpose, so the top edge of the grey About band shows on most screens. That change of tone is the only cue to scroll; there is no arrow, chevron or "scroll" label.
-- **No headline, no eyebrow, no buttons.** The nav already carries Projects and Contact, and a second pair of the same links in the hero is the template this replaces. The quality line `Quality is the part nobody asked for.` leaves the hero; whether it lives anywhere else is open question 9 in the spec.
-- The role line is the 5-second answer to "what does she do" (spec §1), so it is never removed or animated.
+| Element    | Token                                                        | Content                                                                     |
+| ---------- | ------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Background | `--color-surface` (white in light, black in dark)            | The band fills the screen below the nav: `min-h-hero`                       |
+| Dot grid   | Canvas, `--color-text-tertiary` at low opacity               | A faint grid of dots over the whole band                                    |
+| Signature  | Canvas, `--color-text-primary` dots, `--size-signature` wide | `darya`, sampled from the existing signature shapes into a dense dot matrix |
+| Role line  | `text-body`, secondary ink, `mt-6`                           | `Software Developer`, from `site.role`                                      |
 
-**Behaviour:** nothing animates except the signature, which writes itself once on load as before ([docs/04-motion.md](04-motion.md) §3). Under reduced motion it is already written. The role line is the LCP element and renders final.
-
-**Considered and declined:** interactive text (words that respond to the pointer). It needs a fourth client module, which is an ask-first change, and it does nothing for a recruiter. It can be revisited after v1.
+- **The interaction:** the pointer pushes signature dots out of a circle around it, and they spring back to their places when it moves on. Grid dots near the pointer brighten and lean away slightly. Touch drags do the same, without stopping the page from scrolling. Numbers and the reduced-motion rule are in [docs/04-motion.md](04-motion.md) §3a.
+- **Semantics:** the signature and the role line sit inside the page's `<h1>`. The canvas is `aria-hidden`; the signature's accessible name comes from the SVG `Signature` (label `Darya`), which stays in the DOM, so the h1 reads `Darya, Software Developer`.
+- **Without JavaScript** (or if the canvas fails to start) the SVG signature shows instead and writes itself once, as before. With JavaScript, the SVG is hidden visually from first paint, so there is no flash of one signature turning into the other.
+- **Both themes.** Dark is the look Darya pointed at: black band, light dots. Light is the same composition, dark dots on white. The hero follows the site theme ([docs/02-design-tokens.md](02-design-tokens.md) §1a); the canvas recolours on a theme switch without rebuilding the dots.
+- **No headline, no eyebrow, no buttons.** The nav already carries Projects and Contact. The quality line `Quality is the part nobody asked for.` leaves the hero; whether it lives anywhere else is open question 9 in the spec.
+- The role line is the 5-second answer to "what does she do" (spec §1), so it is never removed and never animated. It is the LCP element; the canvas is not an LCP candidate.
 
 ### 2.2 About — `#f5f5f7` band
 
@@ -258,7 +262,7 @@ Company · Mar 2022 — Dec 2023
 
 - Chapters are separated by `--space-16` (64px). Above 1068px the year sits in the first of four columns, level with the title, and the chapter in the other three; at and below 1068px the year sits above the title.
 - Two roles starting in the same year both show the year; nothing is merged.
-- Tertiary ink at `text-hero` size passes the 3:1 large-text minimum on white (3.6:1). It is only used at large-text size.
+- Tertiary ink at `text-hero` size passes the 3:1 large-text minimum in both themes: `#86868b` on white is 3.6:1, `#6e6e73` on black 4.1:1. It is only used at large-text size.
 - Education uses the same chapter at a smaller year (`text-headline`), so the two halves read as one history with a clear order of importance.
 
 Deliberately not the hairline-and-dots timeline of the first version, and not an alternating zigzag: the year itself is the marker, so nothing decorative is needed to carry it.
@@ -351,7 +355,7 @@ Every page except Home and 404 opens with the same block: eyebrow, h1, one-line 
 Since the 2026-12 restyle, the list pages are single white sheets ruled by hairlines, the way a tech-specs page is. Grey bands are kept for Home's rhythm and the detail page's closing CTA.
 | Contact | white |
 
-A page never opens on grey. The nav is translucent white, and a grey band immediately beneath it muddies the blur.
+A page never opens on grey. The nav is translucent, and a grey band immediately beneath it muddies the blur. The table holds in both themes: "white" means the page surface (`#ffffff` light, `#000000` dark) and "grey" the section surface (`#f5f5f7` light, `#161617` dark).
 
 ### Heading hierarchy
 

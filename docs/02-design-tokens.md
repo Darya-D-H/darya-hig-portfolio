@@ -84,7 +84,62 @@ Components reference the semantic name, never the raw palette entry. This is wha
 
 In markup that means `text-text-primary`, `text-text-secondary`, `bg-surface`, `bg-surface-sunken`, `bg-surface-raised`, `border-border-subtle` and `outline-focus`, never `text-ink` or `bg-section`. The doubled `text-text-` prefix is the cost of keeping the alias names readable as custom properties; it is accepted rather than renamed.
 
-Six palette colours have no alias, because each has exactly one role and the palette name already says what it is for. Components use these directly: `--color-accent` and `--color-accent-hover` (filled buttons), `--color-link` (text links), `--color-nav-bg` and `--color-nav-bg-fallback` (the nav material), and `--color-overlay` (the scrim). A dark theme would reassign them along with the rest.
+Six palette colours have no alias, because each has exactly one role and the palette name already says what it is for. Components use these directly: `--color-accent` and `--color-accent-hover` (filled buttons), `--color-link` (text links), `--color-nav-bg` and `--color-nav-bg-fallback` (the nav material), and `--color-overlay` (the scrim). The dark theme reassigns them along with the rest (§1a).
+
+### 1a. Dark theme (added 2026-12-02)
+
+Dark mode was a v1 non-goal; Darya brought it in with the hero restyle, because the hero she picked is black. The semantic layer above was built for this, so the dark theme is a second set of values for the same palette tokens. No component changes its classes.
+
+| Token                     | Light                     | Dark                      |
+| ------------------------- | ------------------------- | ------------------------- |
+| `--color-canvas`          | `#ffffff`                 | `#000000`                 |
+| `--color-section`         | `#f5f5f7`                 | `#161617`                 |
+| `--color-card`            | `#ffffff`                 | `#1d1d1f`                 |
+| `--color-ink`             | `#1d1d1f`                 | `#f5f5f7`                 |
+| `--color-ink-secondary`   | `#6e6e73`                 | `#86868b`                 |
+| `--color-ink-tertiary`    | `#86868b`                 | `#6e6e73`                 |
+| `--color-ink-strong`      | `#000000`                 | `#ffffff`                 |
+| `--color-accent`          | `#0071e3`                 | `#0071e3`                 |
+| `--color-accent-hover`    | `#0068d1`                 | `#0068d1`                 |
+| `--color-link`            | `#0066cc`                 | `#2997ff`                 |
+| `--color-divider`         | `#d2d2d7`                 | `#424245`                 |
+| `--color-nav-bg`          | `rgb(255 255 255 / 0.72)` | `rgb(22 22 23 / 0.72)`    |
+| `--color-nav-bg-fallback` | `rgb(255 255 255 / 0.96)` | `rgb(22 22 23 / 0.96)`    |
+| `--color-overlay`         | `rgb(0 0 0 / 0.48)`       | `rgb(0 0 0 / 0.64)`       |
+| Tinted button fill        | accent at 0.10 over white | accent at 0.16 over black |
+| Tinted button hover       | accent at 0.14 over white | accent at 0.24 over black |
+
+Dark contrast, same formula as the light table:
+
+| Foreground | Background | Ratio   | Normal text | Verdict                               |
+| ---------- | ---------- | ------- | ----------- | ------------------------------------- |
+| `#f5f5f7`  | `#000000`  | 19.29:1 | pass        | Primary text                          |
+| `#f5f5f7`  | `#161617`  | 16.61:1 | pass        | Primary text on section bands         |
+| `#86868b`  | `#000000`  | 5.80:1  | pass        | Body copy                             |
+| `#86868b`  | `#161617`  | 4.99:1  | pass        | Body copy on section bands            |
+| `#6e6e73`  | `#000000`  | 4.14:1  | **fail**    | Large text only, as in light (rule 1) |
+| `#6e6e73`  | `#161617`  | 3.57:1  | **fail**    | Large text only                       |
+| `#2997ff`  | `#000000`  | 6.96:1  | pass        | Text links                            |
+| `#2997ff`  | `#161617`  | 6.00:1  | pass        | Text links on section bands           |
+| `#2997ff`  | `#001224`  | 6.26:1  | pass        | Tinted button label                   |
+| `#2997ff`  | `#001b36`  | 5.76:1  | pass        | Tinted button label, hover            |
+| `#ffffff`  | `#0071e3`  | 4.70:1  | pass        | Filled button label, unchanged        |
+| `#0071e3`  | `#000000`  | 4.47:1  | —           | Focus ring, needs 3:1 (WCAG 1.4.11)   |
+| `#0071e3`  | `#161617`  | 3.85:1  | —           | Focus ring on section bands           |
+
+`scripts/contrast.mjs` is extended to check both tables (Phase R, R.1). The three rules above hold in dark unchanged; in rule 2, "grey band" means the section surface in either theme.
+
+**How a theme is chosen**
+
+1. `<html data-theme="light|dark">` decides. Dark values are declared once, under `[data-theme="dark"]`, in `global.css`.
+2. Before the first visit's toggle, `data-theme` is set from `prefers-color-scheme`. A visitor's explicit choice is stored in `localStorage` under `theme` and wins from then on.
+3. A tiny inline script in `<head>` sets `data-theme` (and the `js` class used by the hero) before the first paint, so there is never a flash of the wrong theme. It is the only inline script on the site, under 1 KB.
+4. Without JavaScript, the same dark values also apply under `@media (prefers-color-scheme: dark)` on `:root:not([data-theme])`, so a no-JS visitor still gets the theme their system asks for. They just cannot toggle it.
+5. `color-scheme: light dark` on `:root`, and the active theme's `color-scheme` on `[data-theme]`, so form controls and scrollbars match.
+6. Two `<meta name="theme-color">` tags (light `#ffffff`, dark `#000000`) with `media` queries; the toggle updates them when the choice overrides the system.
+7. Switching theme is instant. Nothing transitions colour, because 40 elements fading at once reads as lag, not polish.
+
+Images are not swapped per theme. Screenshots are content and look the same in both.
 
 ---
 
@@ -363,17 +418,17 @@ Values and rationale in [docs/04-motion.md](04-motion.md). Listed here because t
 
 ## 9. Sizing
 
-| Token                    | Value | Use                                                                                                                                                                                                                                                                      |
-| ------------------------ | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--size-nav-height`      | 44px  | Nav bar height; also the HIG minimum touch target                                                                                                                                                                                                                        |
-| `--size-touch-min`       | 44px  | Minimum hit area on every interactive element                                                                                                                                                                                                                            |
-| `--size-focus-ring`      | 2px   | Focus outline width                                                                                                                                                                                                                                                      |
-| `--size-focus-offset`    | 2px   | Focus outline offset                                                                                                                                                                                                                                                     |
-| `--size-hairline`        | 1px   | Dividers                                                                                                                                                                                                                                                                 |
-| `--size-signature`       | 16rem | Width of the hero signature. Raised from 7rem in the 2026-12 restyle, because the signature is now the hero rather than a line under a headline. In rem so it scales with text zoom                                                                                      |
-| `--size-hero-min-height` | 80svh | Minimum height of the Home hero band. Short of the viewport on purpose, so the top edge of the grey About band shows and says "scroll" without an arrow. `svh`, not `vh`, so mobile browser chrome does not hide it. Exposed as `--spacing-hero`, so `min-h-hero` exists |
+| Token                    | Value                                   | Use                                                                                                                                                                                                                                                     |
+| ------------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--size-nav-height`      | 44px                                    | Nav bar height; also the HIG minimum touch target                                                                                                                                                                                                       |
+| `--size-touch-min`       | 44px                                    | Minimum hit area on every interactive element                                                                                                                                                                                                           |
+| `--size-focus-ring`      | 2px                                     | Focus outline width                                                                                                                                                                                                                                     |
+| `--size-focus-offset`    | 2px                                     | Focus outline offset                                                                                                                                                                                                                                    |
+| `--size-hairline`        | 1px                                     | Dividers                                                                                                                                                                                                                                                |
+| `--size-signature`       | 36rem                                   | Width of the hero signature, as dots and as the SVG fallback, capped at `100%` of the container. Raised from 7rem in the 2026-12 restyle, because the signature is now the hero rather than a line under a headline. In rem so it scales with text zoom |
+| `--size-hero-min-height` | `calc(100svh - var(--size-nav-height))` | Minimum height of the Home hero band: the whole screen below the nav. `svh`, not `vh`, so mobile browser chrome does not hide it. Exposed as `--spacing-hero`, so `min-h-hero` exists                                                                   |
 
-`--space-7`, `--size-timeline-dot` and `--size-timeline-dot-sm` were removed in the 2026-12 restyle with the hairline timeline they served.
+`--space-7`, `--size-timeline-dot` and `--size-timeline-dot-sm` were removed in the 2026-12 restyle with the hairline timeline they served. The hero dots take their colours from `--color-text-primary` and `--color-text-tertiary`, so they need no tokens of their own.
 
 The 44px nav height is not a coincidence: it is the HIG's minimum comfortable touch target, and apple.com's global nav is the same height. Where a link's text is shorter than 44px tall, padding brings the hit area up to 44px even though the visible text is smaller.
 

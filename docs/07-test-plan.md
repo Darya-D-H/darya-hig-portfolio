@@ -60,6 +60,10 @@ Lives in `tests/unit/`. There are only a handful of pure functions, and each get
 | Content images    | Every image path in every content file's front matter exists. Astro only resolves an `image()` path when a page renders it, so without this a draft's broken path would build cleanly                                                                                                                       |
 | `lib/projects.ts` | `getAdjacent`: first project has no `prev`, last has no `next`, a middle one has both; a single-project list has neither; drafts are skipped as neighbours; an unknown slug throws. Duplicate `order` values throw and name both files                                                                      |
 
+| `lib/hero-dots.ts` (2026-12-02) | Sampling: a filled square of side 40 at pitch 4 gives 100 dots, an empty shape gives none; repel: a dot at the pointer moves, a dot exactly at the radius does not; spring: a displaced dot settles within 0.1px in under 60 steps and never overshoots by more than 1px; frame-time scaling: two 8ms steps ≈ one 16ms step |
+| `lib/theme.ts` (2026-12-02) | Stored `dark` beats a light system; no stored value follows the system; `localStorage` throwing still toggles; `aria-pressed` and the `theme-color` metas follow the toggle |
+| `usedIn()` in `lib/projects.ts` (2026-12-02) | Per docs/06 §3: case, whitespace, near miss, drafts, order |
+
 The off-by-one cases are listed explicitly because they are the bugs that actually occur in focus traps and carousels.
 
 ---
@@ -79,6 +83,8 @@ Lives in `tests/e2e/`. Run against the built site via `npm run preview`.
 | `mobile`           | WebKit   | 390 × 844  | iPhone-class                               |
 | `mobile-small`     | WebKit   | 320 × 568  | The Reflow floor                           |
 | `reduced-motion`   | Chromium | 1440 × 900 | `reducedMotion: "reduce"`                  |
+| `dark`             | Chromium | 1440 × 900 | `colorScheme: "dark"` (added 2026-12-02)   |
+| `dark-mobile`      | WebKit   | 390 × 844  | `colorScheme: "dark"`                      |
 
 Running reduced motion as a Playwright project rather than a manual toggle is what makes it get tested at all. It is otherwise the first thing forgotten.
 
@@ -159,6 +165,20 @@ Running reduced motion as a Playwright project rather than a manual toggle is wh
 - `document.scrollWidth` does not exceed the viewport width, on every page. This single assertion catches most horizontal-overflow bugs.
 - No element overflows its container.
 
+**`theme.spec.ts`** (added 2026-12-02)
+
+- First load follows the emulated `colorScheme` in both directions, with no flash: `data-theme` is set before first paint (checked on the response's first frame).
+- Toggling switches `data-theme`, flips `aria-pressed`, survives a reload and a view-transition navigation.
+- With JavaScript disabled, the toggle is not visible and the dark values still apply under a dark `colorScheme`.
+
+**`hero-dots.spec.ts`** (added 2026-12-02)
+
+- The h1's accessible name is `Darya, Software Developer`; the canvas is `aria-hidden`.
+- Moving the mouse over the signature changes canvas pixels; after the mouse leaves, the canvas returns to its at-rest drawing within 1.5s.
+- With JavaScript disabled, the SVG signature is visible and the canvas is not.
+- In the `reduced-motion` project, mouse movement changes no canvas pixels.
+- No `requestAnimationFrame` callback runs while the page is at rest (checked by counting calls over 2s with the pointer outside the hero).
+
 ### Why focus-return is asserted three times
 
 Returning focus to the triggering element after closing a menu or dialog is the most commonly omitted part of a modal implementation, and its absence is invisible to a mouse user. It is asserted for the menu, for the lightbox, and after view transitions.
@@ -171,13 +191,14 @@ Returning focus to the triggering element after closing a menu or dialog is the 
 
 axe-core via `@axe-core/playwright`, with `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` and `wcag22aa` rule tags, run against:
 
-| Target                                    | Why                                                   |
-| ----------------------------------------- | ----------------------------------------------------- |
-| All six page types, desktop               | Baseline                                              |
-| All six page types, mobile                | Different DOM: the menu trigger replaces the nav list |
-| Home with the mobile menu **open**        | A closed menu tests nothing about the menu            |
-| A project page with the lightbox **open** | Same reasoning                                        |
-| The 404 page                              | Routinely forgotten                                   |
+| Target                                    | Why                                                              |
+| ----------------------------------------- | ---------------------------------------------------------------- |
+| All six page types, desktop               | Baseline                                                         |
+| All six page types, mobile                | Different DOM: the menu trigger replaces the nav list            |
+| Home with the mobile menu **open**        | A closed menu tests nothing about the menu                       |
+| A project page with the lightbox **open** | Same reasoning                                                   |
+| The 404 page                              | Routinely forgotten                                              |
+| Every row above, in the dark theme        | Contrast is per theme; a pass in light proves nothing about dark |
 
 Zero violations is the gate. Not "zero serious violations".
 
@@ -245,7 +266,7 @@ This script is how the `#0077ed` hover problem was found — a value copied stra
 
 ## 6. Visual regression
 
-`tests/e2e/visual.spec.ts`, Playwright screenshots at 1440, 1068, 734 and 375 widths, full page, for each of the six page types and the 404. Chromium only (`npm run test:visual`), and only on Linux, which is where the baselines are made.
+`tests/e2e/visual.spec.ts`, Playwright screenshots at 1440, 1068, 734 and 375 widths, full page, for each of the six page types and the 404, in both themes (since 2026-12-02). The Home hero canvas is masked; its at-rest drawing is covered by a separate unmasked 1440 shot per theme with reduced motion on. Chromium only (`npm run test:visual`), and only on Linux, which is where the baselines are made.
 
 Baselines are committed. A diff fails the run and must be reviewed and either accepted or fixed. To accept, regenerate them with `.github/workflows/visual-baselines.yml`: push a commit whose message contains `[update-visual-baselines]` (or start it from the Actions tab once the workflow is on `main`). It renders on Linux and commits the new images to the same branch, authored as Darya. Look at the images in that commit before merging, because an update accepts whatever the page looks like at that moment.
 

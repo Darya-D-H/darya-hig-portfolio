@@ -19,12 +19,11 @@ Build a static personal portfolio that presents Darya — a software developer w
 - A visitor can tell what Darya does within 5 seconds of the hero loading.
 - Any project's detail page is reachable in two clicks from the landing page.
 - The site is indistinguishable from a careful Apple-style product page in its spacing, type rhythm, and restraint — without copying Apple's content or assets.
-- Lighthouse 95+ on all four categories, mobile profile.
+- Lighthouse 95+ on all four categories, mobile profile, in both themes.
 - Zero WCAG 2.2 AA violations in automated and manual checks.
 
 ### Non-goals (v1)
 
-- Dark mode (tokens are structured so it can be added later without refactoring)
 - A blog, an RSS feed, or a CMS
 - A downloadable resume
 - A contact form, server, or database
@@ -42,7 +41,7 @@ These were confirmed during planning. If any is wrong, the spec changes before c
 3. Modern evergreen browsers only. Last two versions of Safari, Chrome, Firefox and Edge. No IE, no legacy Android WebView.
 4. Mobile-first implementation, with breakpoints modelled on apple.com.
 5. Content is realistic placeholder text marked `TODO`, which Darya replaces. Six placeholder projects.
-6. Light theme only, using the colours specified: sections `rgb(245,245,247)`, cards `rgb(255,255,255)`, accent `#0071e3`.
+6. Light and dark themes (dark added 2026-12-02; v1 was light only), following the system until the visitor picks one with the nav toggle. Light uses the colours specified: sections `rgb(245,245,247)`, cards `rgb(255,255,255)`, accent `#0071e3`. Dark values are in [docs/02-design-tokens.md](02-design-tokens.md) §1a.
 7. No Apple intellectual property is reproduced: no SF Pro font files served, no Apple logos, product renders, marketing copy, or SF Symbols glyphs.
 
 ---
@@ -57,7 +56,7 @@ These were confirmed during planning. If any is wrong, the spec changes before c
 | Content       | Astro content collections                                                                                 | built in                    | One Markdown file per project, validated by a Zod schema. See [ADR-0004](adr/ADR-0004-project-detail-pages-via-content-collections.md)                               |
 | Images        | `astro:assets` + `sharp`                                                                                  | 0.35.x                      | Automatic responsive `srcset`, AVIF/WebP, intrinsic sizing to prevent layout shift                                                                                   |
 | Fallback font | Inter via Astro's Fonts API (`fontProviders.local()`, reading the file from `@fontsource-variable/inter`) | 5.3.x                       | Served from this site to visitors without SF Pro; Apple visitors never download it. Never preloaded. See [ADR-0003](adr/ADR-0003-typography-and-sf-pro-licensing.md) |
-| Interactivity | Vanilla TypeScript                                                                                        | —                           | Mobile menu, scroll reveal, lightbox. No React, Vue or Svelte island is needed                                                                                       |
+| Interactivity | Vanilla TypeScript                                                                                        | —                           | Mobile menu, scroll reveal, lightbox, theme toggle, the Home hero dots (five modules) plus one inline theme script. No React, Vue or Svelte island is needed         |
 | Lint          | ESLint + `eslint-plugin-astro` + `eslint-plugin-jsx-a11y`                                                 | latest                      | Catches a11y mistakes in markup                                                                                                                                      |
 | Format        | Prettier + `prettier-plugin-astro` + `prettier-plugin-tailwindcss`                                        | latest                      | Consistent class ordering                                                                                                                                            |
 | Unit tests    | Vitest                                                                                                    | latest                      | For the few pure functions (slug helpers, reveal utilities)                                                                                                          |
@@ -363,3 +362,4 @@ These do not block the documentation phase, but need answers before the phases t
 | 7   | Browser support                   | Last two major versions of Safari, iOS Safari, Chrome, Edge, Firefox (2026-11-21)                                                                                             | §3 above                                                                                                                 |
 | 6   | Error page copy                   | Plain-language message as the h1, a blue `Go to Home ›` text link (not a button), and the status code small in secondary ink at the bottom (2026-11-21)                       | [docs/01-information-architecture.md](01-information-architecture.md) §8                                                 |
 | 8   | Repository licence                | MIT for code; written content and images all rights reserved (2026-11-21)                                                                                                     | `LICENSE`, `README.md`                                                                                                   |
+| 10  | Dark theme                        | Yes, light and dark with a nav toggle, following the system until used (2026-12-02)                                                                                           | [ADR-0006](adr/ADR-0006-dark-theme.md), [docs/02-design-tokens.md](02-design-tokens.md) §1a                              |

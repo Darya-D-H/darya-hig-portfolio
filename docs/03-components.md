@@ -10,41 +10,42 @@ The state list is not boilerplate. The most common failure in a portfolio build 
 
 ## 1. Component inventory
 
-| Component          | Folder   | Ships JS            | Used on                                          |
-| ------------------ | -------- | ------------------- | ------------------------------------------------ |
-| `Nav`              | layout   | no                  | all                                              |
-| `MobileMenu`       | layout   | yes                 | all, below 735px                                 |
-| `Footer`           | layout   | no                  | all                                              |
-| `Container`        | layout   | no                  | all                                              |
-| `Section`          | layout   | no                  | all                                              |
-| `SkipLink`         | layout   | no                  | all                                              |
-| `Button`           | ui       | no                  | most                                             |
-| `TextLink`         | ui       | no                  | most                                             |
-| `Card`             | ui       | —                   | deleted in R.8; see §3.3                         |
-| `Tag`              | ui       | —                   | deleted in R.8; see §3.4                         |
-| `Eyebrow`          | ui       | no                  | most                                             |
-| `Divider`          | ui       | no                  | project detail                                   |
-| `Chevron`          | ui       | no                  | `Button`, `TextLink`, back link, pager, lightbox |
-| `Reveal`           | ui       | yes (shared module) | all below the fold                               |
-| `Hero`             | sections | no                  | home                                             |
-| `AboutSection`     | sections | no                  | home                                             |
-| `FeaturedProjects` | sections | no                  | home                                             |
-| `FeaturedRow`      | sections | no                  | home                                             |
-| `ProjectRow`       | sections | no                  | projects                                         |
-| `SpecRow`          | sections | no                  | project detail, skills, home skills teaser       |
-| `SkillsSheet`      | sections | no                  | home, skills                                     |
-| `Timeline`         | sections | no                  | experience (year chapters)                       |
-| `TimelineNode`     | sections | no                  | experience (one chapter)                         |
-| `Signature`        | ui       | no (CSS animation)  | home hero                                        |
-| `ProjectPager`     | sections | no                  | project detail                                   |
-| `ErrorPage`        | sections | no                  | 404                                              |
-| `PageHeader`       | sections | no                  | projects, skills, experience                     |
-| `Gallery`          | sections | yes (lightbox)      | project detail                                   |
-| `Lightbox`         | sections | yes                 | project detail                                   |
-| `ContactPanel`     | sections | no                  | contact                                          |
-| `BackToTop`        | ui       | no                  | all (in footer)                                  |
+| Component          | Folder   | Ships JS             | Used on                                          |
+| ------------------ | -------- | -------------------- | ------------------------------------------------ |
+| `Nav`              | layout   | no                   | all                                              |
+| `MobileMenu`       | layout   | yes                  | all, below 735px                                 |
+| `Footer`           | layout   | no                   | all                                              |
+| `Container`        | layout   | no                   | all                                              |
+| `Section`          | layout   | no                   | all                                              |
+| `SkipLink`         | layout   | no                   | all                                              |
+| `Button`           | ui       | no                   | most                                             |
+| `TextLink`         | ui       | no                   | most                                             |
+| `Card`             | ui       | —                    | deleted in R.8; see §3.3                         |
+| `Tag`              | ui       | —                    | deleted in R.8; see §3.4                         |
+| `Eyebrow`          | ui       | no                   | most                                             |
+| `Divider`          | ui       | no                   | project detail                                   |
+| `Chevron`          | ui       | no                   | `Button`, `TextLink`, back link, pager, lightbox |
+| `Reveal`           | ui       | yes (shared module)  | all below the fold                               |
+| `Hero`             | sections | yes (`hero-dots.ts`) | home                                             |
+| `ThemeToggle`      | ui       | yes (`theme.ts`)     | all (in `Nav`)                                   |
+| `AboutSection`     | sections | no                   | home                                             |
+| `FeaturedProjects` | sections | no                   | home                                             |
+| `FeaturedRow`      | sections | no                   | home                                             |
+| `ProjectRow`       | sections | no                   | projects                                         |
+| `SpecRow`          | sections | no                   | project detail, skills, home skills teaser       |
+| `SkillsSheet`      | sections | no                   | home, skills                                     |
+| `Timeline`         | sections | no                   | experience (year chapters)                       |
+| `TimelineNode`     | sections | no                   | experience (one chapter)                         |
+| `Signature`        | ui       | no (CSS animation)   | home hero                                        |
+| `ProjectPager`     | sections | no                   | project detail                                   |
+| `ErrorPage`        | sections | no                   | 404                                              |
+| `PageHeader`       | sections | no                   | projects, skills, experience                     |
+| `Gallery`          | sections | yes (lightbox)       | project detail                                   |
+| `Lightbox`         | sections | yes                  | project detail                                   |
+| `ContactPanel`     | sections | no                   | contact                                          |
+| `BackToTop`        | ui       | no                   | all (in footer)                                  |
 
-Three client-side modules in total: `menu.ts`, `reveal.ts`, `lightbox.ts`. `BackToTop` is a plain anchor to `#main` with `scroll-behavior: smooth` in CSS, so it needs no JavaScript. That keeps the site inside the 15 KB JS budget with room to spare.
+Five client-side modules in total: `menu.ts`, `reveal.ts`, `lightbox.ts`, and since the 2026-12 restyle `theme.ts` (the toggle) and `hero-dots.ts` (the Home hero, loaded on Home only), plus the sub-1 KB inline theme script in `<head>`. `BackToTop` is a plain anchor to `#main` with `scroll-behavior: smooth` in CSS, so it needs no JavaScript. The budget stays 15 KB for any one page; `hero-dots.ts` has a 5 KB share of it (minified and gzipped).
 
 ---
 
@@ -114,6 +115,21 @@ Sticky translucent bar, 44px tall.
 - Every link's hit area is at least 44px tall, achieved with padding even though the text is 14–17px.
 - The nav does not trap focus and is reachable by keyboard before the main content.
 - The scrolled shadow is applied by a CSS-only technique where possible. If a scroll listener is needed, it is passive and throttled to `requestAnimationFrame`.
+
+### 2.3a `ThemeToggle` (added 2026-12-02)
+
+One `<button>` at the right end of the nav, and in the bar beside the menu button below 735px.
+
+| Aspect    | Spec                                                                                                                                                                 |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Markup    | `<button type="button" aria-pressed="false">` (or `"true"` in dark) with visually hidden text `Dark theme`                                                           |
+| Glyph     | A drawn sun in light, a moon in dark, inline SVG, `aria-hidden`, 20px, `currentColor`. Drawn for this site, not SF Symbols                                           |
+| Target    | 44 × 44px, like every nav control                                                                                                                                    |
+| Behaviour | Toggles `data-theme` on `<html>`, saves `light` or `dark` to `localStorage` `theme`, updates the `theme-color` metas, dispatches a `themechange` event on `document` |
+| Initial   | `aria-pressed` matches the theme the inline head script chose                                                                                                        |
+| No JS     | The button is rendered `hidden` and `theme.ts` unhides it, so a control that cannot work is never shown                                                              |
+
+`localStorage` access is wrapped in `try`/`catch`: a browser that refuses storage still toggles for the current page. Two states only, light and dark. "Follow the system" is what happens until the first click; there is no third button state to explain.
 
 **A note on sticky nav and anchor links:** a 44px sticky header will cover the top of any element scrolled to via a fragment link. `scroll-margin-top: calc(var(--size-nav-height) + var(--space-4))` goes on every heading that can be an anchor target. This is a one-line fix that is almost always forgotten.
 
@@ -299,7 +315,7 @@ Above 1068px the year takes column 1 of a four-column grid, level with the title
 
 ### 4.2a `Signature`
 
-Darya's signature, `darya`, the Home hero's main element (restyle, 2026-12-02): an inline `<svg role="img">`, `--size-signature` (16rem) wide, in primary ink (`currentColor`). It takes a `label` prop: in the hero it sits inside the `<h1>` with the label `Darya`, so the heading reads `Darya, Software Developer`; anywhere else it defaults to `Darya's signature`.
+Darya's signature, `darya`, the Home hero's main element (restyle, 2026-12-02): an inline `<svg role="img">`, `--size-signature` (36rem, capped at the container) wide, in primary ink (`currentColor`). It takes a `label` prop: in the hero it sits inside the `<h1>` with the label `Darya`, so the heading reads `Darya, Software Developer`; anywhere else it defaults to `Darya's signature`.
 
 - **The letters** are "darya" set in Yellowtail (Astigmatic, Apache License 2.0) and converted once to filled paths, so no font file is requested. Darya chose this over a hand-drawn SVG (2026-11-24).
 - **The writing** is a mask holding **one continuous pen stroke**, traced by hand over the letters, that never lifts (Darya's call, 2026-11-24: a signature is one cursive stroke, not letters drawn one at a time). It runs through the letters in the order a hand would, along the joins from one letter into the next, and doubles back over its own line where a pen would: up the bowl of each "a" and back down it, back up the tail of the "y" into the final "a". Drawn with `stroke-dashoffset` (`pathLength="1"`, dash `1 2`, so nothing shows before the pen starts, not even a round cap).
@@ -307,6 +323,8 @@ Darya's signature, `darya`, the Home hero's main element (restyle, 2026-12-02): 
 - **Inline, not an `<img>`**, so it takes the text colour and is never an LCP candidate.
 
 To change the word or the font, the letter shapes and the strokes are regenerated together, and the stroke re-checked for coverage: a stroke that misses part of a letter leaves that part permanently hidden. Motion in [docs/04-motion.md](04-motion.md) §3.
+
+**Since the 2026-12 restyle the SVG is the hero's source and fallback, not what most visitors see.** `hero-dots.ts` samples these same filled letter shapes into dots (docs/04 §3a). With JavaScript, the `js` class on `<html>` hides the SVG visually from first paint (it stays in the accessibility tree and gives the h1 its name), and the canvas draws the dots. Without JavaScript, or if the canvas fails to start, the class is absent or removed and the SVG writes itself as described above. Changing the signature therefore changes the dots too, with no second asset to update.
 
 ### 4.3 `Gallery` and `Lightbox`
 
