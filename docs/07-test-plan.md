@@ -63,6 +63,7 @@ Lives in `tests/unit/`. There are only a handful of pure functions, and each get
 | `lib/hero-dots.ts` (2026-12-02) | Sampling: a filled square of side 40 at pitch 4 gives 100 dots, an empty shape gives none; repel: a dot at the pointer moves, a dot exactly at the radius does not; spring: a displaced dot settles within 0.1px in under 60 steps and never overshoots by more than 1px; frame-time scaling: two 8ms steps ≈ one 16ms step |
 | `lib/theme.ts` (2026-12-02) | Stored `dark` beats a light system; no stored value follows the system; `localStorage` throwing still toggles; `aria-pressed` and the `theme-color` metas follow the toggle |
 | `usedIn()` in `lib/projects.ts` (2026-12-02) | Per docs/06 §3: case, whitespace, near miss, drafts, order |
+| `scripts/contrast.mjs` (2026-12-02) | The dark block's values stay out of the light palette; dark lays them over light, so `--color-white` keeps its value; a missing dark block throws instead of passing |
 
 The off-by-one cases are listed explicitly because they are the bugs that actually occur in focus traps and carousels.
 
