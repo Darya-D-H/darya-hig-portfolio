@@ -228,6 +228,7 @@
   --duration-base: 300ms;
   --duration-menu: 400ms;
   --duration-reveal: 600ms;
+  --duration-theme: 800ms;
   --duration-signature: 2200ms;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -461,6 +462,33 @@
   ::view-transition-new(root) {
     animation-duration: var(--duration-base);
     animation-timing-function: var(--ease-in-out);
+  }
+
+  /*
+   * Theme switch: the new theme grows as a circle out of the toggle
+   * (docs/04-motion.md §4a). theme.ts sets the class and the --reveal-*
+   * properties for this one transition only, so page navigations keep the
+   * cross-fade. Without blending, the old snapshot simply sits underneath.
+   */
+  .theme-reveal::view-transition-old(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  .theme-reveal::view-transition-new(root) {
+    animation: theme-reveal var(--duration-theme) var(--ease-out);
+    mix-blend-mode: normal;
+  }
+
+  @keyframes theme-reveal {
+    from {
+      clip-path: circle(0 at var(--reveal-x) var(--reveal-y));
+    }
+    to {
+      clip-path: circle(
+        var(--reveal-radius) at var(--reveal-x) var(--reveal-y)
+      );
+    }
   }
 
   /*

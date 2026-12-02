@@ -63,6 +63,47 @@ export function setTheme(
   doc.dispatchEvent(new CustomEvent("themechange", { detail: { theme } }));
 }
 
+/**
+ * setTheme() behind a circular reveal: the new theme grows out of `from`
+ * until it covers the viewport (docs/04-motion.md §4a). global.css animates
+ * it from the --reveal-* properties set here, so the timing stays in the
+ * motion tokens. Reduced motion, or a browser without view transitions,
+ * switches at once.
+ */
+export function revealTheme(doc: Document, theme: Theme, from: Element): void {
+  const view = doc.defaultView;
+  if (
+    !view ||
+    !doc.startViewTransition ||
+    view.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    setTheme(doc, theme);
+    return;
+  }
+  const root = doc.documentElement;
+  const { left, top, width, height } = from.getBoundingClientRect();
+  const x = left + width / 2;
+  const y = top + height / 2;
+  // Out to the farthest corner, so the circle covers the whole viewport.
+  const radius = Math.hypot(
+    Math.max(x, view.innerWidth - x),
+    Math.max(y, view.innerHeight - y),
+  );
+  root.style.setProperty("--reveal-x", `${x}px`);
+  root.style.setProperty("--reveal-y", `${y}px`);
+  root.style.setProperty("--reveal-radius", `${radius}px`);
+  root.classList.add("theme-reveal");
+  // A second click mid-reveal starts a new transition, which skips this one;
+  // only the latest may take the class away.
+  const transition = doc.startViewTransition(() => setTheme(doc, theme));
+  latestReveal = transition;
+  void transition.finished.finally(() => {
+    if (latestReveal === transition) root.classList.remove("theme-reveal");
+  });
+}
+
+let latestReveal: ViewTransition | undefined;
+
 export function initTheme(doc: Document = document): void {
   syncControls(doc, currentTheme(doc));
   for (const button of doc.querySelectorAll<HTMLButtonElement>(
@@ -75,7 +116,7 @@ export function initTheme(doc: Document = document): void {
     if (button.dataset.initialised === "true") continue;
     button.dataset.initialised = "true";
     button.addEventListener("click", () =>
-      setTheme(doc, currentTheme(doc) === "dark" ? "light" : "dark"),
+      revealTheme(doc, currentTheme(doc) === "dark" ? "light" : "dark", button),
     );
   }
 }

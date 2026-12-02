@@ -29,6 +29,7 @@ Motion on apple.com works because it is uniform, short, and never repeats. Every
 | `--duration-base`      | 300ms                               | Lightbox open/close, small panels           |
 | `--duration-menu`      | 400ms                               | Mobile menu panel                           |
 | `--duration-reveal`    | 600ms                               | Scroll reveal                               |
+| `--duration-theme`     | 800ms                               | The theme switch's circular reveal          |
 | `--duration-signature` | 2200ms                              | The hero signature writing itself, in total |
 | `--ease-out`           | `cubic-bezier(0.16, 1, 0.3, 1)`     | Reveals and entrances                       |
 | `--ease-in-out`        | `cubic-bezier(0.4, 0, 0.2, 1)`      | Reversible transitions: hover in and out    |
@@ -206,6 +207,21 @@ Astro 7 removed the old `astro:transitions` internal helpers (`TRANSITION_*` con
 
 Each `init()` must be idempotent: re-running it on a page that has already been initialised must not double-bind listeners. The menu module guards with a `data-initialised` attribute.
 
+### 4a. Theme switch (added 2026-12-02)
+
+Pressing the nav's theme toggle reveals the new theme as a circle that grows out of the toggle until it covers the viewport.
+
+| Property | Value                                                                                                                  |
+| -------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Duration | `--duration-theme`, 800ms: slower than a scroll reveal, because the circle travels the whole viewport                  |
+| Easing   | `--ease-out`                                                                                                           |
+| Shape    | `clip-path: circle()` on `::view-transition-new(root)`, from radius 0 at the toggle's centre to the farthest corner    |
+| Fallback | Instant, under reduced motion or where `document.startViewTransition` is missing; `setTheme()` is then called directly |
+
+`revealTheme()` in `lib/theme.ts` wraps `setTheme()` in `document.startViewTransition()`. It sets `--reveal-x`, `--reveal-y` and `--reveal-radius` on `<html>` and adds the `theme-reveal` class, which turns off the root cross-fade for this one transition and runs the `theme-reveal` keyframes in `global.css`; the class comes off when the transition finishes, so page navigations keep their cross-fade. A second press mid-reveal starts a new transition, which skips the running one, and only the latest takes the class away. No element other than the root has a `view-transition-name`, so the nav and footer are revealed with the rest of the page.
+
+`clip-path` is not `opacity` or `transform` (principle 6), but here it clips one snapshot image, not live layout, so nothing reflows while it runs.
+
 ---
 
 ## 5. Interaction feedback
@@ -252,6 +268,7 @@ This is the one place `!important` is permitted, and the reason is in the spec's
 | ---------------------- | ------------------------------------------------------ | -------------------------------------------- |
 | Scroll reveal          | Fade + 24px lift                                       | No animation; content visible from the start |
 | Page transition        | 300ms cross-fade                                       | Instant swap                                 |
+| Theme switch           | 800ms circular reveal from the toggle                  | Instant switch, no view transition           |
 | Mobile menu            | 400ms slide                                            | Instant open/close                           |
 | Lightbox               | Fade + scale                                           | Instant                                      |
 | Button press           | `scale(0.97)`                                          | No scale; colour change only                 |
