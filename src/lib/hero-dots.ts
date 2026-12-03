@@ -379,7 +379,8 @@ function start(hero: Hero): void {
     clearTimeout(resizeTimer);
   });
 
-  if (!still) {
+  // A phone cannot hover: there the dots are a still picture, every time.
+  if (!still && matchMedia("(hover: hover)").matches) {
     const onMove = (event: Event) => {
       const { clientX, clientY, pointerType } = event as PointerEvent;
       // A finger here is starting a scroll: the browser cancels it a few
