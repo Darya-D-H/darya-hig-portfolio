@@ -64,7 +64,7 @@ Three rules follow, and they are enforced in review:
 
 ### A note on the divider colour
 
-`#d2d2d7` on white is 1.51:1, far below the 3:1 that WCAG 1.4.11 requires of user-interface components. That is acceptable **only** because every divider and card border in this design is decorative: no information is conveyed by the line alone, and no control is identifiable solely by its border. The moment a bordered input, a bordered-only button, or a border that signals state is introduced, that border needs a colour at 3:1 or better against its background. There are no form inputs in v1, so the question does not arise — but it is written down so it is not forgotten when a form is eventually added.
+`#d2d2d7` on white is 1.51:1, far below the 3:1 that WCAG 1.4.11 requires of user-interface components. That is acceptable **only** because every divider in this design is decorative: no information is conveyed by the line alone, and no control is identifiable solely by its border. The moment a bordered input, a bordered-only button, or a border that signals state is introduced, that border needs a colour at 3:1 or better against its background. There are no form inputs in v1, so the question does not arise — but it is written down so it is not forgotten when a form is eventually added.
 
 ### Semantic aliases
 
