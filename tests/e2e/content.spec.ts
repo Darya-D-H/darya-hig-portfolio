@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { follow } from "./helpers";
 
 // docs/07-test-plan.md §4. The Home "exactly three featured" row lands with
@@ -192,6 +192,64 @@ test("a featured row is one link, named by its title, ringed as a row", async ({
   await page.keyboard.press("Tab");
   await expect(row).toHaveCSS("outline-style", "solid");
   await expect(row.getByRole("link")).toHaveCSS("outline-style", "none");
+});
+
+test.describe("Skills", () => {
+  const usedIn = (page: Page, skill: string) =>
+    page
+      .getByRole("main")
+      .getByRole("listitem")
+      .filter({ has: page.getByText(skill, { exact: true }) })
+      .getByRole("link")
+      .evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+
+  test("Used in links only the projects that use a skill, in list order", async ({
+    page,
+  }) => {
+    await page.goto("/skills");
+    // "PHP 8.3" in a stack does not count; the PHP tag does.
+    expect(await usedIn(page, "PHP")).toEqual([
+      "/projects/invoice-tracker",
+      "/projects/api-gateway",
+      "/projects/booking-widget",
+      "/projects/cli-toolkit",
+    ]);
+    // No project lists it: the name alone, no "Used in" line.
+    expect(await usedIn(page, "Composer")).toEqual([]);
+    const composer = page
+      .getByRole("main")
+      .getByRole("listitem")
+      .filter({ has: page.getByText("Composer", { exact: true }) });
+    await expect(composer).toHaveText("Composer");
+
+    const hrefs = await page
+      .getByRole("main")
+      .getByRole("link")
+      .evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+    for (const href of hrefs) {
+      expect(LIST_ORDER.map((slug) => `/projects/${slug}`)).toContain(href);
+    }
+  });
+
+  test("each category is a section named by its h2", async ({ page }) => {
+    await page.goto("/skills");
+    await expect(
+      page.getByRole("region", { name: "Backend" }).getByRole("heading", {
+        level: 2,
+      }),
+    ).toHaveText("Backend");
+  });
+
+  test("Home's teaser is plain text, and only All skills links out", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const teaser = page.getByRole("region", { name: "Skills" });
+    await expect(teaser.getByRole("link")).toHaveCount(1);
+    await expect(teaser.getByRole("link")).toHaveAttribute("href", "/skills");
+    await expect(teaser.getByRole("list")).toHaveCount(0);
+    await expect(teaser.getByRole("heading", { level: 3 })).toHaveCount(4);
+  });
 });
 
 test.describe("Experience", () => {

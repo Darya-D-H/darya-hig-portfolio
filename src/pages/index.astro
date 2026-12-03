@@ -1,9 +1,10 @@
 ---
 import { getCollection } from "astro:content";
+import Section from "@/components/layout/Section.astro";
 import AboutSection from "@/components/sections/AboutSection.astro";
 import FeaturedProjects from "@/components/sections/FeaturedProjects.astro";
 import Hero from "@/components/sections/Hero.astro";
-import SkillsGrid from "@/components/sections/SkillsGrid.astro";
+import SkillsSheet from "@/components/sections/SkillsSheet.astro";
 import TextLink from "@/components/ui/TextLink.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
@@ -20,9 +21,15 @@ const skills = await getCollection("skills", ({ data }) => data.showOnHome);
     ]}
   />
   <FeaturedProjects projects={projects} />
-  <SkillsGrid heading="Skills" categories={skills}>
+  <Section tone="grey" labelledBy="skills-heading">
+    <h2 id="skills-heading" class="text-headline">
+      Skills
+    </h2>
+    <div class="mt-12">
+      <SkillsSheet categories={skills} level="h3" />
+    </div>
     <TextLink href="/skills" standalone chevron class="mt-8 text-body-lg">
       All skills
     </TextLink>
-  </SkillsGrid>
+  </Section>
 </BaseLayout>
