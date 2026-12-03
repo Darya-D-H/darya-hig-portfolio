@@ -107,8 +107,13 @@ test("a finger does not move the dots; it is starting a scroll", async ({
 
   // A mouse first: proves the hero is listening, so the touch check below
   // cannot pass just because it ran before the listeners were bound.
-  await drag("mouse");
-  await expect.poll(() => pixels(page)).not.toBe(atRest);
+  // Dragged again on each poll: a drag before the hero starts up is lost.
+  await expect
+    .poll(async () => {
+      await drag("mouse");
+      return pixels(page);
+    })
+    .not.toBe(atRest);
   await canvas(page).evaluate((el) =>
     el.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true })),
   );
