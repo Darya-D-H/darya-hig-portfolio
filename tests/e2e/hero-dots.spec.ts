@@ -21,6 +21,10 @@ const pixels = (page: Page) =>
     return hash;
   });
 
+/** Whether the device can hover; a phone cannot, and its dots stay still. */
+const canHover = (page: Page) =>
+  page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches);
+
 /** Sweeps the pointer across the signature, left to right. */
 async function sweep(page: Page): Promise<void> {
   const box = await signature(page).boundingBox();
@@ -57,6 +61,7 @@ test("the pointer moves the dots, and they settle back", async ({
     "Covered below: the dots stand still under reduced motion",
   );
   await page.goto("/");
+  test.skip(!(await canHover(page)), "Covered below: still on a phone");
   await expect(canvas(page)).toBeVisible();
   const atRest = await pixels(page);
 
@@ -67,6 +72,71 @@ test("the pointer moves the dots, and they settle back", async ({
   // Wall-clock budget for a loaded CI runner; the settle time itself is the
   // unit spring test's, in frames (tests/unit/hero-dots.test.ts).
   await expect.poll(() => pixels(page), { timeout: 5000 }).toBe(atRest);
+});
+
+test("a finger does not move the dots; it is starting a scroll", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name === "reduced-motion",
+    "Nothing moves the dots under reduced motion",
+  );
+  await page.goto("/");
+  test.skip(!(await canHover(page)), "Covered below: still on a phone");
+  await expect(canvas(page)).toBeVisible();
+  const atRest = await pixels(page);
+  const box = await signature(page).boundingBox();
+  if (!box) throw new Error("No signature");
+  /** Drags across the signature's middle as `pointerType`. */
+  const drag = (pointerType: string) =>
+    canvas(page).evaluate(
+      (el, { box, pointerType }) => {
+        for (let i = 0; i <= 10; i += 1) {
+          el.dispatchEvent(
+            new PointerEvent("pointermove", {
+              bubbles: true,
+              pointerType,
+              clientX: box.x + (box.width / 2) * (i / 10),
+              clientY: box.y + box.height / 2,
+            }),
+          );
+        }
+      },
+      { box, pointerType },
+    );
+
+  // A mouse first: proves the hero is listening, so the touch check below
+  // cannot pass just because it ran before the listeners were bound.
+  await drag("mouse");
+  await expect.poll(() => pixels(page)).not.toBe(atRest);
+  await canvas(page).evaluate((el) =>
+    el.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true })),
+  );
+  await expect.poll(() => pixels(page), { timeout: 5000 }).toBe(atRest);
+
+  await drag("touch");
+  await page.waitForTimeout(300);
+  expect(await pixels(page)).toBe(atRest);
+});
+
+test("on a phone nothing moves the dots", async ({ page }) => {
+  await page.goto("/");
+  test.skip(await canHover(page), "Only a device that cannot hover");
+  await expect(canvas(page)).toBeVisible();
+  // Wait until the drawing holds still for 300ms, so an unchanged canvas
+  // below means the dots ignored the pointer, not that they were not drawn.
+  let atRest = 0;
+  await expect
+    .poll(async () => {
+      atRest = await pixels(page);
+      await page.waitForTimeout(300);
+      return (await pixels(page)) === atRest;
+    })
+    .toBe(true);
+
+  await sweep(page);
+  await page.waitForTimeout(300);
+  expect(await pixels(page)).toBe(atRest);
 });
 
 test("nothing runs while the hero is at rest", async ({ page }) => {

@@ -72,16 +72,16 @@ Six rows at 80ms each take 480ms for the last to begin, and nearly 1.1s to finis
 
 ### What reveals, and what does not
 
-| Element                                | Reveals?                                                                                        |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Hero role line                         | **No** — above the fold, renders final                                                          |
-| Hero signature                         | **Dots**, still on load, moved only by the pointer (§3a); the SVG write-on runs only without JS |
-| Nav, footer                            | No                                                                                              |
-| Section headings below the fold        | Yes                                                                                             |
-| Project rows, spec rows, year chapters | Yes, staggered within their group; the first `/projects` row never reveals (LCP)                |
-| Project detail prose sections          | Yes, per section, not per paragraph                                                             |
-| Images                                 | Yes, but see the LCP note below                                                                 |
-| Anything inside an open lightbox       | No                                                                                              |
+| Element                                | Reveals?                                                                                                            |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Hero role line                         | **No** — above the fold, renders final                                                                              |
+| Hero signature                         | **Dots**, still on load, moved only by a mouse or pen, still on phones (§3a); the SVG write-on runs only without JS |
+| Nav, footer                            | No                                                                                                                  |
+| Section headings below the fold        | Yes                                                                                                                 |
+| Project rows, spec rows, year chapters | Yes, staggered within their group; the first `/projects` row never reveals (LCP)                                    |
+| Project detail prose sections          | Yes, per section, not per paragraph                                                                                 |
+| Images                                 | Yes, but see the LCP note below                                                                                     |
+| Anything inside an open lightbox       | No                                                                                                                  |
 
 **The signature write-on is now the no-JavaScript fallback** (restyle, 2026-12-02). With JavaScript the hero shows the signature as dots (§3a), and nothing on Home animates on load. Without it, the SVG signature still writes itself once, as decided with Darya on 2026-11-24: **one continuous cursive stroke**, a mask holding a single pen stroke that never lifts, drawn with `stroke-dashoffset` over `--duration-signature` (2.2s) after a `--duration-base` pause, eased with `--ease-in-out` (details in [docs/03-components.md](03-components.md) §4.2a). CSS only. Under reduced motion it is drawn from the start.
 
@@ -170,7 +170,7 @@ The Home hero draws Darya's signature as dots on one `<canvas>` that covers the 
 - **Sampling:** the SVG signature's filled paths are drawn once to an offscreen canvas at the signature's laid-out size, and every 4px cell whose centre is inside a letter becomes a dot. No font, no image file, no second copy of the letters.
 - **The loop runs only when something moves.** `requestAnimationFrame` starts on `pointermove` over the band and stops when every dot is back within 0.1px and the pointer has left. At rest the page does no work.
 - **Off screen, it stops.** An `IntersectionObserver` pauses everything when the hero is out of view.
-- **Touch:** `pointermove` from a touch drag repels too. The listener is passive and never calls `preventDefault`, so the page still scrolls.
+- **Phones and touch: no effect at all** (Darya's call, 2026-12-03: it should behave the same every time). Unless the device has a real mouse or trackpad (`(hover: hover) and (pointer: fine)`; the fine pointer is required too because some Android phones claim hover), the module adds no pointer listeners, exactly as under reduced motion: the hero is a still dotted signature. Where hover exists, a finger is still ignored and only a mouse or pen moves the dots, because a finger on the hero is almost always starting a scroll: the browser cancels the pointer a few moves in, and the dots would jump and snap back while the page moved. The listener is passive and never calls `preventDefault`.
 - **Device pixels:** the canvas is sized by `devicePixelRatio`, capped at 2.
 - **Resize:** a `ResizeObserver` resamples after 150ms of quiet. Text zoom changes the signature's size, so it resamples too.
 - **View transitions:** init on `astro:page-load`, idempotent, and tear down listeners and observers on `astro:before-swap`, like `reveal.ts`.

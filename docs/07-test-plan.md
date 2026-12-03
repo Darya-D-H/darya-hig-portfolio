@@ -180,6 +180,8 @@ Running reduced motion as a Playwright project rather than a manual toggle is wh
 - Moving the mouse over the signature changes canvas pixels; after the mouse leaves, the canvas returns to its at-rest drawing (within 5s: a loaded CI runner draws the 2x canvas slowly, and the half-second settle is held by the unit spring test in frames).
 - With JavaScript disabled, the SVG signature is visible and the canvas is not.
 - In the `reduced-motion` project, mouse movement changes no canvas pixels.
+- A touch drag over the signature changes no canvas pixels, while the same moves as a mouse do (so the check cannot pass on a broken drag).
+- On a device without a mouse or trackpad (the `mobile` and `mobile-small` projects), the dots stay still under the mouse too; the mouse checks above are skipped there.
 - No `requestAnimationFrame` callback runs while the page is at rest (checked by counting calls over 2s with the pointer outside the hero).
 
 ### Why focus-return is asserted three times
