@@ -1,8 +1,24 @@
 # ADR-0005: Defer the hosting decision, keep the build host-agnostic
 
-**Status:** Accepted
+**Status:** Accepted, and resolved on 2026-12-04 (see [Resolution](#resolution-2026-12-04))
 **Date:** 2026-11-20
 **Deciders:** Darya
+
+---
+
+## Resolution (2026-12-04)
+
+The deferral has ended. Phase 7 tasks 7.1 and 7.2 are decided:
+
+- **Host: Cloudflare.** Cloudflare now points new static sites to Workers static assets rather than Pages, so that is the default for task 7.5. Pages is still acceptable if 7.5 finds a reason to prefer it.
+- **Domain: `darya-dler.com`**, bought through Cloudflare Registrar. Registrar, DNS and host are one account, so there are no nameservers to delegate and no DS record to copy by hand.
+- **`base` stays unset.** The site serves from the root of its own domain, so the trap described below does not apply. Task 7.3 only confirms this against the live URL.
+- **`site` becomes `https://darya-dler.com`** in task 7.4, replacing the placeholder.
+- **Domain hygiene, already done:** 2FA on the account, auto-renew on, DNSSEC enabled (the DS record was still pending at `.com` on 2026-12-04), and two TXT records that stop anyone sending mail as the domain: `v=spf1 -all` at the root and `v=DMARC1; p=reject;` at `_dmarc`. Replace both if the domain ever sends email.
+
+**Why Cloudflare.** Static requests, bandwidth and deploys are free, and every PR gets a preview URL, which this ADR named as the main thing deferring gave up. Netlify was the close alternative, but its credit-based Free plan charges each production deploy (15 of 300 monthly credits), which works against short branches merging to `main` several times a week. GitHub Pages still has no PR previews. Hetzner DNS was considered and skipped, because Hetzner hosts nothing for this site.
+
+**What this lifts.** The "no platform-specific configuration" rule below was for the deferral period. The Phase 7 deploy commit may add the Cloudflare configuration it needs (`wrangler.jsonc`, `_headers`) and the CI deploy step, which runs only after `npm run verify` passes. Everything else in the Decision still holds: no adapter, static output, root-relative links.
 
 ---
 
