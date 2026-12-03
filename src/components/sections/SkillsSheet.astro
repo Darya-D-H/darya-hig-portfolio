@@ -1,0 +1,72 @@
+---
+/**
+ * SkillsSheet
+ *
+ * Skill categories as a tech-specs sheet of SpecRows: the category on the
+ * left, its skills on the right. Given `projects` (the Skills page), each
+ * skill lists the projects that used it, derived by usedIn() and never
+ * typed; a skill no project uses shows its name alone. Without them (the
+ * Home teaser) a category's skills are one comma-separated line. No chips,
+ * no levels. See docs/03-components.md §4.1b.
+ *
+ * @example
+ * <SkillsSheet categories={skills} projects={projects} />
+ */
+import type { CollectionEntry } from "astro:content";
+import SpecRow from "@/components/sections/SpecRow.astro";
+import TextLink from "@/components/ui/TextLink.astro";
+import { usedIn } from "@/lib/projects";
+import { staggerDelay } from "@/lib/reveal";
+
+interface Props {
+  categories: CollectionEntry<"skills">[];
+  /** Every project: turns on the descriptions and the `Used in` lines. */
+  projects?: CollectionEntry<"projects">[];
+  /** The category headings: h3 under a band heading of their own. */
+  level?: "h2" | "h3";
+}
+
+const { categories, projects, level = "h2" } = Astro.props;
+const sorted = [...categories].sort((a, b) => a.data.order - b.data.order);
+---
+
+<div class="border-b border-border-subtle">
+  {sorted.map(({ id, data }, index) => (
+    <SpecRow
+      id={`skills-${id}`}
+      label={data.name}
+      level={level}
+      note={projects && data.description}
+      delay={staggerDelay(index)}
+    >
+      {projects ? (
+        <ul class="flex flex-col gap-2">
+          {data.items.map((item) => {
+            const used = usedIn(item, projects);
+            return (
+              <li>
+                <p class="text-body">{item}</p>
+                {/* Each link is 44px tall and 8px clear of the next (docs/05 §1.4). */}
+                {used.length > 0 && (
+                  <p class="flex flex-wrap items-center gap-2 text-body-sm text-text-secondary">
+                    <span>Used in</span>
+                    {used.map((project, i) => (
+                      <span>
+                        <TextLink href={`/projects/${project.id}`} standalone>
+                          {project.data.title}
+                        </TextLink>
+                        {i < used.length - 1 && ","}
+                      </span>
+                    ))}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p class="text-body">{data.items.join(", ")}</p>
+      )}
+    </SpecRow>
+  ))}
+</div>

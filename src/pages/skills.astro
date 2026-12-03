@@ -1,10 +1,12 @@
 ---
 import { getCollection } from "astro:content";
+import Section from "@/components/layout/Section.astro";
 import PageHeader from "@/components/sections/PageHeader.astro";
-import SkillsGrid from "@/components/sections/SkillsGrid.astro";
+import SkillsSheet from "@/components/sections/SkillsSheet.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
 const skills = await getCollection("skills");
+const projects = await getCollection("projects");
 ---
 
 <BaseLayout
@@ -14,5 +16,8 @@ const skills = await getCollection("skills");
   <PageHeader eyebrow="Toolkit" title="Skills">
     TODO: One line on the languages and tools you reach for, and why.
   </PageHeader>
-  <SkillsGrid heading="Skill categories" headingHidden categories={skills} />
+  {/* One white sheet with the header, as on /projects. */}
+  <Section as="div" padding="none" class="pb-16 md:pb-20 lg:pb-25">
+    <SkillsSheet categories={skills} projects={projects} />
+  </Section>
 </BaseLayout>

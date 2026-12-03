@@ -69,6 +69,25 @@ export function getAdjacent(
   };
 }
 
+/**
+ * The published projects that use a skill, in list order: those with an
+ * entry in any `stack` group or in `tags` equal to `item`, trimmed and
+ * case-insensitive. `Tailwind` does not match `Tailwind CSS`, and there is
+ * no alias table (docs/06-content-model.md §3).
+ */
+export function usedIn<
+  T extends ProjectLike & {
+    data: { stack: Record<string, readonly string[]>; tags: readonly string[] };
+  },
+>(item: string, projects: readonly T[]): T[] {
+  const key = item.trim().toLowerCase();
+  return sortProjects(projects).filter(({ data }) =>
+    [...Object.values(data.stack).flat(), ...data.tags].some(
+      (entry) => entry.trim().toLowerCase() === key,
+    ),
+  );
+}
+
 /** How many projects Home features, no more and no fewer. */
 export const FEATURED_COUNT = 3;
 

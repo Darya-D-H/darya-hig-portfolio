@@ -302,10 +302,10 @@ Markup: a `<section aria-labelledby={id}>` with a hairline `border-top`. Above 7
 
 ### 4.1b `SkillsSheet`
 
-The Skills page and Home teaser, built from `SpecRow`. Props: `categories`, `projects`, and `usedIn: boolean`.
+The Skills page and Home teaser, built from `SpecRow`, one row per category in `order`, with a hairline under the last. Props: `categories`, `projects?`, and `level` (`"h2" | "h3"`, default `h2`; Home passes `h3`, under its band's h2 `Skills`).
 
-- With `usedIn` (Skills page): each item is an `<li>` holding the skill name (`text-body`) and, when `usedIn()` returns projects, a line `Used in` followed by the project titles as links, comma-separated. Each link gets vertical padding to a 44px hit area; neighbours are at least 8px apart.
-- Without it (Home): each category's items as one comma-separated line of plain text, then `All skills ›` after the last row.
+- With `projects` (Skills page): the category's description is the row's note, and each item is an `<li>` holding the skill name (`text-body`) and, when `usedIn()` returns projects, a line `Used in` followed by the project titles as standalone `TextLink`s, comma-separated. Each link is 44px tall (`min-h-touch`); a `gap-2` wrap keeps neighbours 8px apart across and down.
+- Without it (Home): each category's items as one comma-separated line of plain text, and no description. The page puts `All skills ›` after the sheet.
 
 ### 4.2 `Timeline` / `TimelineNode` — year chapters
 

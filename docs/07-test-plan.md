@@ -147,7 +147,7 @@ Running reduced motion as a Playwright project rather than a manual toggle is wh
 - All six projects have a detail page reachable from the `/projects` list.
 - Home shows exactly three featured rows, the hero contains only the signature and the role line inside the `<h1>`, and the `<h1>`'s accessible name is `Darya, Software Developer`.
 - Every project detail page shows the Challenge, Solution and Outcome rows, each a `<section>` labelled by its h2; optional rows are absent, not empty, when their data is missing.
-- The Skills page lists `Used in` links only for skills a published project actually uses, and each link resolves to that project's page.
+- The Skills page lists `Used in` links only for skills a published project actually uses, in list order, and each link resolves to that project's page; an unused skill shows its name alone. Home's skills teaser is plain text: its only link is `All skills ›`.
 - Home renders exactly three featured projects.
 - A project without a live link renders no live link, and no stray separator.
 - A project without `designSystem` renders no design-system heading.

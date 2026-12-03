@@ -5,6 +5,7 @@ import {
   selectFeatured,
   sortProjects,
   type ProjectLike,
+  usedIn,
 } from "@/lib/projects";
 
 const project = (id: string, order: number, draft = false): ProjectLike => ({
@@ -125,5 +126,44 @@ describe("selectFeatured", () => {
       featured("d", 4, true, true),
     ];
     expect(selectFeatured(all)).toHaveLength(3);
+  });
+});
+
+describe("usedIn", () => {
+  const stacked = (
+    id: string,
+    order: number,
+    {
+      stack = {},
+      tags = [],
+      draft = false,
+    }: {
+      stack?: Record<string, string[]>;
+      tags?: string[];
+      draft?: boolean;
+    },
+  ) => ({ id, data: { title: id, order, draft, stack, tags } });
+
+  // Out of order, so the result's order is the sort's, not the input's.
+  const projects = [
+    stacked("late", 3, { stack: { framework: ["  tailwind css "] } }),
+    stacked("early", 1, { tags: ["Tailwind CSS"] }),
+    stacked("near", 2, { stack: { framework: ["Tailwind"] } }),
+    stacked("draft", 4, { tags: ["Tailwind CSS"], draft: true }),
+  ];
+
+  it("matches stack and tags, trimmed and ignoring case, in list order", () => {
+    expect(usedIn(" Tailwind CSS", projects).map((p) => p.id)).toEqual([
+      "early",
+      "late",
+    ]);
+  });
+
+  it("does not match a near miss or a draft", () => {
+    expect(usedIn("Tailwind", projects).map((p) => p.id)).toEqual(["near"]);
+  });
+
+  it("returns an empty list when nothing uses the skill", () => {
+    expect(usedIn("Code review", projects)).toEqual([]);
   });
 });

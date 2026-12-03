@@ -54,7 +54,13 @@ const projects = defineCollection({
         .object({
           notes: z.string(),
           palette: z
-            .array(z.object({ name: z.string(), value: z.string() }))
+            .array(
+              z.object({
+                name: z.string(),
+                // It goes into a style attribute: a colour and nothing more.
+                value: z.string().regex(/^#[0-9a-f]{6}$/i, "Use #rrggbb"),
+              }),
+            )
             .optional(),
           typeSample: z.string().optional(),
         })
