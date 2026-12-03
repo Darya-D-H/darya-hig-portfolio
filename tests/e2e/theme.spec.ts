@@ -178,6 +178,45 @@ test("the new theme grows as a circle out of the toggle", async ({ page }) => {
   await expect(html).toHaveCSS("background-color", BLACK);
 });
 
+test("the incoming icon spins in with the reveal, and only then", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const animated = await page.evaluate(
+    () =>
+      "startViewTransition" in document &&
+      matchMedia("(prefers-reduced-motion: no-preference)").matches,
+  );
+  test.skip(!animated, "No reveal here, so no spin");
+
+  const spins = () =>
+    page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => (a as CSSAnimation).animationName === "glyph-spin")
+        .map((a) => ({
+          icon: (a.effect as KeyframeEffect).target?.querySelector("circle")
+            ? "sun"
+            : "moon",
+          duration: a.effect?.getComputedTiming().duration,
+        })),
+    );
+  // A plain page load spins nothing.
+  expect(await spins()).toEqual([]);
+
+  await toggle(page).click();
+  const spin = await page
+    .waitForFunction(() =>
+      document
+        .getAnimations()
+        .some((a) => (a as CSSAnimation).animationName === "glyph-spin"),
+    )
+    .then(spins);
+  // The sun comes in when dark goes on; --duration-theme, with the circle.
+  expect(spin).toEqual([{ icon: "sun", duration: 800 }]);
+});
+
 test("a double click mid-reveal leaves the theme consistent", async ({
   page,
 }) => {

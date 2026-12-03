@@ -124,14 +124,14 @@ Sticky translucent bar, 44px tall.
 
 One `<button>` at the right end of the nav, and in the bar beside the menu button below 735px.
 
-| Aspect    | Spec                                                                                                                                                                 |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Markup    | `<button type="button" aria-pressed="false">` (or `"true"` in dark) with visually hidden text `Dark theme`                                                           |
-| Glyph     | A drawn moon in light and a sun in dark (the theme a click switches to), inline SVG, `aria-hidden`, 20px, `currentColor`. Drawn for this site, not SF Symbols        |
-| Target    | 44 × 44px, like every nav control                                                                                                                                    |
-| Behaviour | Toggles `data-theme` on `<html>`, saves `light` or `dark` to `localStorage` `theme`, updates the `theme-color` metas, dispatches a `themechange` event on `document` |
-| Initial   | `aria-pressed` matches the theme the inline head script chose                                                                                                        |
-| No JS     | The button is rendered `hidden` and `theme.ts` unhides it, so a control that cannot work is never shown                                                              |
+| Aspect    | Spec                                                                                                                                                                                                                       |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Markup    | `<button type="button" aria-pressed="false">` (or `"true"` in dark) with visually hidden text `Dark theme`                                                                                                                 |
+| Glyph     | A drawn moon in light and a sun in dark (the theme a click switches to), inline SVG, `aria-hidden`, 20px, `currentColor`. Drawn for this site, not SF Symbols. During the reveal the incoming glyph spins in (docs/04 §4a) |
+| Target    | 44 × 44px, like every nav control                                                                                                                                                                                          |
+| Behaviour | Toggles `data-theme` on `<html>`, saves `light` or `dark` to `localStorage` `theme`, updates the `theme-color` metas, dispatches a `themechange` event on `document`                                                       |
+| Initial   | `aria-pressed` matches the theme the inline head script chose                                                                                                                                                              |
+| No JS     | The button is rendered `hidden` and `theme.ts` unhides it, so a control that cannot work is never shown                                                                                                                    |
 
 `localStorage` access is wrapped in `try`/`catch`: a browser that refuses storage still toggles for the current page. Two states only, light and dark. "Follow the system" is what happens until the first click; there is no third button state to explain.
 

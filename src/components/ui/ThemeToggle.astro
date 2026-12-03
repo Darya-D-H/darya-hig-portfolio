@@ -58,4 +58,23 @@ const { class: className } = Astro.props;
     width: var(--space-5);
     height: var(--space-5);
   }
+
+  /*
+   * The incoming glyph spins in while the theme reveal runs: it goes from
+   * display: none to shown, which starts the animation, and .theme-reveal is
+   * only set when motion is allowed (lib/theme.ts). On a plain page load
+   * there is no .theme-reveal, so nothing spins.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.theme-reveal) .glyph {
+      animation: glyph-spin var(--duration-theme) var(--ease-out);
+    }
+  }
+
+  @keyframes glyph-spin {
+    from {
+      transform: rotate(-180deg) scale(0.5);
+      opacity: 0;
+    }
+  }
 </style>

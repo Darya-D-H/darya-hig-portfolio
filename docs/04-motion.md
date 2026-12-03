@@ -220,6 +220,8 @@ Pressing the nav's theme toggle reveals the new theme as a circle that grows out
 
 `revealTheme()` in `lib/theme.ts` wraps `setTheme()` in `document.startViewTransition()`. It sets `--reveal-x`, `--reveal-y` and `--reveal-radius` on `<html>` and adds the `theme-reveal` class, which turns off the root cross-fade for this one transition and runs the `theme-reveal` keyframes in `global.css`; the class comes off when the transition finishes, so page navigations keep their cross-fade. A second press mid-reveal starts a new transition, which skips the running one, and only the latest takes the class away. No element other than the root has a `view-transition-name`, so the nav and footer are revealed with the rest of the page.
 
+**The toggle's icon spins in with the circle** (added 2026-12-03, Darya's request). While `theme-reveal` is on `<html>`, the toggle's glyphs carry a `glyph-spin` animation over `--duration-theme` with `--ease-out`: from a half-turn back, half size and transparent, to rest. Only the incoming glyph plays it, because a glyph's animation starts when it goes from `display: none` to shown, and the page update runs inside the view transition, so the spin is drawn inside the growing circle. CSS only, in `ThemeToggle.astro`, inside `prefers-reduced-motion: no-preference`; a page load never has the class, so the icon never spins on load.
+
 `clip-path` is not `opacity` or `transform` (principle 6), but here it clips one snapshot image, not live layout, so nothing reflows while it runs.
 
 ---
@@ -268,7 +270,7 @@ This is the one place `!important` is permitted, and the reason is in the spec's
 | ---------------------- | ------------------------------------------------------ | -------------------------------------------- |
 | Scroll reveal          | Fade + 24px lift                                       | No animation; content visible from the start |
 | Page transition        | 300ms cross-fade                                       | Instant swap                                 |
-| Theme switch           | 800ms circular reveal from the toggle                  | Instant switch, no view transition           |
+| Theme switch           | 800ms circular reveal from the toggle, icon spins in   | Instant switch, no view transition           |
 | Mobile menu            | 400ms slide                                            | Instant open/close                           |
 | Lightbox               | Fade + scale                                           | Instant                                      |
 | Button press           | `scale(0.97)`                                          | No scale; colour change only                 |
