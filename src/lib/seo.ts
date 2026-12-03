@@ -10,20 +10,20 @@
  */
 import { site } from "@/site.config";
 
-export const TITLE_SEPARATOR = " — ";
-const SUFFIX = `${TITLE_SEPARATOR}${site.name}`;
+export const TITLE_SEPARATOR = " | ";
+const PREFIX = `${site.name}${TITLE_SEPARATOR}`;
 
 /** Search engines cut descriptions at about this length. */
 export const DESCRIPTION_LIMIT = 160;
 
 /**
- * "Skills" → "Skills — Darya". Home, with no title, is "Darya | Software
- * Developer". A title that already carries the suffix is left alone.
+ * "Skills" → "Darya | Skills". Home, with no title, is "Darya | Software
+ * Developer". A title that already carries the prefix is left alone.
  */
 export function pageTitle(title?: string): string {
   const clean = title?.replace(/\s+/g, " ").trim();
-  if (!clean) return `${site.name} | ${site.role}`;
-  return clean.endsWith(SUFFIX) ? clean : `${clean}${SUFFIX}`;
+  if (!clean) return `${PREFIX}${site.role}`;
+  return clean.startsWith(PREFIX) ? clean : `${PREFIX}${clean}`;
 }
 
 /**

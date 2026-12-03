@@ -155,7 +155,7 @@ test.describe("search metadata", () => {
       const description = await page
         .locator('meta[name="description"]')
         .getAttribute("content");
-      expect(title).toMatch(/ — Darya$|^Darya — /);
+      expect(title).toMatch(/^Darya \| ./);
       expect(description?.length ?? 0).toBeGreaterThan(0);
       expect(description?.length ?? 0).toBeLessThanOrEqual(160);
       titles.add(title);

@@ -345,7 +345,7 @@ Projects 3 and 5 are the important ones. A set of six fully-populated records wi
 
 | Meta                          | Source                                                          |
 | ----------------------------- | --------------------------------------------------------------- |
-| `<title>`                     | `title` + ` — Darya`                                            |
+| `<title>`                     | `Darya \| ` + `title`                                           |
 | `meta description`            | `summary`                                                       |
 | `og:title` / `og:description` | Same                                                            |
 | `og:image`                    | `hero` if present, else `thumbnail`, else the shared site image |
