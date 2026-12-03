@@ -37,18 +37,15 @@ test.describe("with motion", () => {
     expect(await opacity(target)).toBe(1);
   });
 
-  test("the Projects grid's first row is never revealed", async ({ page }) => {
+  test("the first Projects row is never revealed", async ({ page }) => {
     await page.goto("/projects");
-    const cards = page.locator("[data-card-link]");
-    for (let i = 0; i < 3; i += 1) {
-      const card = cards.nth(i);
-      await expect(card.locator("xpath=ancestor::*[@data-reveal]")).toHaveCount(
-        0,
-      );
-    }
+    const rows = page.getByRole("main").locator("[data-row-link]");
+    await expect(
+      rows.first().locator("xpath=ancestor::*[@data-reveal]"),
+    ).toHaveCount(0);
     // Later rows still reveal.
     await expect(
-      cards.nth(3).locator("xpath=ancestor::*[@data-reveal]"),
+      rows.nth(1).locator("xpath=ancestor::*[@data-reveal]"),
     ).toHaveCount(1);
   });
 

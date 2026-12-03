@@ -130,7 +130,7 @@ The page is white throughout (restyle, 2026-12-02): rows on a hairline rhythm re
 | ≤ 734px  | Thumbnail full width above the text                                 |
 
 - Title `text-subhead`, the row's one link (stretched over the row). Summary `text-body`, secondary ink, not clamped. Stack line `text-body-sm`, secondary ink: the project's `tags`, joined with `·`, as plain text, not chips.
-- A hairline `Divider` above the first row and below every row.
+- A hairline above the first row and below every row (borders on the list and its items).
 - The whole row is the target: hover tints the row `--color-surface-sunken`; focus draws the ring around the row.
 - The first row loads its thumbnail eagerly with `fetchpriority="high"` and never reveals: on a phone it is the LCP element. Every other row reveals on scroll, 80ms stagger, capped.
 
