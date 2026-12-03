@@ -54,7 +54,7 @@ test("a project without a live link shows only its source link", async ({
   page,
 }) => {
   await page.goto("/projects/api-gateway");
-  const links = page.getByRole("list", { name: "Project links" });
+  const links = page.getByRole("region", { name: "Links" });
   await expect(links.getByRole("link")).toHaveCount(1);
   await expect(links.getByRole("link")).toHaveText(/View source/);
   await expect(page.getByRole("link", { name: /View live site/ })).toHaveCount(
@@ -73,17 +73,38 @@ test("a project without a design system has no such heading", async ({
   }
 });
 
-test("the sparse project has no meta strip, links or design system", async ({
+test("every project page has its Challenge, Solution and Outcome rows", async ({
+  page,
+}) => {
+  for (const slug of LIST_ORDER) {
+    await page.goto(`/projects/${slug}`);
+    for (const name of ["Challenge", "Solution", "Outcome"]) {
+      const row = page.getByRole("region", { name });
+      await expect(row).toHaveCount(1);
+      await expect(row.getByRole("heading", { level: 2 })).toHaveText(name);
+    }
+  }
+});
+
+test("the sparse project has only the rows it has data for", async ({
   page,
 }) => {
   await page.goto("/projects/cli-toolkit");
   const main = page.getByRole("main");
+  const rows = await main
+    .locator("section[aria-labelledby] h2")
+    .allTextContents();
+  expect(rows.map((t) => t.trim())).toEqual([
+    "Challenge",
+    "Solution",
+    "Outcome",
+    "Stack",
+    "Gallery",
+  ]);
+  // No Overview: neither Year nor Role is set.
   await expect(main.getByText("Year", { exact: true })).toHaveCount(0);
   await expect(main.getByText("Role", { exact: true })).toHaveCount(0);
-  await expect(page.getByRole("list", { name: "Project links" })).toHaveCount(
-    0,
-  );
-  // No empty wrapper is left where an optional section would have been.
+  // No empty wrapper is left where an optional row would have been.
   const empty = await main.evaluate(
     (el) =>
       [...el.querySelectorAll("div, section, dl, ul")].filter(

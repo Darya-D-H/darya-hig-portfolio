@@ -32,7 +32,7 @@ const projects = defineCollection({
       order: z.number().int().positive(), // explicit grid order, ascending
       featured: z.boolean().default(false), // exactly 3 must be true
 
-      // --- optional meta strip ---
+      // --- optional Overview row ---
       year: z.string().optional(), // "2025" or "2024—2025"
       role: z.string().optional(), // "Solo developer", "Frontend"
       projectType: z.string().optional(), // eyebrow on the detail page
@@ -316,7 +316,7 @@ Six projects, varied deliberately so the templates are tested against realistic 
 | 2   | `component-library` | yes      | Has `designSystem` with a palette and type sample — the design-system section at full size                                       |
 | 3   | `api-gateway`       | yes      | **No gallery, no live link.** Source link only. Tests that the gallery and link sections vanish cleanly rather than leaving gaps |
 | 4   | `booking-widget`    | no       | **Long title and long summary**, at the 60- and 140-character limits, to test row wrapping and heading wrap                      |
-| 5   | `cli-toolkit`       | no       | **Minimum viable record**: no `year`, no `role`, no `designSystem`, 2 gallery images. Tests that the meta strip omits itself     |
+| 5   | `cli-toolkit`       | no       | **Minimum viable record**: no `year`, no `role`, no `designSystem`, 2 gallery images. Tests that the Overview row omits itself   |
 | 6   | `portfolio-site`    | no       | This site, self-referentially. Tests a project whose live link points to the host site itself                                    |
 
 Projects 3 and 5 are the important ones. A set of six fully-populated records will not reveal that an absent optional section leaves 100px of empty band behind it.

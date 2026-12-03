@@ -1,6 +1,6 @@
 ---
 # Shape under test: the minimum viable record. No year, role, project type,
-# hero, design system or links, so the meta strip must omit itself; just the
+# hero, design system or links, so the Overview row must omit itself; just the
 # required fields and a two-image gallery.
 title: "CLI Toolkit"
 summary: "A handful of command-line tools for scaffolding and checking PHP projects."

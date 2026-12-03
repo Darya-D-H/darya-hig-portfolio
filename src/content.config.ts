@@ -24,7 +24,7 @@ const projects = defineCollection({
       order: z.number().int().positive(), // grid order, ascending, unique
       featured: z.boolean().default(false), // exactly three are true
 
-      // --- optional meta strip ---
+      // --- optional Overview row ---
       year: z.string().optional(),
       role: z.string().optional(),
       projectType: z.string().optional(), // eyebrow on the detail page
