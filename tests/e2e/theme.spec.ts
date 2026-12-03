@@ -231,13 +231,26 @@ test("a double click mid-reveal leaves the theme consistent", async ({
   await page.goto("/");
   await toggle(page).dblclick();
   const html = page.locator("html");
-  await expect(html).not.toHaveClass(/theme-reveal/);
+  // Not just "no .theme-reveal": that class goes on inside the transition's
+  // update, so it is also absent before the switch has happened. Wait until
+  // the page, the toggle and storage all agree, with the reveal over.
+  await expect(async () => {
+    const state = await page.evaluate(() => ({
+      theme: document.documentElement.dataset.theme,
+      stored: localStorage.getItem("theme"),
+      pressed: document
+        .querySelector("[data-theme-toggle]")
+        ?.getAttribute("aria-pressed"),
+      revealing: document.documentElement.classList.contains("theme-reveal"),
+    }));
+    expect(state).toEqual({
+      theme: state.stored,
+      stored: state.theme,
+      pressed: String(state.theme === "dark"),
+      revealing: false,
+    });
+  }).toPass();
   const theme = await html.getAttribute("data-theme");
-  await expect(toggle(page)).toHaveAttribute(
-    "aria-pressed",
-    String(theme === "dark"),
-  );
-  expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe(theme);
   await expect(html).toHaveCSS(
     "background-color",
     theme === "dark" ? BLACK : WHITE,

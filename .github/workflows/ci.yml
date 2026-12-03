@@ -36,10 +36,20 @@ jobs:
   # The full Playwright matrix (docs/07-test-plan.md §4): Chromium, WebKit
   # and Firefox at every width, reduced motion, and the axe scans. On Linux,
   # so no engine has SF Pro and every page renders in Inter.
+  #
+  # In Playwright's image, which ships the browsers and their system
+  # packages: installing them on the runner fetched hundreds of MB from the
+  # Ubuntu mirror and, on a slow day, used up the whole timeout. The tag must
+  # match the installed @playwright/test version (package-lock.json), and
+  # visual-baselines.yml uses the same image so baselines match.
   e2e:
     name: e2e
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-resolute
+      # Not root: Firefox refuses to run as root under another user's $HOME.
+      options: --user 1001
     steps:
       - uses: actions/checkout@v6
 
@@ -49,8 +59,6 @@ jobs:
           cache: npm
 
       - run: npm ci
-
-      - run: npx playwright install --with-deps chromium webkit firefox
 
       - run: npm run test:e2e
 
