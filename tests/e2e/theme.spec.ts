@@ -205,7 +205,14 @@ test("the incoming icon spins in with the reveal, and only then", async ({
   // A plain page load spins nothing.
   expect(await spins()).toEqual([]);
 
-  await toggle(page).click();
+  // Nor does the outgoing icon: it must sit still for the "before" snapshot.
+  const atClick = await page.evaluate(() => {
+    document.querySelector<HTMLButtonElement>("[data-theme-toggle]")?.click();
+    return document
+      .getAnimations()
+      .map((a) => (a as CSSAnimation).animationName);
+  });
+  expect(atClick).not.toContain("glyph-spin");
   const spin = await page
     .waitForFunction(() =>
       document
