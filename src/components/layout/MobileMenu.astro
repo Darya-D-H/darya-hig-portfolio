@@ -2,9 +2,10 @@
 /**
  * MobileMenu
  *
- * The full-screen menu below 735px: a scrim and a panel that slides down
- * from the top. lib/menu.ts handles opening, the focus trap, Escape, focus
- * return, the inert background and the scroll lock. Always in the DOM;
+ * The full-screen menu below 735px. It fills the viewport under the nav
+ * bar, which stays on top so its menu button (now an X) closes it.
+ * lib/menu.ts handles opening, the focus trap, Escape, focus return, the
+ * inert background and the scroll lock. Always in the DOM;
  * `visibility: hidden` keeps it out of the tab order and the accessibility
  * tree while closed. See docs/03-components.md §2.4.
  *
@@ -19,33 +20,12 @@ const path = Astro.url.pathname;
 
 <div
   id="mobile-menu"
-  class="mobile-menu fixed inset-0 z-menu md:hidden"
+  class="mobile-menu fixed inset-x-0 bottom-0 z-menu overflow-hidden md:hidden"
   data-mobile-menu
   data-open="false"
   transition:persist="mobile-menu"
 >
-  <div class="scrim absolute inset-0 bg-overlay" data-menu-scrim></div>
-  <div class="panel relative bg-surface">
-    <div class="flex h-nav items-center justify-end px-gutter">
-      <button
-        type="button"
-        class="-mr-3 flex size-touch items-center justify-center text-text-primary"
-        data-menu-close
-      >
-        <span class="sr-only">Close menu</span>
-        <svg
-          aria-hidden="true"
-          class="menu-glyph"
-          viewBox="0 0 18 18"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linecap="round"
-        >
-          <path d="M4 4l10 10M14 4L4 14"></path>
-        </svg>
-      </button>
-    </div>
+  <div class="panel h-full overflow-y-auto overscroll-contain bg-surface">
     <nav aria-label="Menu" class="px-gutter">
       <ul class="flex flex-col gap-2">
         {navLinks.map(({ href, label }) => (
@@ -66,7 +46,9 @@ const path = Astro.url.pathname;
 </div>
 
 <style>
+  /* Starts where the nav bar ends, so the bar and its X stay in view. */
   .mobile-menu {
+    top: calc(var(--size-nav-height) + var(--inset-top));
     visibility: hidden;
     transition: visibility 0s var(--duration-menu);
   }
@@ -81,8 +63,9 @@ const path = Astro.url.pathname;
     transition: none;
   }
 
+  /* Slides down from under the bar; the menu's overflow clips it there. */
   .panel {
-    padding-top: var(--inset-top);
+    padding-top: var(--space-4);
     padding-bottom: calc(var(--space-8) + var(--inset-bottom));
     transform: translateY(-100%);
     transition: transform var(--duration-menu) var(--ease-nav);
@@ -90,20 +73,6 @@ const path = Astro.url.pathname;
 
   [data-open="true"] .panel {
     transform: none;
-  }
-
-  .scrim {
-    opacity: 0;
-    transition: opacity var(--duration-menu) var(--ease-nav);
-  }
-
-  [data-open="true"] .scrim {
-    opacity: 1;
-  }
-
-  .menu-glyph {
-    width: var(--space-5);
-    height: var(--space-5);
   }
 
   [aria-current] {

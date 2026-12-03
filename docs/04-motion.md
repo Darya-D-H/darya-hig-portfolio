@@ -228,18 +228,19 @@ Pressing the nav's theme toggle reveals the new theme as a circle that grows out
 
 ## 5. Interaction feedback
 
-| Interaction           | Animation                              | Duration | Easing          |
-| --------------------- | -------------------------------------- | -------- | --------------- |
-| Button hover          | Background colour shift                | 200ms    | `--ease-in-out` |
-| Button press          | `scale(0.97)`                          | 100ms    | `--ease-out`    |
-| Plain-button hover    | Chevron `translateX(2px)`              | 200ms    | `--ease-in-out` |
-| Row hover             | `--color-surface-sunken` fill fades in | 200ms    | `--ease-out`    |
-| Link hover            | Underline appears                      | 200ms    | `--ease-in-out` |
-| Focus ring            | Appears instantly                      | 0ms      | —               |
-| Nav shadow on scroll  | Opacity fade                           | 200ms    | `--ease-in-out` |
-| Mobile menu           | `translateY(-100%)` → `0`              | 400ms    | `--ease-nav`    |
-| Lightbox open         | Opacity 0→1, image `scale(0.98)`→`1`   | 300ms    | `--ease-out`    |
-| Lightbox image change | Opacity cross-fade                     | 200ms    | `--ease-in-out` |
+| Interaction           | Animation                                            | Duration | Easing          |
+| --------------------- | ---------------------------------------------------- | -------- | --------------- |
+| Button hover          | Background colour shift                              | 200ms    | `--ease-in-out` |
+| Button press          | `scale(0.97)`                                        | 100ms    | `--ease-out`    |
+| Plain-button hover    | Chevron `translateX(2px)`                            | 200ms    | `--ease-in-out` |
+| Row hover             | `--color-surface-sunken` fill fades in               | 200ms    | `--ease-out`    |
+| Link hover            | Underline appears                                    | 200ms    | `--ease-in-out` |
+| Focus ring            | Appears instantly                                    | 0ms      | —               |
+| Nav shadow on scroll  | Opacity fade                                         | 200ms    | `--ease-in-out` |
+| Mobile menu           | `translateY(-100%)` → `0`, under the bar             | 400ms    | `--ease-nav`    |
+| Menu button glyph     | Two bars → X: each moves to the middle and turns 45° | 400ms    | `--ease-nav`    |
+| Lightbox open         | Opacity 0→1, image `scale(0.98)`→`1`                 | 300ms    | `--ease-out`    |
+| Lightbox image change | Opacity cross-fade                                   | 200ms    | `--ease-in-out` |
 
 **The focus ring never animates.** A fading focus indicator is harder to locate, and for someone tabbing quickly through a page the ring needs to be at full strength the instant it lands.
 
@@ -271,7 +272,7 @@ This is the one place `!important` is permitted, and the reason is in the spec's
 | Scroll reveal          | Fade + 24px lift                                       | No animation; content visible from the start |
 | Page transition        | 300ms cross-fade                                       | Instant swap                                 |
 | Theme switch           | 800ms circular reveal from the toggle, icon spins in   | Instant switch, no view transition           |
-| Mobile menu            | 400ms slide                                            | Instant open/close                           |
+| Mobile menu            | 400ms slide; the button's bars turn into an X          | Instant open/close; the glyph swaps at once  |
 | Lightbox               | Fade + scale                                           | Instant                                      |
 | Button press           | `scale(0.97)`                                          | No scale; colour change only                 |
 | Row hover              | Fill fades in                                          | Fill appears at once                         |

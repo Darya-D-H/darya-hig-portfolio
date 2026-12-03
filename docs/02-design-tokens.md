@@ -26,7 +26,7 @@ Tailwind v4 reads its theme from a CSS-native `@theme` block, so these tokens ar
 | `--color-link`          | `#0066cc`                | Text links                                                     |
 | `--color-divider`       | `#d2d2d7`                | Hairline rules between spec rows, project rows and sections    |
 | `--color-nav-bg`        | `rgba(255,255,255,0.72)` | Translucent nav background                                     |
-| `--color-overlay`       | `rgba(0,0,0,0.48)`       | Lightbox and mobile-menu scrim                                 |
+| `--color-overlay`       | `rgba(0,0,0,0.48)`       | Lightbox scrim                                                 |
 
 ### Why two blues
 
