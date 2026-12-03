@@ -95,7 +95,7 @@ Sticky translucent bar, 44px tall.
       <span class="sr-only">Dark theme</span>
     </button>
     <button aria-expanded="false" aria-controls="mobile-menu">
-      <!-- shown below 735px -->
+      <!-- shown below 735px; two bars that turn into an X while open -->
       <span class="sr-only">Menu</span>
     </button>
   </nav>
@@ -139,30 +139,30 @@ One `<button>` at the right end of the nav, and in the bar beside the menu butto
 
 ### 2.4 `MobileMenu`
 
-Full-screen overlay panel below 735px, matching apple.com's pattern.
+Full-screen menu below 735px, matching apple.com's pattern: it fills the viewport under the nav bar, and the bar stays on top with its menu button drawn as an X.
 
 **Behaviour**
 
-| Trigger                           | Result                                                                                                                     |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Tap the menu button               | Panel slides down over the full viewport, 400ms, `--ease-nav`. Button icon morphs to a close glyph. `aria-expanded="true"` |
-| Tap a link                        | Panel closes, navigation proceeds                                                                                          |
-| Tap the scrim or the close button | Panel closes                                                                                                               |
-| Press `Escape`                    | Panel closes, focus returns to the menu button                                                                             |
-| Resize above 735px while open     | Panel closes immediately, so the desktop nav is never shown behind an open overlay                                         |
+| Trigger                       | Result                                                                                                                                                                                                                                                                |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tap the menu button           | Panel fills the viewport below the bar, fading in and sharpening from `--blur-menu-enter`, 400ms, `--ease-out`; closing runs it in reverse. The button's two bars turn into an X over the same 400ms, `--ease-nav` (CSS, off `aria-expanded`). `aria-expanded="true"` |
+| Tap a link                    | Panel closes, navigation proceeds                                                                                                                                                                                                                                     |
+| Tap the X (the same button)   | Panel closes, the X turns back into two bars, focus stays on the button                                                                                                                                                                                               |
+| Press `Escape`                | Panel closes, focus returns to the menu button                                                                                                                                                                                                                        |
+| Resize above 735px while open | Panel closes immediately, so the desktop nav is never shown behind an open overlay                                                                                                                                                                                    |
 
 **Accessibility contract**
 
 This is the single most failure-prone component on the site. The contract:
 
 - The trigger is a real `<button type="button">` with `aria-expanded` and `aria-controls`.
-- While open, focus is **trapped** inside the panel: `Tab` from the last item wraps to the first, `Shift+Tab` from the first wraps to the last.
+- While open, focus is **trapped** inside the bar and the panel, in DOM order: the wordmark, the ThemeToggle, the X, then the menu links. `Tab` from the last link wraps to the wordmark, `Shift+Tab` from the wordmark wraps to the last link. Controls hidden at this width are skipped.
 - On open, focus moves to the first link in the panel. On close, focus returns to the trigger button. Returning focus is what keyboard users rely on and what gets missed.
-- While open, the rest of the page is `inert` (with an `aria-hidden` fallback where `inert` is unsupported), and `overflow: hidden` is set on `<body>` to stop background scroll. `scrollbar-gutter: stable` on `<html>` keeps the scrollbar's lane reserved meanwhile, so where scrollbars take up room (Windows, Linux) the page does not shift when the menu opens.
-- The scrim is a `<div>` with no role; it is not a button, because its function is duplicated by the close button, which is focusable.
-- Icon-only buttons carry a visually hidden label (`Menu` / `Close menu`).
+- While open, the rest of the page except the nav bar is `inert` (with an `aria-hidden` fallback where `inert` is unsupported), and `overflow: hidden` is set on `<body>` to stop background scroll. The panel scrolls on its own if its links outgrow a short (landscape) viewport, with `overscroll-behavior: contain`. `scrollbar-gutter: stable` on `<html>` keeps the scrollbar's lane reserved meanwhile, so where scrollbars take up room (Windows, Linux) the page does not shift when the menu opens.
+- There is no scrim and no second close button: the menu covers everything below the bar, and the X is the menu button itself, a 44 × 44px target in the same place in both states.
+- The button keeps its visually hidden label `Menu` in both states; `aria-expanded` says whether it is open.
 
-**Reduced motion:** the panel appears and disappears with no slide and no fade — an instant state change. It does not merely animate faster.
+**Reduced motion:** the panel appears and disappears with no fade and no blur, and the glyph swaps between the bars and the X at once — an instant state change. It does not merely animate faster.
 
 ### 2.5 `SkipLink`
 

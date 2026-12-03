@@ -8,8 +8,10 @@ const trigger = (page: Page) =>
   page.getByRole("button", { name: "Menu", exact: true });
 const panelLinks = (page: Page) =>
   page.getByRole("navigation", { name: "Menu" }).getByRole("link");
-const closeButton = (page: Page) =>
-  page.getByRole("button", { name: "Close menu" });
+const wordmark = (page: Page) =>
+  page.getByRole("navigation", { name: "Main" }).getByRole("link", {
+    name: "Darya",
+  });
 
 async function openMenu(page: Page) {
   await page.goto("/");
@@ -25,13 +27,10 @@ test("the trigger starts collapsed", async ({ page }) => {
 
 test("opening locks scroll without shifting the page", async ({ page }) => {
   await page.goto("/projects");
-  const wordmark = page
-    .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "Darya" });
-  const before = await wordmark.boundingBox();
+  const before = await wordmark(page).boundingBox();
   await trigger(page).click();
   await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
-  expect((await wordmark.boundingBox())?.x).toBe(before?.x);
+  expect((await wordmark(page).boundingBox())?.x).toBe(before?.x);
   // Headless browsers draw no scrollbar, so the shift a real one causes
   // cannot show up above; this guards the rule that prevents it.
   await expect(page.locator("html")).toHaveCSS("scrollbar-gutter", "stable");
@@ -43,16 +42,40 @@ test("opening moves focus to the first link", async ({ page }) => {
   await expect(panelLinks(page).first()).toBeFocused();
 });
 
+test("it fills the viewport below the bar", async ({ page }) => {
+  await openMenu(page);
+  const bar = await page.locator("header").boundingBox();
+  const menu = await page.locator("#mobile-menu").boundingBox();
+  // Measured against the bar, which also excludes any scrollbar lane.
+  expect(menu).toEqual({
+    x: bar?.x,
+    y: bar?.height,
+    width: bar?.width,
+    height: 844 - (bar?.height ?? 0),
+  });
+});
+
+test("the menu button turns into a 44 × 44px X", async ({ page }) => {
+  await page.goto("/");
+  const top = trigger(page).locator(".menu-bar-top");
+  await expect(top).toHaveCSS("transform", "none");
+  await trigger(page).click();
+  await expect(top).not.toHaveCSS("transform", "none");
+  const box = await trigger(page).boundingBox();
+  expect(box?.width).toBeGreaterThanOrEqual(44);
+  expect(box?.height).toBeGreaterThanOrEqual(44);
+});
+
 test("Tab wraps from the last item to the first", async ({ page }) => {
   await openMenu(page);
   await panelLinks(page).last().focus();
   await page.keyboard.press("Tab");
-  await expect(closeButton(page)).toBeFocused();
+  await expect(wordmark(page)).toBeFocused();
 });
 
 test("Shift+Tab wraps from the first item to the last", async ({ page }) => {
   await openMenu(page);
-  await closeButton(page).focus();
+  await wordmark(page).focus();
   await page.keyboard.press("Shift+Tab");
   await expect(panelLinks(page).last()).toBeFocused();
 });
@@ -65,33 +88,33 @@ test("Escape closes and returns focus to the trigger", async ({ page }) => {
   await expect(trigger(page)).toBeFocused();
 });
 
-test("the close button and the scrim both close it", async ({ page }) => {
+test("tapping the X closes it and keeps focus on the button", async ({
+  page,
+}) => {
   await openMenu(page);
-  await closeButton(page).click();
-  await expect(page.locator("#mobile-menu")).toBeHidden();
-
   await trigger(page).click();
-  await expect(page.locator("#mobile-menu")).toBeVisible();
-  // Bottom of the viewport: the scrim, below the panel.
-  await page.mouse.click(195, 820);
+  await expect(trigger(page)).toHaveAttribute("aria-expanded", "false");
   await expect(page.locator("#mobile-menu")).toBeHidden();
+  await expect(trigger(page)).toBeFocused();
 });
 
 test("the background is inert while open", async ({ page }) => {
   await openMenu(page);
-  for (const selector of ["header", "main", "footer"]) {
+  for (const selector of ["main", "footer"]) {
     await expect(page.locator(selector).first()).toHaveJSProperty(
       "inert",
       true,
     );
   }
-  // Ten Tabs never leave the panel.
+  // The bar stays live: its X is what closes the menu.
+  await expect(page.locator("header")).toHaveJSProperty("inert", false);
+  // Ten Tabs never leave the bar and the panel.
   for (let i = 0; i < 10; i += 1) {
     await page.keyboard.press("Tab");
-    const inPanel = await page.evaluate(
-      () => !!document.activeElement?.closest("#mobile-menu"),
+    const inMenu = await page.evaluate(
+      () => !!document.activeElement?.closest("header, #mobile-menu"),
     );
-    expect(inPanel).toBe(true);
+    expect(inMenu).toBe(true);
   }
 });
 

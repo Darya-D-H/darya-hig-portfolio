@@ -4,8 +4,10 @@
  *
  * Sticky, translucent, 44px bar with the wordmark, four links and the
  * ThemeToggle. Below 735px the links give way to the MobileMenu trigger,
- * and the toggle stays beside it. It persists across
- * view transitions, so lib/menu.ts re-syncs aria-current after each one.
+ * whose two bars turn into an X while the menu is open, and the toggle
+ * stays beside it. The bar stays live above the open menu. It persists
+ * across view transitions, so lib/menu.ts re-syncs aria-current after each
+ * one.
  * See docs/03-components.md §2.3.
  *
  * @example
@@ -63,7 +65,8 @@ const path = Astro.url.pathname;
             stroke-width="1.5"
             stroke-linecap="round"
           >
-            <path d="M2 6h14M2 12h14"></path>
+            <path class="menu-bar menu-bar-top" d="M2 6h14"></path>
+            <path class="menu-bar menu-bar-bottom" d="M2 12h14"></path>
           </svg>
         </button>
       </div>
@@ -115,6 +118,30 @@ const path = Astro.url.pathname;
   .menu-glyph {
     width: var(--space-5);
     height: var(--space-5);
+  }
+
+  /*
+   * The two bars turn into an X while the menu is open. Each moves to the
+   * middle line first (a sixth of the 18-unit glyph is 3 units), then turns.
+   */
+  .menu-bar {
+    transform-box: view-box;
+    transform-origin: center;
+  }
+
+  [aria-expanded="true"] .menu-bar-top {
+    transform: rotate(45deg) translateY(calc(100% / 6));
+  }
+
+  [aria-expanded="true"] .menu-bar-bottom {
+    transform: rotate(-45deg) translateY(calc(-100% / 6));
+  }
+
+  /* With reduced motion the glyph swaps at once. */
+  @media (prefers-reduced-motion: no-preference) {
+    .menu-bar {
+      transition: transform var(--duration-menu) var(--ease-nav);
+    }
   }
 
   [aria-current] {

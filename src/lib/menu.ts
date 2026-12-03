@@ -1,7 +1,9 @@
 /**
  * Mobile menu: open and close, focus trap, Escape, focus return, inert
- * background, scroll lock, and close-on-resize. Also keeps aria-current
- * right on the persisted nav after a view transition.
+ * background, scroll lock, and close-on-resize. The nav bar stays live
+ * above the open menu: its menu button, drawn as an X, is what closes it.
+ * Also keeps aria-current right on the persisted nav after a view
+ * transition.
  * See docs/03-components.md §2.4.
  *
  * Nothing runs at import time. initMenu() is called on every astro:page-load
@@ -41,6 +43,7 @@ interface Parts {
   root: HTMLElement;
   trigger: HTMLButtonElement;
   panel: HTMLElement;
+  bar: HTMLElement;
 }
 
 function parts(): Parts | null {
@@ -49,18 +52,28 @@ function parts(): Parts | null {
     "[data-menu-trigger]",
   );
   const panel = root?.querySelector<HTMLElement>(".panel");
-  return root && trigger && panel ? { root, trigger, panel } : null;
+  const bar = trigger?.closest("header");
+  return root && trigger && panel && bar ? { root, trigger, panel, bar } : null;
 }
 
 const isOpen = (root: HTMLElement) => root.dataset.open === "true";
 
-const focusables = (panel: HTMLElement) => [
-  ...panel.querySelectorAll<HTMLElement>("a[href], button:not([disabled])"),
-];
+/** The trap: the bar's visible controls, then the panel's links. */
+const focusables = ({ bar, panel }: Parts) =>
+  [bar, panel]
+    .flatMap((el) => [
+      ...el.querySelectorAll<HTMLElement>("a[href], button:not([disabled])"),
+    ])
+    .filter((el) => el.checkVisibility());
 
-function setBackgroundInert(root: HTMLElement, inert: boolean): void {
+function setBackgroundInert({ root, bar }: Parts, inert: boolean): void {
   for (const el of document.body.children) {
-    if (el === root || !(el instanceof HTMLElement) || el.tagName === "SCRIPT")
+    if (
+      el === root ||
+      el === bar ||
+      !(el instanceof HTMLElement) ||
+      el.tagName === "SCRIPT"
+    )
       continue;
     if ("inert" in el) {
       el.inert = inert;
@@ -78,7 +91,7 @@ function open(): void {
   if (!p || isOpen(p.root)) return;
   p.root.dataset.open = "true";
   p.trigger.setAttribute("aria-expanded", "true");
-  setBackgroundInert(p.root, true);
+  setBackgroundInert(p, true);
   document.body.style.overflow = "hidden";
   p.panel.querySelector<HTMLElement>("a[href]")?.focus();
 }
@@ -88,7 +101,7 @@ function close({ returnFocus = true } = {}): void {
   if (!p || !isOpen(p.root)) return;
   p.root.dataset.open = "false";
   p.trigger.setAttribute("aria-expanded", "false");
-  setBackgroundInert(p.root, false);
+  setBackgroundInert(p, false);
   document.body.style.overflow = "";
   if (returnFocus) p.trigger.focus();
 }
@@ -102,7 +115,7 @@ function onKeydown(event: KeyboardEvent): void {
     return;
   }
   if (event.key !== "Tab") return;
-  const items = focusables(p.panel);
+  const items = focusables(p);
   const current = items.indexOf(document.activeElement as HTMLElement);
   const next = nextFocusIndex(current, items.length, event.shiftKey);
   if (next >= 0) {
@@ -140,12 +153,6 @@ export function initMenu(): void {
     p.trigger.addEventListener("click", () =>
       isOpen(p.root) ? close() : open(),
     );
-    p.root
-      .querySelector("[data-menu-close]")
-      ?.addEventListener("click", () => close());
-    p.root
-      .querySelector("[data-menu-scrim]")
-      ?.addEventListener("click", () => close());
     for (const link of p.panel.querySelectorAll("a[href]")) {
       link.addEventListener("click", () => close({ returnFocus: false }));
     }

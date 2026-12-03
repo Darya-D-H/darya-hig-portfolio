@@ -105,9 +105,11 @@ Running reduced motion as a Playwright project rather than a manual toggle is wh
 - The trigger has `aria-expanded="false"` initially.
 - Clicking opens the panel and sets `aria-expanded="true"`.
 - Focus lands on the first link in the panel.
-- `Tab` from the last item wraps to the first; `Shift+Tab` from the first wraps to the last.
+- The open menu fills the viewport below the nav bar, and the menu button, now an X, is still a 44 × 44px target.
+- `Tab` from the last link wraps to the wordmark; `Shift+Tab` from the wordmark wraps to the last link.
+- Tapping the X closes the menu and leaves focus on the button.
 - `Escape` closes the panel **and returns focus to the trigger**.
-- Background content is inert while open: a `Tab` press does not land on anything behind the panel.
+- Background content is inert while open, apart from the nav bar: a `Tab` press does not land on anything outside the bar and the panel.
 - `<body>` does not scroll while open.
 - Resizing above 735px while open closes the panel.
 
