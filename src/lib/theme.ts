@@ -92,10 +92,13 @@ export function revealTheme(doc: Document, theme: Theme, from: Element): void {
   root.style.setProperty("--reveal-x", `${x}px`);
   root.style.setProperty("--reveal-y", `${y}px`);
   root.style.setProperty("--reveal-radius", `${radius}px`);
-  root.classList.add("theme-reveal");
   // A second click mid-reveal starts a new transition, which skips this one;
-  // only the latest may take the class away.
-  const transition = doc.startViewTransition(() => setTheme(doc, theme));
+  // only the latest may take the class away. The class goes on after the
+  // "before" snapshot, so only the incoming toggle icon spins.
+  const transition = doc.startViewTransition(() => {
+    root.classList.add("theme-reveal");
+    setTheme(doc, theme);
+  });
   latestReveal = transition;
   void transition.finished.finally(() => {
     if (latestReveal === transition) root.classList.remove("theme-reveal");

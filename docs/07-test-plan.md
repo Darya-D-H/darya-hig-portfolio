@@ -170,7 +170,7 @@ Running reduced motion as a Playwright project rather than a manual toggle is wh
 
 - First load follows the emulated `colorScheme` in both directions, with no flash: `data-theme` is set before first paint (checked on the response's first frame).
 - Toggling switches `data-theme`, flips `aria-pressed`, survives a reload and a view-transition navigation.
-- Where `startViewTransition` exists and motion is allowed, the toggle runs the `theme-reveal` animation on `::view-transition-new(root)` for `--duration-theme` and takes the class off afterwards; a double click leaves the theme, `aria-pressed` and the stored choice in agreement. Under reduced motion, and with `startViewTransition` removed, the switch has happened before the click returns.
+- Where `startViewTransition` exists and motion is allowed, the toggle runs the `theme-reveal` animation on `::view-transition-new(root)` for `--duration-theme` and takes the class off afterwards, while the incoming sun spins in (`glyph-spin`, `--duration-theme`) and nothing spins on load; a double click leaves the theme, `aria-pressed` and the stored choice in agreement. Under reduced motion, and with `startViewTransition` removed, the switch has happened before the click returns.
 - With JavaScript disabled, the toggle is not visible and the dark values still apply under a dark `colorScheme`.
 
 **`hero-dots.spec.ts`** (added 2026-12-02)
