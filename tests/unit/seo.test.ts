@@ -2,21 +2,21 @@ import { describe, expect, it } from "vitest";
 import { canonicalUrl, metaDescription, pageTitle } from "@/lib/seo";
 
 describe("pageTitle", () => {
-  it("adds the site name", () => {
-    expect(pageTitle("Skills")).toBe("Skills — Darya");
+  it("leads with the site name", () => {
+    expect(pageTitle("Skills")).toBe("Darya | Skills");
   });
 
-  it("does not double a suffix that is already there", () => {
-    expect(pageTitle("Skills — Darya")).toBe("Skills — Darya");
+  it("does not double a prefix that is already there", () => {
+    expect(pageTitle("Darya | Skills")).toBe("Darya | Skills");
   });
 
   it("gives Home the name and role", () => {
-    expect(pageTitle()).toBe("Darya — Software Developer");
-    expect(pageTitle("   ")).toBe("Darya — Software Developer");
+    expect(pageTitle()).toBe("Darya | Software Developer");
+    expect(pageTitle("   ")).toBe("Darya | Software Developer");
   });
 
   it("collapses stray whitespace", () => {
-    expect(pageTitle("  Invoice\n Tracker ")).toBe("Invoice Tracker — Darya");
+    expect(pageTitle("  Invoice\n Tracker ")).toBe("Darya | Invoice Tracker");
   });
 });
 
