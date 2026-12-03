@@ -2,31 +2,41 @@
 /**
  * TimelineNode
  *
- * One node on an Experience timeline, a role or a qualification: an
- * <article> with its title as h3, the company or institution and the dates
- * in a <p> (each date in a <time> with its YYYY-MM value), then its points
- * as a list when it has any. Its dot is drawn by Timeline and is
- * invisible to assistive tech. See docs/03-components.md §4.2.
+ * One chapter on the Experience page, a role or a qualification: an
+ * <article> that opens with its start year, set large and hidden from
+ * assistive tech (the dates line already says it), then its title as h3,
+ * the company or institution and the dates in a <p> (each date in a <time>
+ * with its YYYY-MM value), then its points as a list when it has any. From
+ * 1069px the year takes the first of four columns, level with the title.
+ * See docs/03-components.md §4.2.
  *
  * @example
- * <TimelineNode entry={fromRole(role)} tone="onGrey" />
+ * <TimelineNode entry={fromRole(role)} yearSize="hero" />
  */
-import Card from "@/components/ui/Card.astro";
 import { formatYearMonth as display } from "@/lib/dates";
 import type { TimelineEntry } from "@/lib/timeline";
 
 interface Props {
   entry: TimelineEntry;
-  tone?: "onGrey" | "onWhite";
+  yearSize?: "hero" | "headline";
 }
 
-const { entry, tone = "onGrey" } = Astro.props;
+const { entry, yearSize = "hero" } = Astro.props;
 ---
 
-<article>
-  <Card tone={tone}>
-    <h3 class="text-card-title">{entry.title}</h3>
-    <p class="mt-1 text-body-sm text-text-secondary">
+<article class="grid grid-cols-1 lg:grid-cols-4 lg:items-baseline lg:gap-8">
+  <div
+    aria-hidden="true"
+    class:list={[
+      "text-text-tertiary",
+      yearSize === "hero" ? "text-hero" : "text-headline",
+    ]}
+  >
+    {entry.startDate.slice(0, 4)}
+  </div>
+  <div class="mt-2 lg:col-span-3 lg:mt-0">
+    <h3 class="text-headline">{entry.title}</h3>
+    <p class="mt-2 text-body-sm text-text-secondary">
       {entry.organisationUrl ? (
         <a href={entry.organisationUrl} class="text-link underline">
           {entry.organisation}
@@ -50,11 +60,11 @@ const { entry, tone = "onGrey" } = Astro.props;
       )}
     </p>
     {entry.points.length > 0 && (
-      <ul class="mt-4 flex list-disc flex-col gap-2 pl-5 text-body">
+      <ul class="mt-4 flex max-w-content-md list-disc flex-col gap-2 pl-5 text-body">
         {entry.points.map((point) => (
           <li>{point}</li>
         ))}
       </ul>
     )}
-  </Card>
+  </div>
 </article>

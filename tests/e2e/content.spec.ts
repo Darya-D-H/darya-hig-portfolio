@@ -280,6 +280,33 @@ test.describe("Experience", () => {
     }
   });
 
+  test("roles and education are two ordered lists of year chapters", async ({
+    page,
+  }) => {
+    await page.goto("/experience");
+    await expect(page.locator("main ol")).toHaveCount(2);
+    const chapters = await page
+      .locator("main ol > li article")
+      .evaluateAll((articles) =>
+        articles.map((article) => {
+          const year = article.firstElementChild;
+          return {
+            hidden: year?.getAttribute("aria-hidden"),
+            matchesStart:
+              article
+                .querySelector("time")
+                ?.getAttribute("datetime")
+                ?.startsWith(year?.textContent?.trim() ?? "-") ?? false,
+          };
+        }),
+      );
+    expect(chapters.length).toBeGreaterThan(0);
+    // The large year is the start year, and only for the eye.
+    for (const chapter of chapters) {
+      expect(chapter).toEqual({ hidden: "true", matchesStart: true });
+    }
+  });
+
   test("an entry without details or location leaves nothing behind", async ({
     page,
   }) => {

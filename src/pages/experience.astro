@@ -25,7 +25,7 @@ const education = await getCollection("education");
   <Timeline
     id="education"
     heading="Education"
-    tone="white"
+    yearSize="headline"
     entries={education.map(({ data }) => fromEducation(data))}
   />
 </BaseLayout>
