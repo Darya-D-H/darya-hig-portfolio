@@ -46,17 +46,30 @@ const sorted = [...categories].sort((a, b) => a.data.order - b.data.order);
             return (
               <li>
                 <p class="text-body">{item}</p>
-                {/* Each link is 44px tall and 8px clear of the next (docs/05 §1.4). */}
+                {/*
+                 * Each link is 44px tall and 8px clear of the next (docs/05
+                 * §1.4). The comma sits inside the link, in the title's own
+                 * line box, so a wrapped title keeps it after its last word;
+                 * aria-hidden keeps it out of the name, inline-block out of
+                 * the hover underline.
+                 */}
                 {used.length > 0 && (
                   <p class="flex flex-wrap items-center gap-2 text-body-sm text-text-secondary">
                     <span>Used in</span>
                     {used.map((project, i) => (
-                      <span>
-                        <TextLink href={`/projects/${project.id}`} standalone>
+                      <TextLink href={`/projects/${project.id}`} standalone>
+                        <span>
                           {project.data.title}
-                        </TextLink>
-                        {i < used.length - 1 && ","}
-                      </span>
+                          {i < used.length - 1 && (
+                            <span
+                              aria-hidden="true"
+                              class="inline-block text-text-secondary"
+                            >
+                              ,
+                            </span>
+                          )}
+                        </span>
+                      </TextLink>
                     ))}
                   </p>
                 )}
