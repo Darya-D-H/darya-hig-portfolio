@@ -40,7 +40,7 @@ npm run test:e2e  # Playwright, against the built site
 
 `npm run verify` is the gate for every commit, and CI runs the same command on every pull request. The full command list is in [docs/00-spec.md](docs/00-spec.md) §4.
 
-The build is a plain static `dist/` folder with no host-specific configuration, because the host is not chosen yet ([ADR-0005](docs/adr/ADR-0005-defer-hosting-decision.md)).
+The build is a plain static `dist/` folder with no adapter. It will be hosted on Cloudflare at `darya-dler.com` once Phase 7 adds the deploy step ([ADR-0005](docs/adr/ADR-0005-defer-hosting-decision.md)).
 
 ## Licence
 
