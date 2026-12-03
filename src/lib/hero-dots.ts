@@ -379,8 +379,9 @@ function start(hero: Hero): void {
     clearTimeout(resizeTimer);
   });
 
-  // A phone cannot hover: there the dots are a still picture, every time.
-  if (!still && matchMedia("(hover: hover)").matches) {
+  // Only a real mouse or trackpad: on a phone the dots are a still picture,
+  // every time. Some Android phones claim hover, so a fine pointer is required too.
+  if (!still && matchMedia("(hover: hover) and (pointer: fine)").matches) {
     const onMove = (event: Event) => {
       const { clientX, clientY, pointerType } = event as PointerEvent;
       // A finger here is starting a scroll: the browser cancels it a few

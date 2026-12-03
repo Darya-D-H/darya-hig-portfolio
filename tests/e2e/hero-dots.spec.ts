@@ -23,7 +23,7 @@ const pixels = (page: Page) =>
 
 /** Whether the device can hover; a phone cannot, and its dots stay still. */
 const canHover = (page: Page) =>
-  page.evaluate(() => matchMedia("(hover: hover)").matches);
+  page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches);
 
 /** Sweeps the pointer across the signature, left to right. */
 async function sweep(page: Page): Promise<void> {
