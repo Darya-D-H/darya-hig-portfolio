@@ -5,7 +5,7 @@ import { PAGES } from "./pages";
 // control is at least 44 × 44px, and adjacent targets are at least 8px
 // apart. Two kinds of link are measured differently, as WCAG 2.5.8 allows:
 // - a link inside a sentence (its size is set by the line of text), and
-// - a card's title link, whose target is the whole card via ::after.
+// - a row's title link, whose target is the whole row via ::after.
 const MIN = 44;
 const GAP = 8;
 
@@ -46,10 +46,10 @@ async function targets(page: Page): Promise<Target[]> {
     return [...document.querySelectorAll("a[href], button, [role='button']")]
       .filter((el) => visible(el) && !inSentence(el))
       .map((el) => {
-        const card = el.matches("[data-card-link], [data-row-link]")
-          ? el.closest(".card, .row-link")
+        const row = el.matches("[data-row-link]")
+          ? el.closest(".row-link")
           : null;
-        const box = (card ?? el).getBoundingClientRect();
+        const box = (row ?? el).getBoundingClientRect();
         return {
           label:
             (el.getAttribute("aria-label") ?? el.textContent ?? "")
@@ -89,7 +89,7 @@ for (const path of PAGES) {
       for (let j = i + 1; j < all.length; j += 1) {
         const [a, b] = [all[i], all[j]];
         if (!a || !b) continue;
-        // A target nested in another (a link inside a card) is not a neighbour.
+        // A target nested in another (a link inside a row) is not a neighbour.
         const nested =
           (a.x <= b.x &&
             a.y <= b.y &&

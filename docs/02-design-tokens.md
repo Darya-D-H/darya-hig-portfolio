@@ -14,9 +14,8 @@ Tailwind v4 reads its theme from a CSS-native `@theme` block, so these tokens ar
 
 | Token                   | Value                    | Used for                                                       |
 | ----------------------- | ------------------------ | -------------------------------------------------------------- |
-| `--color-canvas`        | `#ffffff`                | Page background, white bands, card surfaces                    |
+| `--color-canvas`        | `#ffffff`                | Page background, white bands                                   |
 | `--color-section`       | `#f5f5f7`                | Alternating section bands, as specified                        |
-| `--color-card`          | `#ffffff`                | Card surfaces sitting on a grey band                           |
 | `--color-ink`           | `#1d1d1f`                | Primary text, headings                                         |
 | `--color-ink-secondary` | `#6e6e73`                | Body copy, captions, metadata                                  |
 | `--color-ink-tertiary`  | `#86868b`                | De-emphasised labels, timestamps                               |
@@ -78,12 +77,11 @@ Components reference the semantic name, never the raw palette entry. This is wha
 --color-text-strong     → --color-ink-strong
 --color-surface         → --color-canvas
 --color-surface-sunken  → --color-section
---color-surface-raised  → --color-card
 --color-border-subtle   → --color-divider
 --color-focus           → --color-accent
 ```
 
-In markup that means `text-text-primary`, `text-text-secondary`, `bg-surface`, `bg-surface-sunken`, `bg-surface-raised`, `border-border-subtle` and `outline-focus`, never `text-ink` or `bg-section`. The doubled `text-text-` prefix is the cost of keeping the alias names readable as custom properties; it is accepted rather than renamed.
+In markup that means `text-text-primary`, `text-text-secondary`, `bg-surface`, `bg-surface-sunken`, `border-border-subtle` and `outline-focus`, never `text-ink` or `bg-section`. The doubled `text-text-` prefix is the cost of keeping the alias names readable as custom properties; it is accepted rather than renamed.
 
 Seven palette colours have no alias, because each has a narrow role and the palette name already says what it is for. Components use these directly: `--color-accent` and `--color-accent-hover` (filled buttons), `--color-white` (the filled button label and the lightbox focus ring), `--color-link` (text links), `--color-nav-bg` and `--color-nav-bg-fallback` (the nav material), and `--color-overlay` (the scrim). The dark theme reassigns them along with the rest, except `--color-white`, which exists so those two stay white when the surface turns black (§1a).
 
@@ -97,7 +95,6 @@ The dark values are written once, in `global.css`, inside `@variant dark` on `:r
 | ------------------------- | ------------------------- | ------------------------- |
 | `--color-canvas`          | `#ffffff`                 | `#000000`                 |
 | `--color-section`         | `#f5f5f7`                 | `#161617`                 |
-| `--color-card`            | `#ffffff`                 | `#1d1d1f`                 |
 | `--color-ink`             | `#1d1d1f`                 | `#f5f5f7`                 |
 | `--color-ink-secondary`   | `#6e6e73`                 | `#86868b`                 |
 | `--color-ink-tertiary`    | `#86868b`                 | `#6e6e73`                 |
@@ -209,7 +206,6 @@ Three columns because apple.com restyles type at each breakpoint rather than mer
 | `--text-title` (h1)    | 48 / 1.0833 / 600 / −0.003em | 40 / 1.1 / 600 / 0              | 32 / 1.125 / 600 / 0.004em   |
 | `--text-headline` (h2) | 40 / 1.1 / 600 / 0           | 32 / 1.125 / 600 / 0.004em      | 28 / 1.1428 / 600 / 0.007em  |
 | `--text-subhead` (h3)  | 28 / 1.1428 / 600 / 0.007em  | **24 / 1.1667 / 600 / 0.009em** | 21 / 1.1905 / 600 / 0.011em  |
-| `--text-card-title`    | 24 / 1.1667 / 600 / 0.009em  | 21 / 1.1905 / 600 / 0.011em     | 19 / 1.2105 / 600 / 0.012em  |
 | `--text-body-lg`       | 21 / 1.381 / 400 / 0.011em   | 19 / 1.4211 / 400 / 0.012em     | 17 / 1.4706 / 400 / −0.022em |
 | `--text-body`          | 17 / 1.4706 / 400 / −0.022em | 17 / 1.4706 / 400 / −0.022em    | 17 / 1.4706 / 400 / −0.022em |
 | `--text-body-sm`       | 14 / 1.4286 / 400 / −0.016em | 14 / 1.4286 / 400 / −0.016em    | 14 / 1.4286 / 400 / −0.016em |
@@ -239,24 +235,24 @@ A `clamp()` on `vw` means a user who zooms gets nothing, because the viewport wi
 
 Base unit 4px. The scale is the subset actually needed; adding an entry requires a reason.
 
-| Token            | Value | Typical use                              |
-| ---------------- | ----- | ---------------------------------------- |
-| `--space-1`      | 4px   | Icon-to-label gap                        |
-| `--space-2`      | 8px   | Tag chip padding, tight stacks           |
-| `--space-3`      | 12px  | Inside small components                  |
-| `--space-4`      | 16px  | Default gap in a stack                   |
-| `--space-5`      | 20px  | —                                        |
-| `--space-6`      | 24px  | Card inner padding, mobile               |
-| `--space-8`      | 32px  | Card inner padding, desktop; grid gutter |
-| `--space-10`     | 40px  | Heading to content                       |
-| `--space-12`     | 48px  | Sub-section spacing                      |
-| `--space-16`     | 64px  | Section padding, mobile                  |
-| `--space-20`     | 80px  | Section padding, tablet                  |
-| `--space-25`     | 100px | Section padding, desktop                 |
-| `--space-18`     | 72px  | Hero padding, mobile                     |
-| `--space-24`     | 96px  | Hero padding, tablet                     |
-| `--space-32`     | 128px | Hero padding, desktop                    |
-| `--space-gutter` | 22px  | Container side gutter, every width (§4)  |
+| Token            | Value | Typical use                             |
+| ---------------- | ----- | --------------------------------------- |
+| `--space-1`      | 4px   | Icon-to-label gap                       |
+| `--space-2`      | 8px   | Tag chip padding, tight stacks          |
+| `--space-3`      | 12px  | Inside small components                 |
+| `--space-4`      | 16px  | Default gap in a stack                  |
+| `--space-5`      | 20px  | —                                       |
+| `--space-6`      | 24px  | Row padding, mobile                     |
+| `--space-8`      | 32px  | Row padding, desktop; grid gutter       |
+| `--space-10`     | 40px  | Heading to content                      |
+| `--space-12`     | 48px  | Sub-section spacing                     |
+| `--space-16`     | 64px  | Section padding, mobile                 |
+| `--space-20`     | 80px  | Section padding, tablet                 |
+| `--space-25`     | 100px | Section padding, desktop                |
+| `--space-18`     | 72px  | Hero padding, mobile                    |
+| `--space-24`     | 96px  | Hero padding, tablet                    |
+| `--space-32`     | 128px | Hero padding, desktop                   |
+| `--space-gutter` | 22px  | Container side gutter, every width (§4) |
 
 ### Section vertical rhythm
 
@@ -330,16 +326,14 @@ A named ladder, so no component invents `z-index: 9999`.
 
 ## 6. Elevation
 
-Apple leans on the white-card-on-grey-band contrast rather than drop shadows, so shadows here are restrained and exist mainly as hover feedback.
+Apple leans on band contrast and hairlines rather than drop shadows, so shadows here are restrained.
 
 | Token                 | Value                          | Use                                          |
 | --------------------- | ------------------------------ | -------------------------------------------- |
-| `--shadow-none`       | `none`                         | Default card state on a grey band            |
+| `--shadow-none`       | `none`                         | The default: nothing on the page is raised   |
 | `--shadow-card-hover` | `0 4px 24px rgba(0,0,0,0.08)`  | Skip link (cards are gone since the restyle) |
 | `--shadow-nav`        | `0 1px 0 rgba(0,0,0,0.06)`     | Hairline under the sticky nav once scrolled  |
 | `--shadow-lightbox`   | `0 24px 64px rgba(0,0,0,0.24)` | Lightbox panel                               |
-
-Cards on a **white** band get a `1px` `--color-divider` border instead of a shadow, since a white card on a white background has nothing to separate it otherwise.
 
 ---
 
@@ -450,7 +444,6 @@ This is the implementation target. `src/styles/global.css` begins:
   /* ---- colour ---- */
   --color-canvas: #ffffff;
   --color-section: #f5f5f7;
-  --color-card: #ffffff;
   --color-ink: #1d1d1f;
   --color-ink-secondary: #6e6e73;
   --color-ink-tertiary: #86868b;

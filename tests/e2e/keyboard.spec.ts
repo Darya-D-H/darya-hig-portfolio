@@ -41,9 +41,9 @@ for (const width of [1280, 390]) {
               .replace(/\s+/g, " ")
               .trim()
               .slice(0, 40);
-            // A stretched card or row link draws its ring on the card or row.
-            const ringOn = el.matches("[data-card-link], [data-row-link]")
-              ? (el.closest(".card, .row-link") as HTMLElement)
+            // A stretched row link draws its ring on the row.
+            const ringOn = el.matches("[data-row-link]")
+              ? (el.closest(".row-link") as HTMLElement)
               : el;
             const isSkip =
               el.getAttribute("href") === "#main" &&

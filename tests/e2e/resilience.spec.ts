@@ -6,10 +6,8 @@ import { PAGES } from "./pages";
 //   (WCAG 1.4.10 Reflow);
 // - a 20px browser default font size, the test that px type fails;
 // - the WCAG 1.4.12 text-spacing overrides.
-// Each must leave every page without sideways scroll or clipped text. The
-// card summary is clamped to two lines by design (the full text is on the
-// project page), so it is not counted. One project only: the viewports are
-// set here.
+// Each must leave every page without sideways scroll or clipped text. One
+// project only: the viewports are set here.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 test.beforeEach(() => {
@@ -38,7 +36,6 @@ async function problems(page: Page): Promise<string[]> {
       const style = getComputedStyle(el);
       if (style.clipPath === "inset(50%)") continue; // visually hidden
       if (el.closest("dialog, #mobile-menu")) continue; // closed overlays
-      if (el.matches(".line-clamp-2")) continue; // clamped by design
       const clips = [style.overflowX, style.overflowY].some((o) =>
         ["hidden", "clip"].includes(o),
       );
