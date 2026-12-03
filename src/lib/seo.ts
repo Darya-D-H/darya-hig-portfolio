@@ -17,12 +17,12 @@ const SUFFIX = `${TITLE_SEPARATOR}${site.name}`;
 export const DESCRIPTION_LIMIT = 160;
 
 /**
- * "Skills" → "Skills — Darya". Home, with no title, is "Darya — Software
+ * "Skills" → "Skills — Darya". Home, with no title, is "Darya | Software
  * Developer". A title that already carries the suffix is left alone.
  */
 export function pageTitle(title?: string): string {
   const clean = title?.replace(/\s+/g, " ").trim();
-  if (!clean) return `${site.name}${TITLE_SEPARATOR}${site.role}`;
+  if (!clean) return `${site.name} | ${site.role}`;
   return clean.endsWith(SUFFIX) ? clean : `${clean}${SUFFIX}`;
 }
 
