@@ -143,13 +143,13 @@ Full-screen menu below 735px, matching apple.com's pattern: it fills the viewpor
 
 **Behaviour**
 
-| Trigger                       | Result                                                                                                                                                                                                                                                                |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tap the menu button           | Panel fills the viewport below the bar, fading in and sharpening from `--blur-menu-enter`, 400ms, `--ease-out`; closing runs it in reverse. The button's two bars turn into an X over the same 400ms, `--ease-nav` (CSS, off `aria-expanded`). `aria-expanded="true"` |
-| Tap a link                    | Panel closes, navigation proceeds                                                                                                                                                                                                                                     |
-| Tap the X (the same button)   | Panel closes, the X turns back into two bars, focus stays on the button                                                                                                                                                                                               |
-| Press `Escape`                | Panel closes, focus returns to the menu button                                                                                                                                                                                                                        |
-| Resize above 735px while open | Panel closes immediately, so the desktop nav is never shown behind an open overlay                                                                                                                                                                                    |
+| Trigger                       | Result                                                                                                                                                                                                               |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tap the menu button           | Panel slides down from under the bar and fills the viewport below it, 400ms, `--ease-nav`. The button's two bars turn into an X over the same 400ms, `--ease-nav` (CSS, off `aria-expanded`). `aria-expanded="true"` |
+| Tap a link                    | Panel closes, navigation proceeds                                                                                                                                                                                    |
+| Tap the X (the same button)   | Panel closes, the X turns back into two bars, focus stays on the button                                                                                                                                              |
+| Press `Escape`                | Panel closes, focus returns to the menu button                                                                                                                                                                       |
+| Resize above 735px while open | Panel closes immediately, so the desktop nav is never shown behind an open overlay                                                                                                                                   |
 
 **Accessibility contract**
 
@@ -162,7 +162,7 @@ This is the single most failure-prone component on the site. The contract:
 - There is no scrim and no second close button: the menu covers everything below the bar, and the X is the menu button itself, a 44 × 44px target in the same place in both states.
 - The button keeps its visually hidden label `Menu` in both states; `aria-expanded` says whether it is open.
 
-**Reduced motion:** the panel appears and disappears with no fade and no blur, and the glyph swaps between the bars and the X at once — an instant state change. It does not merely animate faster.
+**Reduced motion:** the panel appears and disappears with no slide, and the glyph swaps between the bars and the X at once — an instant state change. It does not merely animate faster.
 
 ### 2.5 `SkipLink`
 

@@ -267,8 +267,6 @@
   :root {
     /* materials (§7) */
     --blur-nav: saturate(180%) blur(20px);
-    /* The open mobile menu comes into focus from this. */
-    --blur-menu-enter: blur(12px);
     --inset-top: env(safe-area-inset-top, 0px);
     --inset-bottom: env(safe-area-inset-bottom, 0px);
 

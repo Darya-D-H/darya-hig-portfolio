@@ -56,30 +56,23 @@ const path = Astro.url.pathname;
   /*
    * Opening is never a visibility transition: the first link must be
    * focusable the moment the menu opens, even when reduced motion turns
-   * every transition into a near-instant one. Only closing waits for the fade.
+   * every transition into a near-instant one. Only closing waits for the slide.
    */
   .mobile-menu[data-open="true"] {
     visibility: visible;
     transition: none;
   }
 
-  /*
-   * Fades in and comes into focus. The menu's overflow keeps the blur from
-   * bleeding onto the bar.
-   */
+  /* Slides down from under the bar; the menu's overflow clips it there. */
   .panel {
     padding-top: var(--space-4);
     padding-bottom: calc(var(--space-8) + var(--inset-bottom));
-    opacity: 0;
-    filter: var(--blur-menu-enter);
-    transition:
-      opacity var(--duration-menu) var(--ease-out),
-      filter var(--duration-menu) var(--ease-out);
+    transform: translateY(-100%);
+    transition: transform var(--duration-menu) var(--ease-nav);
   }
 
   [data-open="true"] .panel {
-    opacity: 1;
-    filter: none;
+    transform: none;
   }
 
   [aria-current] {

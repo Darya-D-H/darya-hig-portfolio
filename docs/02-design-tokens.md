@@ -388,9 +388,7 @@ On a notched or Dynamic Island iPhone, and in a home-screen web app, the viewpor
 --inset-bottom: env(safe-area-inset-bottom, 0px);
 ```
 
-One more blur is motion, not material: `--blur-menu-enter: blur(12px)` is the `filter` the mobile menu panel starts from and sharpens out of as it opens ([docs/04-motion.md](04-motion.md) §5). Nothing rests on it, so the control-layer rule below is untouched.
-
-`--blur-nav`, `--blur-menu-enter` and the two insets are declared on `:root` in the base layer rather than in `@theme`. Their names fall in Tailwind namespaces that expect other kinds of value (`--blur-*` is a single length, `--inset-*` feeds the `inset` utilities), so inside `@theme` they would generate broken utilities.
+`--blur-nav` and the two insets are declared on `:root` in the base layer rather than in `@theme`. Their names fall in Tailwind namespaces that expect other kinds of value (`--blur-*` is a single length, `--inset-*` feeds the `inset` utilities), so inside `@theme` they would generate broken utilities.
 
 The nav adds `--inset-top` to its top padding; the mobile menu panel pads both top and bottom; the footer adds `--inset-bottom`. This requires `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">` — without `viewport-fit=cover` the `env()` values are all zero and the insets silently do nothing.
 
