@@ -7,8 +7,19 @@ import { expect, test, type Page } from "@playwright/test";
 
 const canvas = (page: Page) => page.locator("[data-hero-canvas]");
 const signature = (page: Page) => page.locator("svg.signature");
+/**
+ * A hash of the canvas pixels: cheaper than toDataURL(), whose PNG encode of
+ * the 2x canvas blocks the main thread the animation needs.
+ */
 const pixels = (page: Page) =>
-  canvas(page).evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+  canvas(page).evaluate((el) => {
+    const c = el as HTMLCanvasElement;
+    const data = c.getContext("2d")?.getImageData(0, 0, c.width, c.height);
+    const words = new Uint32Array(data?.data.buffer ?? new ArrayBuffer(0));
+    let hash = 2166136261;
+    for (const word of words) hash = Math.imul(hash ^ word, 16777619);
+    return hash;
+  });
 
 /** Sweeps the pointer across the signature, left to right. */
 async function sweep(page: Page): Promise<void> {
@@ -38,7 +49,7 @@ test("the h1 is named by the signature and role line; the canvas is hidden from 
   await expect(signature(page)).toHaveCSS("opacity", "0");
 });
 
-test("the pointer moves the dots, and they settle back within 1.5s", async ({
+test("the pointer moves the dots, and they settle back", async ({
   page,
 }, testInfo) => {
   test.skip(
@@ -53,7 +64,9 @@ test("the pointer moves the dots, and they settle back within 1.5s", async ({
   await expect.poll(() => pixels(page)).not.toBe(atRest);
 
   await page.mouse.move(1, 1);
-  await expect.poll(() => pixels(page), { timeout: 1500 }).toBe(atRest);
+  // Wall-clock budget for a loaded CI runner; the settle time itself is the
+  // unit spring test's, in frames (tests/unit/hero-dots.test.ts).
+  await expect.poll(() => pixels(page), { timeout: 5000 }).toBe(atRest);
 });
 
 test("nothing runs while the hero is at rest", async ({ page }) => {

@@ -127,7 +127,7 @@ One `<button>` at the right end of the nav, and in the bar beside the menu butto
 | Aspect    | Spec                                                                                                                                                                 |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Markup    | `<button type="button" aria-pressed="false">` (or `"true"` in dark) with visually hidden text `Dark theme`                                                           |
-| Glyph     | A drawn sun in light, a moon in dark, inline SVG, `aria-hidden`, 20px, `currentColor`. Drawn for this site, not SF Symbols                                           |
+| Glyph     | A drawn moon in light and a sun in dark (the theme a click switches to), inline SVG, `aria-hidden`, 20px, `currentColor`. Drawn for this site, not SF Symbols        |
 | Target    | 44 × 44px, like every nav control                                                                                                                                    |
 | Behaviour | Toggles `data-theme` on `<html>`, saves `light` or `dark` to `localStorage` `theme`, updates the `theme-color` metas, dispatches a `themechange` event on `document` |
 | Initial   | `aria-pressed` matches the theme the inline head script chose                                                                                                        |
