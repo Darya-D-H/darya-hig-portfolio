@@ -2,14 +2,13 @@
 /**
  * Timeline
  *
- * One of the Experience page's two timelines, roles or education, as an
- * ordered list, newest first. Each collection is mapped to a TimelineEntry
- * first (src/lib/timeline.ts), so this never knows which it shows. One vertical
- * hairline on the <ol> and a dot on each <li>, both CSS pseudo-elements and
- * so invisible to assistive tech. The same component at every width: below
- * 735px the line moves in to 8px and the cards take the full width. Not a
- * left/right zigzag. See docs/03-components.md §4.2 and
- * docs/01-information-architecture.md §6.
+ * One of the Experience page's two lists, roles or education, as year
+ * chapters: an ordered list, newest first, each entry opening with the year
+ * it started, set large. No line, no dots, no cards. Each collection is
+ * mapped to a TimelineEntry first (src/lib/timeline.ts), so this never knows
+ * which it shows. The page is one white sheet: the band has no top padding
+ * of its own, and a visible heading (Education) comes after a hairline.
+ * See docs/03-components.md §4.2 and docs/01-information-architecture.md §6.
  *
  * @example
  * <Timeline id="roles" heading="Roles" headingHidden
@@ -17,6 +16,7 @@
  */
 import Section from "@/components/layout/Section.astro";
 import TimelineNode from "@/components/sections/TimelineNode.astro";
+import Divider from "@/components/ui/Divider.astro";
 import Reveal from "@/components/ui/Reveal.astro";
 import { staggerDelay } from "@/lib/reveal";
 import { byOrder, type TimelineEntry } from "@/lib/timeline";
@@ -27,96 +27,44 @@ interface Props {
   heading: string;
   /** Keeps the h2 for the outline but hides it visually. */
   headingHidden?: boolean;
-  tone?: "grey" | "white";
+  /** The year's size: `hero` for roles, `headline` for education. */
+  yearSize?: "hero" | "headline";
   entries: TimelineEntry[];
 }
 
-const { id, heading, headingHidden = false, tone = "grey" } = Astro.props;
+const { id, heading, headingHidden = false, yearSize = "hero" } = Astro.props;
 const entries = byOrder(Astro.props.entries);
 const headingId = `${id}-heading`;
 ---
 
 {entries.length > 0 && (
-  <Section tone={tone} labelledBy={headingId}>
+  <Section
+    labelledBy={headingId}
+    padding="none"
+    class="pb-16 md:pb-20 lg:pb-25"
+  >
     {headingHidden ? (
       <h2 id={headingId} class="sr-only">
         {heading}
       </h2>
     ) : (
-      <Reveal>
-        <h2 id={headingId} class="text-headline">
-          {heading}
-        </h2>
-      </Reveal>
+      <>
+        <Divider />
+        <Reveal class="mt-16 md:mt-20 lg:mt-25">
+          <h2 id={headingId} class="text-headline">
+            {heading}
+          </h2>
+        </Reveal>
+      </>
     )}
-    <ol
-      class:list={["timeline flex flex-col gap-8", !headingHidden && "mt-12"]}
-    >
+    <ol class:list={["flex flex-col gap-16", !headingHidden && "mt-12"]}>
       {entries.map((entry, index) => (
-        <li class="node">
+        <li>
           <Reveal delay={staggerDelay(index)}>
-            <TimelineNode
-              entry={entry}
-              tone={tone === "grey" ? "onGrey" : "onWhite"}
-            />
+            <TimelineNode entry={entry} yearSize={yearSize} />
           </Reveal>
         </li>
       ))}
     </ol>
   </Section>
 )}
-
-<style>
-  /* Lets @variant read the breakpoint tokens, so no width is repeated. */
-  @reference "@/styles/global.css";
-
-  /*
-   * Mobile first: the line a small step in, cards a short way off it. From
-   * md: the line at the column edge, cards further off it. Interim values on
-   * the spacing scale; R.7 replaces this hairline timeline with year chapters.
-   */
-  .timeline {
-    --line-x: var(--space-2);
-    --dot: var(--space-2);
-    --offset: var(--space-8);
-    position: relative;
-    padding-inline-start: calc(var(--line-x) + var(--offset));
-
-    @variant md {
-      --line-x: var(--spacing-0);
-      --offset: var(--space-12);
-    }
-  }
-
-  .timeline::before {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: var(--line-x);
-    width: var(--size-hairline);
-    background-color: var(--color-border-subtle);
-  }
-
-  .node {
-    position: relative;
-  }
-
-  /* Level with the role title: the card's padding plus half a line. */
-  .node::before {
-    content: "";
-    position: absolute;
-    top: calc(var(--space-6) + 0.6em);
-    inset-inline-start: calc(
-      -1 * var(--offset) - var(--dot) / 2 + var(--size-hairline) / 2
-    );
-    width: var(--dot);
-    height: var(--dot);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-text-secondary);
-
-    /* The card's padding grows at lg, and so does the title. */
-    @variant lg {
-      top: calc(var(--space-8) + 0.75em);
-    }
-  }
-</style>
