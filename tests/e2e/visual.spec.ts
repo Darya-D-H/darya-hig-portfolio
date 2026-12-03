@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // docs/07-test-plan.md §6: each page type, full page, at the four widths
 // that matter (1068 is the breakpoint named in the brief). Baselines are
 // generated on Linux in CI (.github/workflows/visual-baselines.yml) and
-// committed, so this compares only on Linux and only in one project.
+// committed, so this compares only on Linux, in one engine, in each theme.
 const WIDTHS = [1440, 1068, 734, 375] as const;
 const PAGES = [
   { name: "home", path: "/" },
@@ -22,8 +22,8 @@ test.use({ contextOptions: { reducedMotion: "reduce" } });
 test.describe("visual", { tag: "@visual" }, () => {
   test.beforeEach(() => {
     test.skip(
-      test.info().project.name !== "desktop-chromium",
-      "baselines exist for one engine only",
+      !["desktop-chromium", "dark"].includes(test.info().project.name),
+      "baselines exist for one engine, light and dark",
     );
   });
   test.skip(
@@ -42,10 +42,24 @@ test.describe("visual", { tag: "@visual" }, () => {
           animations: "disabled",
           // The placeholder images are deterministic but heavy; masking them
           // keeps the baselines small while their boxes still show layout.
-          mask: [page.locator("main img")],
+          // The hero canvas is shot on its own below.
+          mask: [page.locator("main img, [data-hero-canvas]")],
           maxDiffPixelRatio: 0.01,
         });
       });
     }
   }
+
+  // The dots at rest, unmasked: reduced motion holds them still.
+  test("the hero at 1440px", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await expect(page.locator("[data-hero-canvas]")).toBeVisible();
+    await expect(
+      page.locator("section", { has: page.locator("#hero-title") }),
+    ).toHaveScreenshot("home-hero-1440.png", {
+      animations: "disabled",
+      maxDiffPixelRatio: 0.01,
+    });
+  });
 });

@@ -65,5 +65,22 @@ export default defineConfig({
         contextOptions: { reducedMotion: "reduce" },
       },
     },
+    // Contrast is per theme: a pass in light proves nothing about dark.
+    {
+      name: "dark",
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: DESKTOP,
+        colorScheme: "dark",
+      },
+    },
+    {
+      name: "dark-mobile",
+      use: {
+        ...devices["iPhone 13"],
+        viewport: { width: 390, height: 844 },
+        colorScheme: "dark",
+      },
+    },
   ],
 });

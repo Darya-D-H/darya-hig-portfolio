@@ -41,7 +41,8 @@ jobs:
 
       - run: npm ci
 
-      - run: npx playwright test --grep @visual --project=desktop-chromium --update-snapshots=all
+      # Both themes: the desktop-chromium and dark projects (package.json).
+      - run: npm run test:visual -- --update-snapshots=all
 
       # Every commit in this repository is authored as Darya
       # (docs/08-git-workflow.md), including this automated one.
