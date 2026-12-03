@@ -151,7 +151,7 @@ Running reduced motion as a Playwright project rather than a manual toggle is wh
 - Home renders exactly three featured projects.
 - A project without a live link renders no live link, and no stray separator.
 - A project without `designSystem` renders no design-system heading.
-- The sparse project (`cli-toolkit`) renders without a meta strip and without visual gaps.
+- The sparse project (`cli-toolkit`) renders only the rows it has data for (Challenge, Solution, Outcome, Stack, Gallery), with no Overview row and no empty wrapper.
 - Prev/next: the first project in list order has only a _Next_ link, the last only a _Previous_ link, and following _Next_ from the first project visits all six in list order.
 - The pager sits inside `nav[aria-label="More projects"]`, and each link's text includes the neighbour's title.
 

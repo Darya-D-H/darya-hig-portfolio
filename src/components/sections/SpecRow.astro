@@ -1,0 +1,45 @@
+---
+/**
+ * SpecRow
+ *
+ * One labelled row of a tech-specs sheet: a <section> named by its heading,
+ * with a hairline above. Above 734px the label takes the first of four
+ * columns and the content the other three; below, the label sits above the
+ * content. Reveals as one unit. Used by the project detail page, and by the
+ * Skills sheet from R.6. See docs/03-components.md §4.1a.
+ *
+ * @example
+ * <SpecRow id="challenge" label="Challenge"><p>…</p></SpecRow>
+ */
+import Reveal from "@/components/ui/Reveal.astro";
+
+interface Props {
+  /** Heading id, for aria-labelledby. Unique on the page. */
+  id: string;
+  label: string;
+  level?: "h2" | "h3";
+  /** One line under the label. */
+  note?: string;
+  /** Milliseconds; use staggerDelay(index) for a group. */
+  delay?: number;
+}
+
+const { id, label, level: Heading = "h2", note, delay } = Astro.props;
+---
+
+<Reveal
+  as="section"
+  aria-labelledby={id}
+  delay={delay}
+  class="grid grid-cols-1 gap-4 border-t border-border-subtle py-8 md:grid-cols-4 md:gap-8"
+>
+  <div>
+    <Heading id={id} class="text-subhead text-text-secondary">
+      {label}
+    </Heading>
+    {note && <p class="mt-2 text-body-sm text-text-secondary">{note}</p>}
+  </div>
+  <div class="min-w-0 md:col-span-3">
+    <slot />
+  </div>
+</Reveal>

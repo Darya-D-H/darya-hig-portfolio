@@ -296,6 +296,7 @@ One labelled row of a tech-specs sheet: the project detail rows, each Skills cat
 | `label` | `string`       | Rendered as the row's heading                                                              |
 | `level` | `"h2" \| "h3"` | Default `h2`                                                                               |
 | `note`  | `string?`      | One line under the label, `text-body-sm`, secondary ink                                    |
+| `delay` | `number?`      | Reveal delay in ms; `staggerDelay(index)` for a group. The detail page's rows pass none    |
 
 Markup: a `<section aria-labelledby={id}>` with a hairline `border-top`. Above 734px a four-column grid: the label (`text-subhead`, secondary ink) in column 1, the default slot in columns 2–4. At 734px and below the label sits above the content with `--space-4` between. Vertical padding `--space-8`. Reveals as one unit.
 
