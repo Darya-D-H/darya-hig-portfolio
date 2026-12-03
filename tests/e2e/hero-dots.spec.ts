@@ -69,6 +69,50 @@ test("the pointer moves the dots, and they settle back", async ({
   await expect.poll(() => pixels(page), { timeout: 5000 }).toBe(atRest);
 });
 
+test("a finger does not move the dots; it is starting a scroll", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name === "reduced-motion",
+    "Nothing moves the dots under reduced motion",
+  );
+  await page.goto("/");
+  await expect(canvas(page)).toBeVisible();
+  const atRest = await pixels(page);
+  const box = await signature(page).boundingBox();
+  if (!box) throw new Error("No signature");
+  /** Drags across the signature's middle as `pointerType`. */
+  const drag = (pointerType: string) =>
+    canvas(page).evaluate(
+      (el, { box, pointerType }) => {
+        for (let i = 0; i <= 10; i += 1) {
+          el.dispatchEvent(
+            new PointerEvent("pointermove", {
+              bubbles: true,
+              pointerType,
+              clientX: box.x + (box.width / 2) * (i / 10),
+              clientY: box.y + box.height / 2,
+            }),
+          );
+        }
+      },
+      { box, pointerType },
+    );
+
+  // A mouse first: proves the hero is listening, so the touch check below
+  // cannot pass just because it ran before the listeners were bound.
+  await drag("mouse");
+  await expect.poll(() => pixels(page)).not.toBe(atRest);
+  await canvas(page).evaluate((el) =>
+    el.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true })),
+  );
+  await expect.poll(() => pixels(page), { timeout: 5000 }).toBe(atRest);
+
+  await drag("touch");
+  await page.waitForTimeout(300);
+  expect(await pixels(page)).toBe(atRest);
+});
+
 test("nothing runs while the hero is at rest", async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as Window & { frames_?: number };

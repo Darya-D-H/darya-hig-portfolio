@@ -381,7 +381,10 @@ function start(hero: Hero): void {
 
   if (!still) {
     const onMove = (event: Event) => {
-      const { clientX, clientY } = event as PointerEvent;
+      const { clientX, clientY, pointerType } = event as PointerEvent;
+      // A finger here is starting a scroll: the browser cancels it a few
+      // moves in, so the dots would jump and snap back under the page.
+      if (pointerType === "touch") return;
       const box = canvas.getBoundingClientRect();
       pointer = { x: clientX - box.left, y: clientY - box.top };
       lastPointer = pointer;
