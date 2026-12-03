@@ -1,0 +1,62 @@
+---
+/**
+ * ProjectRow
+ *
+ * One project on the /projects sheet. The title is the link; the whole row
+ * is clickable via a stretched ::after overlay (.row-link in global.css) so
+ * the accessible name stays short. Thumbnail in the first of three columns
+ * above 734px, full width above the text below it; then the title, the
+ * summary and the stack as one ·-joined line. No card, no chips.
+ * See docs/03-components.md §3.3 and §4.1.
+ *
+ * @example
+ * <ProjectRow project={entry} priority={index === 0} />
+ */
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import Chevron from "@/components/ui/Chevron.astro";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  /**
+   * Load at once and fetch first: on a phone the first row's thumbnail is
+   * the LCP element. Every other row is lazy.
+   */
+  priority?: boolean;
+  /** The h-level of the title within the page outline. */
+  headingLevel?: "h2" | "h3";
+}
+
+const { project, priority = false, headingLevel: Heading = "h2" } = Astro.props;
+const { title, summary, thumbnail, thumbnailAlt, tags } = project.data;
+---
+
+{/* The fill reaches 16px past the column (24px from 735px), as on
+    FeaturedRow; negative margins keep the content on the column edge. */}
+<article class="row-link -mx-4 grid grid-cols-1 gap-4 rounded-card px-4 py-6 md:-mx-6 md:grid-cols-3 md:gap-8 md:px-6 md:py-8">
+  <Image
+    src={thumbnail}
+    alt={thumbnailAlt}
+    widths={[320, 640, 720, 960, 1280]}
+    sizes="(min-width: 1069px) 306px, (min-width: 735px) 210px, calc(100vw - 44px)"
+    loading={priority ? "eager" : "lazy"}
+    fetchpriority={priority ? "high" : undefined}
+    class="aspect-16/10 w-full rounded-sm object-cover"
+  />
+  <div class="flex items-center gap-6 md:col-span-2">
+    <div class="flex-1">
+      <Heading class="text-subhead">
+        <a href={`/projects/${project.id}`} data-row-link>
+          {title}
+        </a>
+      </Heading>
+      <p class="mt-2 text-body text-text-secondary">{summary}</p>
+      {tags.length > 0 && (
+        <p class="mt-2 text-body-sm text-text-secondary">{tags.join(" · ")}</p>
+      )}
+    </div>
+    <span class="hidden text-subhead text-text-tertiary md:block">
+      <Chevron />
+    </span>
+  </div>
+</article>

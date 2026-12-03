@@ -2,9 +2,11 @@
 import { getCollection } from "astro:content";
 import Section from "@/components/layout/Section.astro";
 import PageHeader from "@/components/sections/PageHeader.astro";
-import ProjectGrid from "@/components/sections/ProjectGrid.astro";
+import ProjectRow from "@/components/sections/ProjectRow.astro";
+import Reveal from "@/components/ui/Reveal.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { sortProjects } from "@/lib/projects";
+import { staggerDelay } from "@/lib/reveal";
 
 const projects = sortProjects(await getCollection("projects"), {
   includeDrafts: import.meta.env.DEV,
@@ -19,10 +21,22 @@ const projects = sortProjects(await getCollection("projects"), {
     TODO: A selection of things I've built, with notes on the decisions behind
     them.
   </PageHeader>
-  <Section tone="grey" labelledBy="all-projects">
-    <h2 id="all-projects" class="sr-only">
-      All projects
-    </h2>
-    <ProjectGrid projects={projects} />
+  {/* One white sheet with the header: no top padding of its own, so the
+      seam is the header's padding alone. Rows are h2s: no heading above them. */}
+  <Section as="div" padding="none" class="pb-16 md:pb-20 lg:pb-25">
+    <ul class="border-t border-border-subtle">
+      {projects.map((project, index) => (
+        // The first row holds the LCP image, so it renders at its final state.
+        // py-1 keeps neighbouring rows 9px apart: 8px target spacing (docs/05 §1.4).
+        <Reveal
+          as="li"
+          delay={staggerDelay(index)}
+          enabled={index > 0}
+          class="border-b border-border-subtle py-1"
+        >
+          <ProjectRow project={project} priority={index === 0} />
+        </Reveal>
+      ))}
+    </ul>
   </Section>
 </BaseLayout>

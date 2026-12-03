@@ -3,7 +3,7 @@ import { follow } from "./helpers";
 
 // docs/07-test-plan.md §4. The Home "exactly three featured" row lands with
 // the Home page in the next part.
-const GRID_ORDER = [
+const LIST_ORDER = [
   "invoice-tracker",
   "component-library",
   "api-gateway",
@@ -12,14 +12,15 @@ const GRID_ORDER = [
   "portfolio-site",
 ];
 
-test("every project has a detail page reachable from the grid", async ({
+test("every project has a detail page reachable from the list", async ({
   page,
 }) => {
   await page.goto("/projects");
   const hrefs = await page
-    .locator("[data-card-link]")
+    .getByRole("main")
+    .locator("[data-row-link]")
     .evaluateAll((links) => links.map((a) => a.getAttribute("href")));
-  expect(hrefs).toEqual(GRID_ORDER.map((slug) => `/projects/${slug}`));
+  expect(hrefs).toEqual(LIST_ORDER.map((slug) => `/projects/${slug}`));
 
   for (const href of hrefs) {
     const response = await page.goto(href ?? "");
@@ -28,11 +29,25 @@ test("every project has a detail page reachable from the grid", async ({
   }
 });
 
-test("a card's link is named by its title alone", async ({ page }) => {
+test("a project row is one link, named by its title, with its stack as text", async ({
+  page,
+}) => {
   await page.goto("/projects");
-  await expect(
-    page.getByRole("link", { name: "Invoice Tracker", exact: true }),
-  ).toHaveAttribute("href", "/projects/invoice-tracker");
+  const row = page.getByRole("main").locator(".row-link").first();
+  await expect(row.getByRole("link")).toHaveCount(1);
+  await expect(row.getByRole("link")).toHaveAccessibleName("Invoice Tracker");
+  await expect(row.getByRole("link")).toHaveAttribute(
+    "href",
+    "/projects/invoice-tracker",
+  );
+  await expect(row.getByRole("heading", { level: 2 })).toHaveCount(1);
+  // No chips: the stack is one plain line.
+  await expect(row.getByRole("list")).toHaveCount(0);
+  // On a phone the first thumbnail is the LCP; every other row waits.
+  const thumbs = page.getByRole("main").locator(".row-link img");
+  await expect(thumbs.first()).toHaveAttribute("loading", "eager");
+  await expect(thumbs.first()).toHaveAttribute("fetchpriority", "high");
+  await expect(thumbs.nth(1)).toHaveAttribute("loading", "lazy");
 });
 
 test("a project without a live link shows only its source link", async ({
@@ -84,21 +99,21 @@ test.describe("prev and next", () => {
   }) => {
     const pager = page.getByRole("navigation", { name: "More projects" });
 
-    await page.goto(`/projects/${GRID_ORDER[0]}`);
+    await page.goto(`/projects/${LIST_ORDER[0]}`);
     await expect(pager.getByRole("link")).toHaveCount(1);
     await expect(pager.getByRole("link")).toHaveAttribute("rel", "next");
 
-    await page.goto(`/projects/${GRID_ORDER.at(-1)}`);
+    await page.goto(`/projects/${LIST_ORDER.at(-1)}`);
     await expect(pager.getByRole("link")).toHaveCount(1);
     await expect(pager.getByRole("link")).toHaveAttribute("rel", "prev");
   });
 
-  test("following Next from the first visits all six in grid order", async ({
+  test("following Next from the first visits all six in list order", async ({
     page,
   }) => {
-    await page.goto(`/projects/${GRID_ORDER[0]}`);
-    const visited = [GRID_ORDER[0]];
-    for (let i = 1; i < GRID_ORDER.length; i += 1) {
+    await page.goto(`/projects/${LIST_ORDER[0]}`);
+    const visited = [LIST_ORDER[0]];
+    for (let i = 1; i < LIST_ORDER.length; i += 1) {
       // Wait for the router's page-load, not the URL: the URL changes
       // before the swap, and clicking "Next" then can hit the old page.
       await follow(
@@ -107,10 +122,10 @@ test.describe("prev and next", () => {
           .getByRole("navigation", { name: "More projects" })
           .getByRole("link", { name: /Next project/ }),
       );
-      await expect(page).toHaveURL(new RegExp(`/projects/${GRID_ORDER[i]}/?$`));
+      await expect(page).toHaveURL(new RegExp(`/projects/${LIST_ORDER[i]}/?$`));
       visited.push(new URL(page.url()).pathname.split("/").pop() ?? "");
     }
-    expect(visited).toEqual(GRID_ORDER);
+    expect(visited).toEqual(LIST_ORDER);
   });
 
   test("each link's name includes the neighbour's title", async ({ page }) => {

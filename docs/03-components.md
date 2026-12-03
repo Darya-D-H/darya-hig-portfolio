@@ -280,6 +280,8 @@ The row's fill and focus ring reach 16px past its content (24px from 735px), wit
 | Stack line | `text-body-sm`, secondary ink          | `tags` joined with `·`; omitted when empty                                                                                 |
 | Chevron    | `Chevron`, tertiary ink, `aria-hidden` | Right edge, vertically centred, above 734px only                                                                           |
 
+As on `FeaturedRow`, the fill and focus ring reach 16px past the column (24px from 735px), with `--radius-card` corners, and negative margins keep the content on the column edge. Each row sits 4px inside its hairlines, so neighbouring rows are 9px apart: adjacent targets need 8px (docs/05 §1.4).
+
 Shared behaviour: hover tints the row `--color-surface-sunken` over `--duration-fast`; focus draws the ring on the row via `:has(:focus-visible)` (§3.3). No lift and no shadow: on a hairline-ruled sheet a floating row breaks the sheet. The heading level is a prop (`h2` on `/projects`, `h3` on Home).
 
 **Empty/missing states:** thumbnail, alt text and summary are required by the schema, so a row can never be missing one. Tags and eyebrow parts are optional and leave no gap when absent.
