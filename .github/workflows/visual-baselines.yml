@@ -26,6 +26,11 @@ jobs:
       contains(github.event.head_commit.message, '[update-visual-baselines]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # The same image as the e2e job in ci.yml, so the baselines are drawn
+    # with the fonts and libraries they are compared under.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-resolute
+      options: --user 1001
     steps:
       - uses: actions/checkout@v6
 
@@ -35,8 +40,6 @@ jobs:
           cache: npm
 
       - run: npm ci
-
-      - run: npx playwright install --with-deps chromium
 
       - run: npx playwright test --grep @visual --project=desktop-chromium --update-snapshots=all
 
