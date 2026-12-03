@@ -273,7 +273,7 @@ This script is how the `#0077ed` hover problem was found — a value copied stra
 
 ## 6. Visual regression
 
-`tests/e2e/visual.spec.ts`, Playwright screenshots at 1440, 1068, 734 and 375 widths, full page, for each of the six page types and the 404, in both themes (since 2026-12-02). The Home hero canvas is masked; its at-rest drawing is covered by a separate unmasked 1440 shot per theme with reduced motion on. Chromium only (`npm run test:visual`), and only on Linux, which is where the baselines are made.
+`tests/e2e/visual.spec.ts`, Playwright screenshots at 1440, 1068, 734 and 375 widths, full page, for each of the six page types and the 404, in both themes (since 2026-12-02). The Home hero canvas is masked; its at-rest drawing is covered by a separate unmasked 1440 shot per theme with reduced motion on. Chromium only, in the `desktop-chromium` and `dark` projects (`npm run test:visual`, which the baselines workflow runs too), and only on Linux, which is where the baselines are made.
 
 Baselines are committed. A diff fails the run and must be reviewed and either accepted or fixed. To accept, regenerate them with `.github/workflows/visual-baselines.yml`: push a commit whose message contains `[update-visual-baselines]` (or start it from the Actions tab once the workflow is on `main`). It renders on Linux and commits the new images to the same branch, authored as Darya.
 
