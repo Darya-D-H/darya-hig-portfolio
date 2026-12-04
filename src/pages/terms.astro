@@ -1,0 +1,104 @@
+---
+import Section from "@/components/layout/Section.astro";
+import PageHeader from "@/components/sections/PageHeader.astro";
+import TextLink from "@/components/ui/TextLink.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { site } from "@/site.config";
+
+// Change this whenever the terms below change: the page says so at the top.
+const updated = "4 December 2026";
+---
+
+<BaseLayout
+  title="Terms of Use"
+  description="The terms for using darya-dler.com and its content."
+>
+  <PageHeader eyebrow="Legal" title="Terms of Use">
+    Last updated {updated}.
+  </PageHeader>
+  {/* One white sheet with the header, as on Projects. */}
+  <Section as="div" padding="none" class="pb-16 md:pb-20 lg:pb-25">
+    <div class="flex max-w-content-md flex-col gap-10 text-body">
+      <section aria-labelledby="terms-ownership">
+        <h2 id="terms-ownership" class="mb-3 text-subhead">
+          Ownership
+        </h2>
+        <p>
+          This site and everything on it, including its text, images, design and
+          source code, belong to {site.name} and are protected by copyright. All
+          rights reserved.
+        </p>
+      </section>
+
+      <section aria-labelledby="terms-use">
+        <h2 id="terms-use" class="mb-3 text-subhead">
+          What you may do
+        </h2>
+        <p>
+          You may read the site, link to it and share its address. You may print
+          or save a page for your own reference, for example to consider{" "}
+          {site.name} for a role.
+        </p>
+      </section>
+
+      <section aria-labelledby="terms-limits">
+        <h2 id="terms-limits" class="mb-3 text-subhead">
+          What you may not do
+        </h2>
+        <p>
+          You may not copy, republish, change, sell or otherwise reuse any part
+          of the site, its code included, without {site.name}'s written
+          permission. Please don't try to disrupt the site or reach parts of it
+          that aren't public.
+        </p>
+      </section>
+
+      <section aria-labelledby="terms-others">
+        <h2 id="terms-others" class="mb-3 text-subhead">
+          Other people's work
+        </h2>
+        <p>
+          Names of companies, products and technologies on this site belong to
+          their owners and are used only to describe {site.name}'s work. Links
+          to other sites are there for convenience, and {site.name} isn't
+          responsible for what they contain. The Inter typeface is used under
+          the SIL Open Font License 1.1, and the signature's letter shapes come
+          from the Yellowtail typeface by Astigmatic, used under the Apache
+          License 2.0.
+        </p>
+      </section>
+
+      <section aria-labelledby="terms-warranty">
+        <h2 id="terms-warranty" class="mb-3 text-subhead">
+          No guarantees
+        </h2>
+        <p>
+          The site is provided as it is. {site.name} works to keep it accurate
+          and available, but doesn't promise that it is free of errors or always
+          online, and, as far as the law allows, isn't liable for any loss that
+          comes from using it.
+        </p>
+      </section>
+
+      <section aria-labelledby="terms-changes">
+        <h2 id="terms-changes" class="mb-3 text-subhead">
+          Changes
+        </h2>
+        <p>
+          These terms may change. The date at the top of this page shows when
+          they last did.
+        </p>
+      </section>
+
+      <section aria-labelledby="terms-contact">
+        <h2 id="terms-contact" class="mb-3 text-subhead">
+          Questions
+        </h2>
+        <p>
+          To ask about these terms or for permission to reuse something, email{" "}
+          <TextLink href={`mailto:${site.email}`}>{site.email}</TextLink>.
+        </p>
+      </section>
+    </div>
+  </Section>
+</BaseLayout>

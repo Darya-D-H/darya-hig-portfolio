@@ -3,7 +3,8 @@
  * Footer
  *
  * Grey band with the four nav links in their own labelled nav, the social
- * links (from site.config, never hardcoded), BackToTop and a copyright line.
+ * links (from site.config, never hardcoded), BackToTop, and the copyright
+ * line with "All rights reserved." and a link to the Terms of Use.
  * Persists across view transitions. See docs/03-components.md §2.6.
  *
  * @example
@@ -64,9 +65,19 @@ const year = new Date().getFullYear();
     </ul>
 
     <div class="flex flex-wrap items-center justify-between gap-4 border-t border-border-subtle pt-4">
-      <p class="text-caption text-text-secondary">
-        © {year} {site.name}
-      </p>
+      <div class="flex flex-wrap items-center gap-x-4">
+        <p class="text-caption text-text-secondary">
+          Copyright © {year} {site.name}. All rights reserved.
+        </p>
+        <a
+          href="/terms"
+          data-nav-link
+          aria-current={currentState(path, "/terms")}
+          class="flex min-h-touch items-center text-caption text-text-secondary transition-colors hover:text-text-primary"
+        >
+          Terms of Use
+        </a>
+      </div>
       <BackToTop />
     </div>
   </Container>
