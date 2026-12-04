@@ -8,6 +8,9 @@ export default defineConfig({
   // read it. The site serves from the domain's root, so `base` stays unset,
   // and it is plain static files, so there is no adapter.
   site: "https://darya-dler.com",
+  // URLs never end in a slash (except the root): the sitemap lists that
+  // form, matching every link and the host (wrangler.jsonc).
+  trailingSlash: "never",
   output: "static",
   integrations: [
     // The 404 is noindex and served at any unknown URL: never listed.

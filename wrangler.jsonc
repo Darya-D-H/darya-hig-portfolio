@@ -9,8 +9,9 @@
     // An unknown path gets dist/404.html with a real 404 status, so it is
     // never indexed as a page (docs/01 §8).
     "not_found_handling": "404-page",
-    // /skills redirects to /skills/, the form the canonical URLs use.
-    "html_handling": "auto-trailing-slash",
+    // /skills serves skills/index.html directly and /skills/ redirects to
+    // it: the form every link, canonical URL and sitemap entry uses.
+    "html_handling": "drop-trailing-slash",
   },
   // Served only on the domain: no *.workers.dev address and no preview URLs.
   "routes": [{ "pattern": "darya-dler.com", "custom_domain": true }],
