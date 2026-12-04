@@ -10,42 +10,42 @@ The state list is not boilerplate. The most common failure in a portfolio build 
 
 ## 1. Component inventory
 
-| Component          | Folder   | Ships JS             | Used on                                          |
-| ------------------ | -------- | -------------------- | ------------------------------------------------ |
-| `Nav`              | layout   | no                   | all                                              |
-| `MobileMenu`       | layout   | yes                  | all, below 735px                                 |
-| `Footer`           | layout   | no                   | all                                              |
-| `Container`        | layout   | no                   | all                                              |
-| `Section`          | layout   | no                   | all                                              |
-| `SkipLink`         | layout   | no                   | all                                              |
-| `Button`           | ui       | no                   | most                                             |
-| `TextLink`         | ui       | no                   | most                                             |
-| `Card`             | ui       | —                    | deleted in R.8; see §3.3                         |
-| `Tag`              | ui       | —                    | deleted in R.8; see §3.4                         |
-| `Eyebrow`          | ui       | no                   | most                                             |
-| `Divider`          | ui       | no                   | project detail                                   |
-| `Chevron`          | ui       | no                   | `Button`, `TextLink`, back link, pager, lightbox |
-| `Reveal`           | ui       | yes (shared module)  | all below the fold                               |
-| `Hero`             | sections | yes (`hero-dots.ts`) | home                                             |
-| `ThemeToggle`      | ui       | yes (`theme.ts`)     | all (in `Nav`)                                   |
-| `AboutSection`     | sections | no                   | home                                             |
-| `FeaturedProjects` | sections | no                   | home                                             |
-| `FeaturedRow`      | sections | no                   | home                                             |
-| `ProjectRow`       | sections | no                   | projects                                         |
-| `SpecRow`          | sections | no                   | project detail, skills, home skills teaser       |
-| `SkillsSheet`      | sections | no                   | home, skills                                     |
-| `Timeline`         | sections | no                   | experience (year chapters)                       |
-| `TimelineNode`     | sections | no                   | experience (one chapter)                         |
-| `Signature`        | ui       | no (CSS animation)   | home hero                                        |
-| `ProjectPager`     | sections | no                   | project detail                                   |
-| `ErrorPage`        | sections | no                   | 404                                              |
-| `PageHeader`       | sections | no                   | projects, skills, experience                     |
-| `Gallery`          | sections | yes (lightbox)       | project detail                                   |
-| `Lightbox`         | sections | yes                  | project detail                                   |
-| `ContactPanel`     | sections | no                   | contact                                          |
-| `BackToTop`        | ui       | no                   | all (in footer)                                  |
+| Component          | Folder   | Ships JS              | Used on                                          |
+| ------------------ | -------- | --------------------- | ------------------------------------------------ |
+| `Nav`              | layout   | no                    | all                                              |
+| `MobileMenu`       | layout   | yes                   | all, below 735px                                 |
+| `Footer`           | layout   | no                    | all                                              |
+| `Container`        | layout   | no                    | all                                              |
+| `Section`          | layout   | no                    | all                                              |
+| `SkipLink`         | layout   | no                    | all                                              |
+| `Button`           | ui       | no                    | most                                             |
+| `TextLink`         | ui       | no                    | most                                             |
+| `Card`             | ui       | —                     | deleted in R.8; see §3.3                         |
+| `Tag`              | ui       | —                     | deleted in R.8; see §3.4                         |
+| `Eyebrow`          | ui       | no                    | most                                             |
+| `Divider`          | ui       | no                    | project detail                                   |
+| `Chevron`          | ui       | no                    | `Button`, `TextLink`, back link, pager, lightbox |
+| `Reveal`           | ui       | yes (shared module)   | all below the fold                               |
+| `Hero`             | sections | yes (`hero-dots.ts`)  | home                                             |
+| `ThemeToggle`      | ui       | yes (`theme.ts`)      | all (in `Nav`)                                   |
+| `AboutSection`     | sections | no                    | home                                             |
+| `FeaturedProjects` | sections | no                    | home                                             |
+| `FeaturedRow`      | sections | no                    | home                                             |
+| `ProjectRow`       | sections | no                    | projects                                         |
+| `SpecRow`          | sections | no                    | project detail, skills, home skills teaser       |
+| `SkillsSheet`      | sections | no                    | home, skills                                     |
+| `Timeline`         | sections | no                    | experience (year chapters)                       |
+| `TimelineNode`     | sections | no                    | experience (one chapter)                         |
+| `Signature`        | ui       | no (CSS animation)    | home hero                                        |
+| `ProjectPager`     | sections | no                    | project detail                                   |
+| `ErrorPage`        | sections | no                    | 404                                              |
+| `PageHeader`       | sections | no                    | projects, skills, experience                     |
+| `Gallery`          | sections | yes (lightbox)        | project detail                                   |
+| `Lightbox`         | sections | yes                   | project detail                                   |
+| `ContactPanel`     | sections | yes (`copy-email.ts`) | contact                                          |
+| `BackToTop`        | ui       | no                    | all (in footer)                                  |
 
-Five client-side modules in total: `menu.ts`, `reveal.ts`, `lightbox.ts`, and since the 2026-12 restyle `theme.ts` (the toggle) and `hero-dots.ts` (the Home hero, loaded on Home only), plus the sub-1 KB inline theme script in `<head>`. `BackToTop` is a plain anchor to `#main` with `scroll-behavior: smooth` in CSS, so it needs no JavaScript. The budget stays 15 KB for any one page; `hero-dots.ts` has a 5 KB share of it (minified and gzipped).
+Six client-side modules in total: `menu.ts`, `reveal.ts`, `lightbox.ts`, since the 2026-12 restyle `theme.ts` (the toggle) and `hero-dots.ts` (the Home hero, loaded on Home only), and since 2026-12-04 `copy-email.ts` (Contact's click-to-copy address, loaded on Contact only), plus the sub-1 KB inline theme script in `<head>`. `BackToTop` is a plain anchor to `#main` with `scroll-behavior: smooth` in CSS, so it needs no JavaScript. The budget stays 15 KB for any one page; `hero-dots.ts` has a 5 KB share of it (minified and gzipped).
 
 ---
 
@@ -368,7 +368,9 @@ The gallery is a grid of 2–6 thumbnails; each is a `<button>` that opens the l
 
 ### 4.4 `ContactPanel`
 
-Eyebrow, `h1`, body, one `filled` Button to the `mailto:`, then an `<address>` with the phone number as a standalone `tel:` TextLink and the location as secondary text, and a row of `plain` links for social. Every detail comes from `src/site.config.ts`. Centred, `max-width: 680px`.
+Redesigned 2026-12-04 at Darya's request: more minimal, no button. Centred in the band, top to bottom: a quiet `h1` (`Let's talk.`, `--text-body`, secondary ink); the email address as the page's one large element (`--text-subhead`, `--text-headline` from 480px, `--text-hero` from 1069px; primary ink, link colour on hover; it breaks before the `@` on narrow screens); a caption hint, `Click to copy` (`Tap to copy` on touch screens), which reads `Copied` for 2 seconds after a copy; then one line of the phone number (a standalone `tel:` TextLink), `Based in <location>`, and the GitHub and LinkedIn links. Every detail comes from `src/site.config.ts`.
+
+The address is a `<button>` that `copy-email.ts` wires to the clipboard. Its name is the address, its description is `Copies the address` (visually hidden), and a hidden `role="status"` region says `Email address copied`. If the clipboard is refused, the click opens the mail app instead. Without JavaScript (`html.no-js`) the button and hint are hidden and the address is a plain `mailto:` link. The behaviour, not the code or words, takes its cue from the contact section on johnyvino.com, which Darya pointed to.
 
 ### 4.5 `ProjectPager`
 
