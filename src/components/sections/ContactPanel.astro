@@ -2,62 +2,143 @@
 /**
  * ContactPanel
  *
- * The whole Contact page: eyebrow, h1, a line of body copy, one filled
- * button to the mailto address, the phone number and location in an
- * <address>, and the social links. Every detail comes from site.config,
- * never from here. Centred in a 680px column.
+ * The whole Contact page, and nothing on it competes with the address: a
+ * quiet h1, the email address large in the middle of the band, which
+ * copies itself when clicked, and the location, phone number and social
+ * links at the foot of the band: stacked on phones, one line from 735px.
+ * No button. Without JavaScript the address is a plain mailto: link. Every detail comes from site.config, never from here.
  * See docs/03-components.md §4.4 and docs/01-information-architecture.md §7.
  *
  * @example
- * <ContactPanel>The best way to reach me is email.</ContactPanel>
+ * <ContactPanel />
  */
-import Section from "@/components/layout/Section.astro";
-import Button from "@/components/ui/Button.astro";
-import Eyebrow from "@/components/ui/Eyebrow.astro";
+import Container from "@/components/layout/Container.astro";
 import TextLink from "@/components/ui/TextLink.astro";
 import { site } from "@/site.config";
 
 // tel: wants the number without spaces; the page shows it with them.
 const tel = `tel:${site.phone.replace(/\s+/g, "")}`;
+// A long address breaks before the @ on a narrow screen, never mid-word.
+const [user, domain] = site.email.split("@");
 ---
 
-<Section
-  labelledBy="contact-title"
-  padding="hero"
-  class="flex flex-1 flex-col justify-center"
+{/*
+ * Not Section: the column itself must stretch, so the address can sit in
+ * the middle of the band with the details at its foot. Same surface and
+ * hero padding as Section's.
+ */}
+<section
+  aria-labelledby="contact-title"
+  class="flex min-h-hero flex-1 flex-col bg-surface py-18 md:py-24 lg:py-32"
 >
-  <div class="mx-auto max-w-narrow text-center">
-    <Eyebrow>Contact</Eyebrow>
-    <h1 id="contact-title" class="mt-2 text-title">
-      Let's talk.
-    </h1>
-    <p class="mt-4 text-body-lg text-text-secondary">
-      <slot />
-    </p>
-    <div class="mt-8">
-      <Button href={`mailto:${site.email}`}>Email me</Button>
+  <Container class="flex flex-1 flex-col items-center text-center">
+    <div class="flex flex-1 flex-col items-center justify-center">
+      <h1 id="contact-title" class="text-body text-text-secondary">
+        Let's talk.
+      </h1>
+
+      <button
+        type="button"
+        class="email copy mt-4 text-headline sm:text-title lg:text-display"
+        data-copy-email={site.email}
+        aria-describedby="copy-description"
+      >
+        {user}
+        <wbr />@{domain}
+      </button>
+      <a
+        href={`mailto:${site.email}`}
+        class="email mailto mt-4 text-headline sm:text-title lg:text-display"
+      >
+        {user}
+        <wbr />@{domain}
+      </a>
+
+      <p
+        id="copy-hint"
+        class="hint mt-4 text-caption text-text-secondary"
+        aria-hidden="true"
+      >
+        <span class="fine">Click to copy</span>
+        <span class="coarse">Tap to copy</span>
+        <span class="done">Copied</span>
+      </p>
+      <span id="copy-description" class="sr-only">
+        Copies the address
+      </span>
+      <p class="sr-only" role="status" data-copy-status></p>
     </div>
-    <address class="mt-6 flex flex-col items-center not-italic">
-      <TextLink href={tel} standalone>
-        <span class="sr-only">Phone: </span>
-        {site.phone}
-      </TextLink>
-      <p class="text-body text-text-secondary">Based in {site.location}</p>
-    </address>
-    <ul
-      class="mt-6 flex flex-wrap justify-center gap-x-8"
-      aria-label="Elsewhere"
-    >
-      <li>
-        <TextLink href={site.github} standalone external chevron>
-          GitHub
+
+    {/* Stacked on phones (location, phone, links), one line from 735px. */}
+    <div class="mt-18 flex flex-col items-center gap-y-2 text-body-sm text-text-secondary md:flex-row md:gap-x-6">
+      <address class="flex flex-col items-center not-italic md:flex-row md:gap-x-6">
+        <span>Based in {site.location}</span>
+        <TextLink href={tel} standalone>
+          <span class="sr-only">Phone: </span>
+          {site.phone}
         </TextLink>
-      </li>
-      <li>
-        <TextLink href={site.linkedin} standalone external chevron>
-          LinkedIn
-        </TextLink>
-      </li>
-    </ul>
-  </div>
-</Section>
+      </address>
+      <ul class="flex gap-x-6" aria-label="Elsewhere">
+        <li>
+          <TextLink href={site.github} standalone external chevron>
+            GitHub
+          </TextLink>
+        </li>
+        <li>
+          <TextLink href={site.linkedin} standalone external chevron>
+            LinkedIn
+          </TextLink>
+        </li>
+      </ul>
+    </div>
+  </Container>
+</section>
+
+<style>
+  /* The address is the page: large, in primary ink, easing to grey on hover. */
+  .email {
+    color: var(--color-text-primary);
+    min-height: var(--size-touch-min);
+    cursor: pointer;
+    transition: color var(--duration-base) ease-out;
+  }
+
+  .email:hover {
+    color: var(--color-text-secondary);
+  }
+
+  /* Copy needs the script; without it, the mailto: link and no hint. */
+  :global(.no-js) .copy,
+  :global(.no-js) .hint,
+  :global(.js) .mailto {
+    display: none;
+  }
+
+  .coarse,
+  .done,
+  .copy[data-copied] ~ .hint .fine,
+  .copy[data-copied] ~ .hint .coarse {
+    display: none;
+  }
+
+  .copy[data-copied] ~ .hint .done {
+    display: inline;
+  }
+
+  @media (pointer: coarse) {
+    .fine {
+      display: none;
+    }
+
+    .coarse {
+      display: inline;
+    }
+  }
+</style>
+
+<script>
+  import { initCopyEmail } from "@/lib/copy-email";
+
+  // Contact only: Astro bundles this with the panel, so no other page loads it.
+  document.addEventListener("astro:page-load", initCopyEmail);
+</script>

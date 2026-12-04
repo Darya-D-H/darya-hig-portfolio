@@ -40,7 +40,10 @@ test.describe("tall screens", () => {
         await page.setViewportSize({ width, height });
         await page.goto(path);
         const gap = await page.evaluate(() => {
-          const last = document.querySelector("#main")?.lastElementChild;
+          // A component's <script> renders after its band: skip it.
+          const last = [...(document.querySelector("#main")?.children ?? [])]
+            .filter((el) => el.tagName !== "SCRIPT")
+            .at(-1);
           const footer = document.querySelector("body > footer");
           if (!last || !footer) return Number.NaN;
           return (

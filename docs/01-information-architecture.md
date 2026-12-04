@@ -49,7 +49,7 @@ Four sections, in this order: hero, about, featured projects, skills. Hero and f
 
 Darya's signature, drawn in dots, that move away from the pointer and drift back. Under it, one small line naming the role. Nothing else.
 
-The interaction is the one on johnyvino.com's hero (Darya's pick, 2026-12-02): a headline drawn as a dot matrix over a faint dot grid, where the pointer pushes the dots aside and they spring back. It is rebuilt here from scratch in this repo's own code, on Darya's signature rather than a headline, in her tokens. None of that site's code, typeface, words or assets are used.
+The interaction is the one on johnyvino.com's hero (Darya's pick, 2026-12-02): a headline drawn as a dot matrix over a faint dot grid, where the pointer pushes the dots aside and they spring back. It is rebuilt here from scratch in this repo's own code, on Darya's signature rather than a headline, in his tokens. None of that site's code, typeface, words or assets are used.
 
 | Element    | Token                                                        | Content                                                                     |
 | ---------- | ------------------------------------------------------------ | --------------------------------------------------------------------------- |
@@ -63,7 +63,7 @@ The interaction is the one on johnyvino.com's hero (Darya's pick, 2026-12-02): a
 - **Without JavaScript** (or if the canvas fails to start) the SVG signature shows instead and writes itself once, as before. With JavaScript, the SVG is hidden visually from first paint, so there is no flash of one signature turning into the other.
 - **Both themes.** Dark is the look Darya pointed at: black band, light dots. Light is the same composition, dark dots on white. The hero follows the site theme ([docs/02-design-tokens.md](02-design-tokens.md) §1a); the canvas recolours on a theme switch without rebuilding the dots.
 - **No headline, no eyebrow, no buttons.** The nav already carries Projects and Contact. The quality line `Quality is the part nobody asked for.` left with the old hero and is not used elsewhere (Darya, 2026-12-02; spec question 9).
-- The role line is the 5-second answer to "what does she do" (spec §1), so it is never removed and never animated. It is the LCP element; the canvas is not an LCP candidate.
+- The role line is the 5-second answer to "what does he do" (spec §1), so it is never removed and never animated. It is the LCP element; the canvas is not an LCP candidate.
 
 ### 2.2 About — `#f5f5f7` band
 
@@ -296,18 +296,19 @@ Each list is an ordered list (`<ol>`), one `<li>` per entry, each holding an `<a
 
 ## 7. Contact — `/contact`
 
-Short page, no form. One white band, vertically centred, generous padding.
+Redesigned 2026-12-04 at Darya's request: more minimal, no button. One band that fills the screen below the nav, everything centred, the email address in the middle and nothing competing with it; the location, phone number and links sit at the foot of the band. Component details are in [docs/03-components.md](03-components.md) §4.4.
 
-| Element         | Content                                                                                                                                                                                            |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Eyebrow         | `Contact`                                                                                                                                                                                          |
-| Heading (h1)    | `Let's talk.`                                                                                                                                                                                      |
-| Body            | `TODO: The best way to reach me is email. I usually reply within a day.`                                                                                                                           |
-| Primary CTA     | Filled pill button, `Email me` → `mailto:darya.dler.contact@gmail.com`                                                                                                                             |
-| Phone, location | In an `<address>` under the button: `+964 751 463 2525` as a standalone `tel:` link (its name starts "Phone:" for screen readers), then `Based in Erbil, Iraq` in secondary ink (added 2026-11-24) |
-| Social links    | `GitHub ›` → `https://github.com/Darya-D-H`, `LinkedIn ›` → `https://www.linkedin.com/in/darya-dler-hussein` — text links with chevrons, `rel="me noopener"`, opening in a new tab                 |
+| Element         | Content                                                                                                                                                                                                                |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Heading (h1)    | `Let's talk.`, small, in secondary ink                                                                                                                                                                                 |
+| Email           | `darya.dler.contact@gmail.com`, large, in primary ink, easing to grey on hover. A click copies it to the clipboard; without JavaScript it is a `mailto:` link                                                          |
+| Hint            | `Click to copy` (`Tap to copy` on touch screens), then `Copied` for 2 seconds after a copy                                                                                                                             |
+| Location, phone | At the foot of the band: `Based in Erbil, Iraq` in secondary ink, then `+964 751 463 2525` as a standalone `tel:` link (its name starts "Phone:" for screen readers). Stacked on phones, one line from 735px           |
+| Social links    | Under the phone number on phones, on the same line from 735px: `GitHub ›` → `https://github.com/Darya-D-H`, `LinkedIn ›` → `https://www.linkedin.com/in/darya-dler-hussein`, `rel="me noopener"`, opening in a new tab |
 
-**On the mailto link:** a plain `mailto:` href is visible to scrapers. The alternatives are worse — assembling the address in JavaScript breaks it for anyone without JS and for a crawler that should find it, and a form adds a third-party dependency for a site that has none. The address ships in plain text, and modern mail providers filter the resulting spam adequately. Recorded here so the trade-off is explicit. The phone number is in plain text for the same reason, and the same trade-off applies: it is public and can be scraped, which Darya accepted when she added it.
+There is no body line and no button. The old placeholder line (`TODO: The best way to reach me is email…`) and the filled `Email me` pill went with the redesign.
+
+**On the mailto link:** a plain `mailto:` href is visible to scrapers. The alternatives are worse — assembling the address in JavaScript breaks it for anyone without JS and for a crawler that should find it, and a form adds a third-party dependency for a site that has none. The address ships in plain text, and modern mail providers filter the resulting spam adequately. Recorded here so the trade-off is explicit. The phone number is in plain text for the same reason, and the same trade-off applies: it is public and can be scraped, which Darya accepted when he added it.
 
 Links that open a new tab announce that they do, via visually hidden text, so the behaviour is not a surprise to a screen reader user.
 

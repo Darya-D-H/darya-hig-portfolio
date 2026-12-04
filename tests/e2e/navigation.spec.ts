@@ -77,8 +77,8 @@ test("contact and footer social links come from site.config", async ({
     ).toHaveAttribute("href", site.linkedin);
   }
   await expect(
-    page.getByRole("main").getByRole("link", { name: "Email me" }),
-  ).toHaveAttribute("href", `mailto:${site.email}`);
+    page.getByRole("main").getByRole("button", { name: site.email }),
+  ).toHaveAttribute("data-copy-email", site.email);
 });
 
 test("the footer reserves rights and links to the Terms of Use", async ({

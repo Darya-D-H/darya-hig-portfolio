@@ -72,7 +72,7 @@ HIG check: one h1 per page; Home's hero holds only the signature and the role li
 
 ### Non-Apple typography (roadmap 6.12)
 
-Checked on Windows 11 in Chromium and in the Linux renders behind the visual baselines, both in Inter. Headings sit well at their SF-tuned tracking. Body text at 17px and −0.022em is readable and no letters touch, but it is a little tighter than Inter's own recommended tracking at that size (about −0.01em). **Recommendation for Darya, not a failure:** if the body copy reads dense on her Windows or Android devices, the fix is a token value change (`--text-body--letter-spacing`), which is hers to decide. A real-device look is still worthwhile (see Pending).
+Checked on Windows 11 in Chromium and in the Linux renders behind the visual baselines, both in Inter. Headings sit well at their SF-tuned tracking. Body text at 17px and −0.022em is readable and no letters touch, but it is a little tighter than Inter's own recommended tracking at that size (about −0.01em). **Recommendation for Darya, not a failure:** if the body copy reads dense on his Windows or Android devices, the fix is a token value change (`--text-body--letter-spacing`), which is hers to decide. A real-device look is still worthwhile (see Pending).
 
 ---
 
@@ -104,7 +104,7 @@ Checked on Windows 11 in Chromium and in the Linux renders behind the visual bas
 
 ## Device passes
 
-Release gates from [docs/07-test-plan.md](07-test-plan.md) §5 that need real Apple hardware, done by Darya on 2026-11-23 and recorded here as she reported them. They predate the Phase R restyle and the dark theme: the hero, the spec-sheet pages, the year chapters and the theme toggle need a fresh VoiceOver and iPhone pass, in both themes, before release.
+Release gates from [docs/07-test-plan.md](07-test-plan.md) §5 that need real Apple hardware, done by Darya on 2026-11-23 and recorded here as he reported them. They predate the Phase R restyle and the dark theme: the hero, the spec-sheet pages, the year chapters and the theme toggle need a fresh VoiceOver and iPhone pass, in both themes, before release.
 
 ### VoiceOver, macOS Safari and iOS (roadmap 6.7)
 

@@ -44,7 +44,7 @@ The build is a plain static `dist/` folder with no adapter. CI deploys it to Clo
 
 ## Licence
 
-- **Everything here** — code, written content, images and design — is © Darya, all rights reserved. Nothing may be copied, reused or redistributed without her written permission. See [LICENSE](LICENSE) and the site's [Terms of Use](https://darya-dler.com/terms).
+- **Everything here** — code, written content, images and design — is © Darya, all rights reserved. Nothing may be copied, reused or redistributed without his written permission. See [LICENSE](LICENSE) and the site's [Terms of Use](https://darya-dler.com/terms).
 - **Inter** is © The Inter Project Authors, used under the SIL Open Font License 1.1.
 - **The signature's letter shapes** are drawn from the Yellowtail typeface by Astigmatic, used under the Apache License 2.0. The font itself is not served.
 

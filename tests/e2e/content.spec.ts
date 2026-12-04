@@ -366,4 +366,39 @@ test.describe("Contact", () => {
     await expect(phone).toHaveAttribute("href", "tel:+9647514632525");
     await expect(address).toContainText("Based in Erbil, Iraq");
   });
+
+  test("copies the email address when it is clicked", async ({
+    page,
+    context,
+    browserName,
+  }) => {
+    test.skip(
+      browserName !== "chromium",
+      "only Chromium lets a test read the clipboard",
+    );
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/contact");
+    const email = page.getByRole("button", {
+      name: "darya.dler.contact@gmail.com",
+    });
+    await expect(email).toHaveAccessibleDescription("Copies the address");
+    await email.click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "darya.dler.contact@gmail.com",
+    );
+    await expect(page.getByRole("status")).toHaveText("Email address copied");
+    await expect(page.getByText("Copied", { exact: true })).toBeVisible();
+    await expect(page.getByText("Click to copy")).toBeHidden();
+  });
+
+  test("is a mailto: link without JavaScript", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/contact");
+    await expect(
+      page.getByRole("link", { name: "darya.dler.contact@gmail.com" }),
+    ).toHaveAttribute("href", "mailto:darya.dler.contact@gmail.com");
+    await expect(page.getByRole("button", { name: /gmail/ })).toBeHidden();
+    await context.close();
+  });
 });
