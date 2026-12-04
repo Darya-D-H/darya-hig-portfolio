@@ -142,17 +142,17 @@ Organised by principle, listing only the criteria that this site can actually vi
 
 ### 2.3 Understandable
 
-| SC                                  | Level               | Requirement                       | How it is met                                                                       |
-| ----------------------------------- | ------------------- | --------------------------------- | ----------------------------------------------------------------------------------- |
-| 3.1.1 Language of Page              | A                   | `lang` attribute                  | `<html lang="en">`                                                                  |
-| 3.1.2 Language of Parts             | AA                  | Mark language changes             | Any non-English phrase gets its own `lang`                                          |
-| 3.2.1 On Focus                      | A                   | Focus does not change context     | Nothing opens or navigates on focus                                                 |
-| 3.2.2 On Input                      | A                   | Input does not change context     | No inputs                                                                           |
-| 3.2.3 Consistent Navigation         | AA                  | Nav in the same relative order    | Same `Nav` component on every page                                                  |
-| 3.2.4 Consistent Identification     | AA                  | Same function, same label         | One `Button` component; `View live site` means the same thing on every project page |
-| 3.3.1 / 3.3.2 Error handling        | A                   | Identify and label errors         | No forms                                                                            |
-| **3.3.7 Redundant Entry**           | **A (new in 2.2)**  | Don't ask twice for the same info | No forms                                                                            |
-| **3.3.8 Accessible Authentication** | **AA (new in 2.2)** | No cognitive-function test        | No authentication                                                                   |
+| SC                                  | Level               | Requirement                       | How it is met                                                                         |
+| ----------------------------------- | ------------------- | --------------------------------- | ------------------------------------------------------------------------------------- |
+| 3.1.1 Language of Page              | A                   | `lang` attribute                  | `<html lang="en">`                                                                    |
+| 3.1.2 Language of Parts             | AA                  | Mark language changes             | Any non-English phrase gets its own `lang`                                            |
+| 3.2.1 On Focus                      | A                   | Focus does not change context     | Nothing opens or navigates on focus                                                   |
+| 3.2.2 On Input                      | A                   | Input does not change context     | No inputs                                                                             |
+| 3.2.3 Consistent Navigation         | AA                  | Nav in the same relative order    | Same `Nav` component on every page                                                    |
+| 3.2.4 Consistent Identification     | AA                  | Same function, same label         | One `TextLink` component; `View live site` means the same thing on every project page |
+| 3.3.1 / 3.3.2 Error handling        | A                   | Identify and label errors         | No forms                                                                              |
+| **3.3.7 Redundant Entry**           | **A (new in 2.2)**  | Don't ask twice for the same info | No forms                                                                              |
+| **3.3.8 Accessible Authentication** | **AA (new in 2.2)** | No cognitive-function test        | No authentication                                                                     |
 
 ### 2.4 Robust
 

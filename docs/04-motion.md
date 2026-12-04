@@ -22,20 +22,20 @@ Motion on apple.com works because it is uniform, short, and never repeats. Every
 
 ## 2. Motion tokens
 
-| Token                  | Value                               | Applies to                                  |
-| ---------------------- | ----------------------------------- | ------------------------------------------- |
-| `--duration-instant`   | 100ms                               | Button press (`scale`)                      |
-| `--duration-fast`      | 200ms                               | Hover, focus ring, colour transitions       |
-| `--duration-base`      | 300ms                               | Lightbox open/close, small panels           |
-| `--duration-menu`      | 400ms                               | Mobile menu panel                           |
-| `--duration-reveal`    | 600ms                               | Scroll reveal                               |
-| `--duration-theme`     | 800ms                               | The theme switch's circular reveal          |
-| `--duration-signature` | 2200ms                              | The hero signature writing itself, in total |
-| `--ease-out`           | `cubic-bezier(0.16, 1, 0.3, 1)`     | Reveals and entrances                       |
-| `--ease-in-out`        | `cubic-bezier(0.4, 0, 0.2, 1)`      | Reversible transitions: hover in and out    |
-| `--ease-nav`           | `cubic-bezier(0.32, 0.08, 0.24, 1)` | Mobile menu                                 |
-| `--reveal-distance`    | 24px                                | Vertical travel on reveal                   |
-| `--reveal-stagger`     | 80ms                                | Delay between siblings                      |
+| Token                  | Value                               | Applies to                                     |
+| ---------------------- | ----------------------------------- | ---------------------------------------------- |
+| `--duration-instant`   | 100ms                               | Unused since `Button` was deleted (2026-12-04) |
+| `--duration-fast`      | 200ms                               | Hover, focus ring, colour transitions          |
+| `--duration-base`      | 300ms                               | Lightbox open/close, small panels              |
+| `--duration-menu`      | 400ms                               | Mobile menu panel                              |
+| `--duration-reveal`    | 600ms                               | Scroll reveal                                  |
+| `--duration-theme`     | 800ms                               | The theme switch's circular reveal             |
+| `--duration-signature` | 2200ms                              | The hero signature writing itself, in total    |
+| `--ease-out`           | `cubic-bezier(0.16, 1, 0.3, 1)`     | Reveals and entrances                          |
+| `--ease-in-out`        | `cubic-bezier(0.4, 0, 0.2, 1)`      | Reversible transitions: hover in and out       |
+| `--ease-nav`           | `cubic-bezier(0.32, 0.08, 0.24, 1)` | Mobile menu                                    |
+| `--reveal-distance`    | 24px                                | Vertical travel on reveal                      |
+| `--reveal-stagger`     | 80ms                                | Delay between siblings                         |
 
 ### On the easing curves
 
@@ -230,9 +230,7 @@ Pressing the nav's theme toggle reveals the new theme as a circle that grows out
 
 | Interaction           | Animation                                            | Duration | Easing          |
 | --------------------- | ---------------------------------------------------- | -------- | --------------- |
-| Button hover          | Background colour shift                              | 200ms    | `--ease-in-out` |
-| Button press          | `scale(0.97)`                                        | 100ms    | `--ease-out`    |
-| Plain-button hover    | Chevron `translateX(2px)`                            | 200ms    | `--ease-in-out` |
+| Chevron link hover    | Chevron `translateX(2px)`                            | 200ms    | `--ease-in-out` |
 | Row hover             | `--color-surface-sunken` fill fades in               | 200ms    | `--ease-out`    |
 | Link hover            | Underline appears                                    | 200ms    | `--ease-in-out` |
 | Focus ring            | Appears instantly                                    | 0ms      | —               |
@@ -274,7 +272,6 @@ This is the one place `!important` is permitted, and the reason is in the spec's
 | Theme switch           | 800ms circular reveal from the toggle, icon spins in   | Instant switch, no view transition           |
 | Mobile menu            | 400ms slide; the button's bars turn into an X          | Instant open/close; the glyph swaps at once  |
 | Lightbox               | Fade + scale                                           | Instant                                      |
-| Button press           | `scale(0.97)`                                          | No scale; colour change only                 |
 | Row hover              | Fill fades in                                          | Fill appears at once                         |
 | `BackToTop`            | Smooth scroll                                          | Instant jump                                 |
 | Hero dots              | Pushed by the pointer, spring back; grid dots brighten | Drawn once, static; no pointer response      |

@@ -151,7 +151,7 @@ darya-hig-portfolio/
 │   │   └── projects/<slug>/       # per-project screenshots
 │   ├── components/
 │   │   ├── layout/                # Nav, MobileMenu, Footer, Container, Section
-│   │   ├── ui/                    # Button, TextLink, Eyebrow, Divider, Reveal, Signature
+│   │   ├── ui/                    # TextLink, Eyebrow, Divider, Reveal, Signature
 │   │   └── sections/              # Hero, AboutSection, FeaturedProjects, FeaturedRow, ProjectRow,
 │   │                              # SpecRow, SkillsSheet, Timeline, ContactPanel, Gallery, ProjectPager, ErrorPage
 │   ├── content.config.ts          # collection schemas (Zod) — note: src/ root, not src/content/
