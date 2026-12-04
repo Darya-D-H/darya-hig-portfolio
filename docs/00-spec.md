@@ -184,7 +184,7 @@ darya-hig-portfolio/
 │   ├── unit/                      # Vitest
 │   └── e2e/                       # Playwright specs, including a11y scans
 ├── .github/workflows/ci.yml       # verify and e2e jobs on push to main and on PRs
-├── LICENSE                        # MIT — covers code only; content is reserved (see README)
+├── LICENSE                        # All rights reserved, code and content (see README)
 ├── astro.config.mjs
 ├── tsconfig.json
 ├── eslint.config.js
@@ -357,7 +357,7 @@ None are open.
 | 5   | Prev/next on project detail pages       | Yes, following grid order, no wraparound (2026-11-21)                                                                                                                         | [docs/01-information-architecture.md](01-information-architecture.md) §4, [docs/03-components.md](03-components.md) §4.5 |
 | 7   | Browser support                         | Last two major versions of Safari, iOS Safari, Chrome, Edge, Firefox (2026-11-21)                                                                                             | §3 above                                                                                                                 |
 | 6   | Error page copy                         | Plain-language message as the h1, a blue `Go to Home ›` text link (not a button), and the status code small in secondary ink at the bottom (2026-11-21)                       | [docs/01-information-architecture.md](01-information-architecture.md) §8                                                 |
-| 8   | Repository licence                      | MIT for code; written content and images all rights reserved (2026-11-21)                                                                                                     | `LICENSE`, `README.md`                                                                                                   |
+| 8   | Repository licence                      | All rights reserved, code and content alike (2026-12-04; MIT for code until then)                                                                                             | `LICENSE`, `README.md`                                                                                                   |
 | 10  | Dark theme                              | Yes, light and dark with a nav toggle, following the system until used (2026-12-02)                                                                                           | [ADR-0006](adr/ADR-0006-dark-theme.md), [docs/02-design-tokens.md](02-design-tokens.md) §1a                              |
 | 9   | The quality line                        | `Quality is the part nobody asked for.` is dropped with the old hero; About is unchanged (2026-12-02)                                                                         | [docs/01-information-architecture.md](01-information-architecture.md) §2.1                                               |
 | 1   | Which host?                             | Cloudflare (2026-12-04)                                                                                                                                                       | [ADR-0005](adr/ADR-0005-defer-hosting-decision.md)                                                                       |
