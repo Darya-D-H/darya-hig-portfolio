@@ -87,7 +87,7 @@ Seven palette colours have no alias, because each has a narrow role and the pale
 
 ### 1a. Dark theme (added 2026-12-02)
 
-Dark mode was a v1 non-goal; Darya brought it in with the hero restyle, because the hero she picked is black. The semantic layer above was built for this, so the dark theme is a second set of values for the same palette tokens. Components keep their classes, with two exceptions: the tinted button adds `dark:` fills for its stronger tint, and the filled button label and lightbox focus ring use `--color-white` rather than the surface colour, which is black in dark.
+Dark mode was a v1 non-goal; Darya brought it in with the hero restyle, because the hero he picked is black. The semantic layer above was built for this, so the dark theme is a second set of values for the same palette tokens. Components keep their classes, with two exceptions: the tinted button adds `dark:` fills for its stronger tint, and the filled button label and lightbox focus ring use `--color-white` rather than the surface colour, which is black in dark.
 
 The dark values are written once, in `global.css`, inside `@variant dark` on `:root`. The `dark` custom variant matches `[data-theme="dark"]` and, under `prefers-color-scheme: dark`, `:root:not([data-theme])`, so the no-JS fallback (rule 4 below) never repeats the list.
 

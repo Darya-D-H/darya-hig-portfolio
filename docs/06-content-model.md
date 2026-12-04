@@ -289,7 +289,7 @@ The Skills page lists, under each skill, the projects that used it. That list is
 - A project uses a skill when the skill's name equals an entry in any of the project's `stack` groups or its `tags`, compared trimmed and case-insensitively. `Tailwind CSS` matches `tailwind css`; it does not match `Tailwind`.
 - Drafts are excluded. Projects come back in `order`, the same sequence as `/projects`.
 - No match returns an empty list, and the page renders the skill name alone.
-- Practices such as `Accessibility` or `code review` match only if a project lists them. If Darya wants them linked, she adds them to that project's `stack.tooling`; there is no alias table.
+- Practices such as `Accessibility` or `code review` match only if a project lists them. If Darya wants them linked, he adds them to that project's `stack.tooling`; there is no alias table.
 
 A unit test covers the matching rules: case, whitespace, a near-miss that must not match, drafts, and order.
 
