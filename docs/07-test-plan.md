@@ -71,7 +71,7 @@ The off-by-one cases are listed explicitly because they are the bugs that actual
 
 ## 4. End-to-end tests — Playwright
 
-Lives in `tests/e2e/`. Run against the built site via `npm run preview`.
+Lives in `tests/e2e/`. Run against the built site via `npm run preview`. Set `E2E_BASE_URL` to run the same suite against a deployed site instead, with no local build (for example `E2E_BASE_URL=https://darya-dler.com`, roadmap task 7.6).
 
 ### Projects (browser × preference matrix)
 
