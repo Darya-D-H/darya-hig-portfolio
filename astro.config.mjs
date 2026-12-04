@@ -3,13 +3,11 @@ import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 
-// Placeholder origin until a host is chosen (ADR-0005). The sitemap and
-// canonical URLs read it, so it must be replaced with the real origin in
-// Phase 7. `base` is deliberately left unset, and there is no adapter.
-const PLACEHOLDER_SITE = "https://example.com";
-
 export default defineConfig({
-  site: PLACEHOLDER_SITE,
+  // The live origin (ADR-0005): the sitemap, canonical URLs and robots.txt
+  // read it. The site serves from the domain's root, so `base` stays unset,
+  // and it is plain static files, so there is no adapter.
+  site: "https://darya-dler.com",
   output: "static",
   integrations: [
     // The 404 is noindex and served at any unknown URL: never listed.
