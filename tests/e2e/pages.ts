@@ -12,6 +12,7 @@ export const PAGES = [
   "/skills",
   "/experience",
   "/contact",
+  "/terms",
 ] as const;
 
 /** The four global nav links, as their pages' h1 reads. */

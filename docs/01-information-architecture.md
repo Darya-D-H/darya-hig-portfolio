@@ -13,10 +13,11 @@
 /skills                  Skills        — spec sheet, with where each skill was used
 /experience              Experience    — year chapters, roles then education
 /contact                 Contact       — email button and social links
+/terms                   Terms of Use  — ownership and terms, linked from the footer only
 /404                     Not found
 ```
 
-Five top-level pages. There is no About page; the about content is a section on Home. There is no Resume page in v1.
+Five top-level pages, plus Terms of Use, which only the footer links to. There is no About page; the about content is a section on Home. There is no Resume page in v1.
 
 ### Navigation model
 
@@ -34,7 +35,7 @@ This is a **flat** hierarchy, which is what the HIG recommends when content divi
 
 ### Footer
 
-The footer repeats the four nav links, adds the social links, a copyright line, and a "Back to top" control. Apple's footer is dense with legal text; ours is deliberately not, because there is nothing to disclose.
+The footer repeats the four nav links, adds the social links, a "Back to top" control, and the copyright line, `Copyright © <year> Darya. All rights reserved.`, followed by a `Terms of Use` link, as on apple.com (Darya, 2026-12-04). That is all the legal text it carries.
 
 ---
 
@@ -335,6 +336,10 @@ One white band, centred vertically and horizontally, and the same layout as ever
 **Page metadata:** `<title>` is `Darya | Page Not Found`, `<meta name="robots" content="noindex">`, and the page is excluded from the sitemap. The host must serve this page with a real `404` status, not `200`. That gets checked in Phase 7, because a 404 page returned with a `200` status gets indexed as a real page.
 
 ---
+
+## 8a. Terms of Use — `/terms`
+
+Added 2026-12-04 at Darya's request, alongside the switch from an MIT licence to all rights reserved (`LICENSE`). Reached only from the footer. One white sheet: the standard page header (eyebrow `Legal`, h1 `Terms of Use`, `Last updated <date>` as the intro), then short sections, each an h2 in `--text-subhead` over one paragraph in `--text-body`: ownership, what you may do, what you may not do, other people's work (trademarks, outside links, and the Inter and Yellowtail licences), no guarantees, changes, and questions (a `mailto:` link from `site.config.ts`). The text is the site's own, in plain language; none of apple.com's terms are copied. Change the date in `src/pages/terms.astro` whenever the terms change.
 
 ## 9. Cross-page conventions
 

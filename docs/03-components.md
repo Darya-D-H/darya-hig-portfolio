@@ -170,7 +170,7 @@ First focusable element in the document. Visually hidden until focused, then pin
 
 ### 2.6 `Footer`
 
-Grey band. Four nav links in a `<nav aria-label="Footer">`, social links, `BackToTop`, and a copyright line. Social links open in a new tab and say so via visually hidden text.
+Grey band. Four nav links in a `<nav aria-label="Footer">`, social links, `BackToTop`, and the copyright line, `Copyright © <year> Darya. All rights reserved.`, then a `Terms of Use` link to `/terms`. That link sits outside the footer nav, is 44px tall, and gets `aria-current` on `/terms` like the nav links. Social links open in a new tab and say so via visually hidden text.
 
 ---
 

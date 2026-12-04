@@ -81,6 +81,24 @@ test("contact and footer social links come from site.config", async ({
   ).toHaveAttribute("href", `mailto:${site.email}`);
 });
 
+test("the footer reserves rights and links to the Terms of Use", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer).toContainText(
+    `Copyright © ${new Date().getFullYear()} ${site.name}. All rights reserved.`,
+  );
+  await footer.getByRole("link", { name: "Terms of Use" }).click();
+  await expect(page).toHaveURL(/\/terms$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Terms of Use",
+  );
+  await expect(
+    footer.getByRole("link", { name: "Terms of Use" }),
+  ).toHaveAttribute("aria-current", "page");
+});
+
 test("the current page's nav link carries aria-current", async ({ page }) => {
   test.skip(
     (page.viewportSize()?.width ?? 0) < 735,
