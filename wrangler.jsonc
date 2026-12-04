@@ -13,8 +13,13 @@
     // it: the form every link, canonical URL and sitemap entry uses.
     "html_handling": "drop-trailing-slash",
   },
-  // Served only on the domain: no *.workers.dev address and no preview URLs.
+  // Production is served only on the domain: no *.workers.dev address.
   "routes": [{ "pattern": "darya-dler.com", "custom_domain": true }],
   "workers_dev": false,
-  "preview_urls": false,
+  // Each pull request gets a Preview at pr-<number>-darya-hig-portfolio.
+  // <subdomain>.workers.dev, which Cloudflare serves with
+  // X-Robots-Tag: noindex. Previews inherit no production settings; the
+  // empty block takes the defaults, and assets above apply to both.
+  "preview_urls": true,
+  "previews": {},
 }
