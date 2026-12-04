@@ -295,7 +295,7 @@ The 1068px shot matters most: it is exactly the breakpoint named in the brief, a
 
 Lighthouse CI against the built site, mobile profile, three runs with the median taken. The `lighthouse` CI job runs it on every pull request and push to `main` with `lighthouserc.json`, over seven representative pages: Home, Projects, a full and a sparse project, Skills, Experience and Contact. Reports are kept as a CI artifact, never uploaded to public storage. It cannot run on the Windows development machine, where the browser it needs is blocked, so CI is where it is measured.
 
-The JS budget is checked against what is actually transferred (`resource-summary:script:size`), and the page-weight budget against everything a page loads (`resource-summary:total:size`). Lazy images below the fold do not count until they load, which is the point of making them lazy.
+The JS budget is checked against what is actually transferred (`resource-summary:script:size`) by the built site. The scripts Cloudflare adds on the live domain (Web Analytics, Speed Brain, bot detection; [ADR-0005](adr/ADR-0005-defer-hosting-decision.md)) are not in it. The page-weight budget is checked against everything a page loads (`resource-summary:total:size`). Lazy images below the fold do not count until they load, which is the point of making them lazy.
 
 After every run, `scripts/lighthouse-summary.mjs` posts one annotation per page with its median LCP, each run's value, the LCP element and the time split into server response, load delay, load time and render delay. Annotations are public on the run page; the report and log need a GitHub sign-in.
 
