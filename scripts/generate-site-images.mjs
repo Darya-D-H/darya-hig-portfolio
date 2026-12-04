@@ -3,8 +3,8 @@
 // node scripts/generate-site-images.mjs
 //
 // Writes the site-wide images into public/:
-// - favicon.svg, favicon.ico and apple-touch-icon.png: a PLACEHOLDER, a
-//   plain rounded square in the secondary ink, until Darya has a logo.
+// - favicon.svg, favicon.ico and apple-touch-icon.png: Darya's logo, the
+//   scanline D, in the canvas colour on an ink tile.
 // - og-image.png: the 1200 × 630 social preview. Minimal and inside the
 //   design system: white canvas, the role as an eyebrow in link blue, the
 //   name in the title style in ink. Rendered by Chromium with the site's own
@@ -29,7 +29,6 @@ const token = (name) => {
 const COLOR = {
   canvas: token("color-canvas"),
   ink: token("color-ink"),
-  secondary: token("color-ink-secondary"),
   link: token("color-link"),
 };
 
@@ -44,11 +43,30 @@ const field = (key) => {
 const NAME = field("name");
 const ROLE = field("role");
 
-// ---- placeholder icon -------------------------------------------------------
-const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="${COLOR.secondary}"/>
+// ---- logo mark --------------------------------------------------------------
+/**
+ * The scanline D: even lines cut to the curve of a D, in the canvas colour on
+ * an ink tile, on a 100-unit grid. Small icons get fewer lines so each stays
+ * a distinct line instead of blurring into grey.
+ * @param {number} lines
+ * @param {number} radius the tile's corner radius; 0 for a full square
+ */
+const markSvg = (lines, radius) => {
+  const pitch = 52 / lines;
+  const height = pitch * 0.72;
+  const bars = Array.from({ length: lines }, (_, i) => {
+    const y = 24 + pitch * (i + 0.5) - height / 2;
+    return `<rect x="20" y="${y.toFixed(2)}" width="60" height="${height.toFixed(2)}"/>`;
+  }).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <clipPath id="d"><path d="M26 24H48A26 26 0 0 1 48 76H26Z"/></clipPath>
+  <rect width="100" height="100" rx="${radius}" fill="${COLOR.ink}"/>
+  <g clip-path="url(#d)" fill="${COLOR.canvas}">${bars}</g>
 </svg>
 `;
+};
+
+const iconSvg = markSvg(5, 22);
 writeFileSync(`${PUBLIC}favicon.svg`, iconSvg);
 
 /**
@@ -80,9 +98,8 @@ const icon32 = await sharp(Buffer.from(iconSvg))
 writeFileSync(`${PUBLIC}favicon.ico`, icoFromPng(icon32));
 
 // iOS rounds the corners itself, so the touch icon is a full square.
-await sharp({
-  create: { width: 180, height: 180, channels: 3, background: COLOR.secondary },
-})
+await sharp(Buffer.from(markSvg(7, 0)))
+  .resize(180, 180)
   .png()
   .toFile(`${PUBLIC}apple-touch-icon.png`);
 
