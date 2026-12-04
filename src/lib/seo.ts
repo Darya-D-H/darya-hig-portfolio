@@ -43,15 +43,15 @@ export function metaDescription(
 }
 
 /**
- * The absolute canonical URL for a page: no query or fragment, and always a
- * trailing slash. Astro builds each page as a folder with an index.html, so
- * the slash form is the URL the host serves and the one the sitemap lists;
- * a canonical without it would point search engines at a redirect.
+ * The absolute canonical URL for a page: no query or fragment, and no
+ * trailing slash except on the root. That is the form every link on the
+ * site uses, the one the host serves (wrangler.jsonc redirects /skills/ to
+ * /skills) and the one the sitemap lists (trailingSlash in astro.config).
  */
 export function canonicalUrl(pathname: string, origin: URL | string): string {
   const url = new URL(pathname, origin);
   url.search = "";
   url.hash = "";
-  if (!url.pathname.endsWith("/")) url.pathname = `${url.pathname}/`;
+  url.pathname = url.pathname.replace(/\/+$/, "") || "/";
   return url.href;
 }

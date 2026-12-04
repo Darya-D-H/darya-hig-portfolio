@@ -4,7 +4,10 @@ import { defineConfig, devices } from "@playwright/test";
 // Not the dev server's 4321: a running `npm run dev` would otherwise be
 // reused, and the tests would run against dev mode and its toolbar.
 const PORT = 4322;
-const BASE_URL = `http://localhost:${PORT}`;
+// E2E_BASE_URL runs the suite against a deployed site instead of a local
+// build (roadmap 7.6), e.g. E2E_BASE_URL=https://darya-dler.com.
+const LIVE_URL = process.env.E2E_BASE_URL;
+const BASE_URL = LIVE_URL ?? `http://localhost:${PORT}`;
 const DESKTOP = { width: 1440, height: 900 };
 
 // The project matrix from docs/07-test-plan.md §4. Every engine runs on
@@ -21,12 +24,14 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   // E2E runs against the built site, not the dev server.
-  webServer: {
-    command: `npm run build && npm run preview -- --port ${PORT}`,
-    url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: LIVE_URL
+    ? undefined
+    : {
+        command: `npm run build && npm run preview -- --port ${PORT}`,
+        url: BASE_URL,
+        reuseExistingServer: !process.env.CI,
+        timeout: 120_000,
+      },
   projects: [
     {
       name: "desktop-chromium",

@@ -59,13 +59,13 @@ describe("metaDescription", () => {
 describe("canonicalUrl", () => {
   const origin = "https://example.com";
 
-  it("builds an absolute URL with the trailing slash the sitemap uses", () => {
-    expect(canonicalUrl("/skills", origin)).toBe("https://example.com/skills/");
+  it("builds an absolute URL without a trailing slash, as the links use", () => {
+    expect(canonicalUrl("/skills", origin)).toBe("https://example.com/skills");
   });
 
-  it("drops a query and a fragment, keeping one trailing slash", () => {
+  it("drops a query, a fragment and a trailing slash", () => {
     expect(canonicalUrl("/skills/?ref=x#top", origin)).toBe(
-      "https://example.com/skills/",
+      "https://example.com/skills",
     );
   });
 

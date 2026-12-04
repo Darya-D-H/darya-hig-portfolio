@@ -160,10 +160,11 @@ test.describe("search metadata", () => {
       expect(description?.length ?? 0).toBeLessThanOrEqual(160);
       titles.add(title);
       descriptions.add(description ?? "");
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-        "href",
-        /^https?:\/\/.+\/$/,
-      );
+      // Absolute, and the same path as the page: no trailing slash.
+      const canonical = await page
+        .locator('link[rel="canonical"]')
+        .getAttribute("href");
+      expect(new URL(canonical ?? "").pathname).toBe(path);
       await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
         "content",
         /^https?:\/\//,
