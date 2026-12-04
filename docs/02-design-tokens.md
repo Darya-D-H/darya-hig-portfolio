@@ -202,6 +202,7 @@ Three columns because apple.com restyles type at each breakpoint rather than mer
 
 | Token                  | > 1068px                     | ≤ 1068px                        | ≤ 734px                      |
 | ---------------------- | ---------------------------- | ------------------------------- | ---------------------------- |
+| `--text-display`       | 64 / 1.0625 / 600 / −0.009em | —                               | —                            |
 | `--text-hero`          | 56 / 1.0714 / 600 / −0.005em | 48 / 1.0833 / 600 / −0.003em    | 40 / 1.1 / 600 / 0           |
 | `--text-title` (h1)    | 48 / 1.0833 / 600 / −0.003em | 40 / 1.1 / 600 / 0              | 32 / 1.125 / 600 / 0.004em   |
 | `--text-headline` (h2) | 40 / 1.1 / 600 / 0           | 32 / 1.125 / 600 / 0.004em      | 28 / 1.1428 / 600 / 0.007em  |
@@ -210,7 +211,9 @@ Three columns because apple.com restyles type at each breakpoint rather than mer
 | `--text-body`          | 17 / 1.4706 / 400 / −0.022em | 17 / 1.4706 / 400 / −0.022em    | 17 / 1.4706 / 400 / −0.022em |
 | `--text-body-sm`       | 14 / 1.4286 / 400 / −0.016em | 14 / 1.4286 / 400 / −0.016em    | 14 / 1.4286 / 400 / −0.016em |
 | `--text-caption`       | 12 / 1.3334 / 400 / −0.01em  | 12 / 1.3334 / 400 / −0.01em     | 12 / 1.3334 / 400 / −0.01em  |
-| `--text-eyebrow`       | 19 / 1.2105 / 600 / 0.012em  | 17 / 1.2353 / 600 / 0.012em     | 17 / 1.2353 / 600 / 0.012em  |
+
+`--text-display` (added 2026-12-04) is used once, for the email address on Contact above 1068px, where the 980px column fits it on one line. Below that, the address uses `--text-title` and `--text-headline`.
+| `--text-eyebrow` | 19 / 1.2105 / 600 / 0.012em | 17 / 1.2353 / 600 / 0.012em | 17 / 1.2353 / 600 / 0.012em |
 
 The bolded cell is the exact rule from the brief (`.CopyLockup_header` at `max-width: 1068px`): 24px, line-height 1.1666666667, weight 600, letter-spacing .009em. It lands on `--text-subhead` at the 1068px breakpoint, which means that style is now a token used everywhere that size of heading appears, rather than a one-off.
 
@@ -466,6 +469,12 @@ This is the implementation target. `src/styles/global.css` begins:
   --text-hero--line-height: 1.1;
   --text-hero--font-weight: 600;
   --text-hero--letter-spacing: 0em;
+
+  /* One fixed size, not responsive: Contact's address, from lg only. */
+  --text-display: 4rem; /* 64px */
+  --text-display--line-height: 1.0625;
+  --text-display--font-weight: 600;
+  --text-display--letter-spacing: -0.009em;
 
   --text-body: 1.0625rem; /* 17px */
   --text-body--line-height: 1.4706;

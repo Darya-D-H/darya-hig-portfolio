@@ -3,16 +3,16 @@
  * ContactPanel
  *
  * The whole Contact page, and nothing on it competes with the address: a
- * quiet h1, the email address large in the middle, which copies itself when
- * clicked, and one line of the phone number, location and social links
- * under it. No button. Without JavaScript the address is a plain mailto:
- * link. Every detail comes from site.config, never from here.
+ * quiet h1, the email address large in the middle of the band, which
+ * copies itself when clicked, and the location, phone number and social
+ * links at the foot of the band: stacked on phones, one line from 735px.
+ * No button. Without JavaScript the address is a plain mailto: link. Every detail comes from site.config, never from here.
  * See docs/03-components.md §4.4 and docs/01-information-architecture.md §7.
  *
  * @example
  * <ContactPanel />
  */
-import Section from "@/components/layout/Section.astro";
+import Container from "@/components/layout/Container.astro";
 import TextLink from "@/components/ui/TextLink.astro";
 import { site } from "@/site.config";
 
@@ -22,54 +22,61 @@ const tel = `tel:${site.phone.replace(/\s+/g, "")}`;
 const [user, domain] = site.email.split("@");
 ---
 
-<Section
-  labelledBy="contact-title"
-  padding="hero"
-  class="flex flex-1 flex-col justify-center"
+{/*
+ * Not Section: the column itself must stretch, so the address can sit in
+ * the middle of the band with the details at its foot. Same surface and
+ * hero padding as Section's.
+ */}
+<section
+  aria-labelledby="contact-title"
+  class="flex min-h-hero flex-1 flex-col bg-surface py-18 md:py-24 lg:py-32"
 >
-  <div class="flex flex-col items-center text-center">
-    <h1 id="contact-title" class="text-body text-text-secondary">
-      Let's talk.
-    </h1>
+  <Container class="flex flex-1 flex-col items-center text-center">
+    <div class="flex flex-1 flex-col items-center justify-center">
+      <h1 id="contact-title" class="text-body text-text-secondary">
+        Let's talk.
+      </h1>
 
-    <button
-      type="button"
-      class="email copy mt-4 text-subhead sm:text-headline lg:text-hero"
-      data-copy-email={site.email}
-      aria-describedby="copy-description"
-    >
-      {user}
-      <wbr />@{domain}
-    </button>
-    <a
-      href={`mailto:${site.email}`}
-      class="email mailto mt-4 text-subhead sm:text-headline lg:text-hero"
-    >
-      {user}
-      <wbr />@{domain}
-    </a>
+      <button
+        type="button"
+        class="email copy mt-4 text-headline sm:text-title lg:text-display"
+        data-copy-email={site.email}
+        aria-describedby="copy-description"
+      >
+        {user}
+        <wbr />@{domain}
+      </button>
+      <a
+        href={`mailto:${site.email}`}
+        class="email mailto mt-4 text-headline sm:text-title lg:text-display"
+      >
+        {user}
+        <wbr />@{domain}
+      </a>
 
-    <p
-      id="copy-hint"
-      class="hint mt-3 text-caption text-text-secondary"
-      aria-hidden="true"
-    >
-      <span class="fine">Click to copy</span>
-      <span class="coarse">Tap to copy</span>
-      <span class="done">Copied</span>
-    </p>
-    <span id="copy-description" class="sr-only">
-      Copies the address
-    </span>
-    <p class="sr-only" role="status" data-copy-status></p>
+      <p
+        id="copy-hint"
+        class="hint mt-4 text-caption text-text-secondary"
+        aria-hidden="true"
+      >
+        <span class="fine">Click to copy</span>
+        <span class="coarse">Tap to copy</span>
+        <span class="done">Copied</span>
+      </p>
+      <span id="copy-description" class="sr-only">
+        Copies the address
+      </span>
+      <p class="sr-only" role="status" data-copy-status></p>
+    </div>
 
-    <div class="mt-16 flex flex-wrap items-center justify-center gap-x-6 text-body-sm text-text-secondary">
-      <address class="flex flex-wrap items-center justify-center gap-x-6 not-italic">
+    {/* Stacked on phones (location, phone, links), one line from 735px. */}
+    <div class="mt-18 flex flex-col items-center text-body-sm text-text-secondary md:flex-row md:gap-x-6">
+      <address class="flex flex-col items-center not-italic md:flex-row md:gap-x-6">
+        <span>Based in {site.location}</span>
         <TextLink href={tel} standalone>
           <span class="sr-only">Phone: </span>
           {site.phone}
         </TextLink>
-        <span>Based in {site.location}</span>
       </address>
       <ul class="flex gap-x-6" aria-label="Elsewhere">
         <li>
@@ -84,20 +91,14 @@ const [user, domain] = site.email.split("@");
         </li>
       </ul>
     </div>
-  </div>
-</Section>
+  </Container>
+</section>
 
 <style>
-  /* The address is the page: large, primary ink, the link colour on hover. */
+  /* The address is the page: large, in primary ink, hover or not. */
   .email {
     color: var(--color-text-primary);
     min-height: var(--size-touch-min);
-    transition: color var(--duration-fast) ease-out;
-  }
-
-  .email:hover,
-  .copy[data-copied] {
-    color: var(--color-link);
   }
 
   .copy {

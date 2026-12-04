@@ -94,6 +94,12 @@
   --text-hero--font-weight: 600;
   --text-hero--letter-spacing: 0em;
 
+  /* One fixed size, not responsive: Contact's address, from lg only. */
+  --text-display: 4rem; /* 64px */
+  --text-display--line-height: 1.0625;
+  --text-display--font-weight: 600;
+  --text-display--letter-spacing: -0.009em;
+
   --text-title: 2rem; /* 32px */
   --text-title--line-height: 1.125;
   --text-title--font-weight: 600;

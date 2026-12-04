@@ -296,15 +296,15 @@ Each list is an ordered list (`<ol>`), one `<li>` per entry, each holding an `<a
 
 ## 7. Contact — `/contact`
 
-Redesigned 2026-12-04 at Darya's request: more minimal, no button. One band, everything centred, the email address in the middle and nothing competing with it. Component details are in [docs/03-components.md](03-components.md) §4.4.
+Redesigned 2026-12-04 at Darya's request: more minimal, no button. One band that fills the screen below the nav, everything centred, the email address in the middle and nothing competing with it; the location, phone number and links sit at the foot of the band. Component details are in [docs/03-components.md](03-components.md) §4.4.
 
-| Element         | Content                                                                                                                                                                   |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Heading (h1)    | `Let's talk.`, small, in secondary ink                                                                                                                                    |
-| Email           | `darya.dler.contact@gmail.com`, large. A click copies it to the clipboard; without JavaScript it is a `mailto:` link                                                      |
-| Hint            | `Click to copy` (`Tap to copy` on touch screens), then `Copied` for 2 seconds after a copy                                                                                |
-| Phone, location | One line under the hint: `+964 751 463 2525` as a standalone `tel:` link (its name starts "Phone:" for screen readers), then `Based in Erbil, Iraq` in secondary ink      |
-| Social links    | On the same line: `GitHub ›` → `https://github.com/Darya-D-H`, `LinkedIn ›` → `https://www.linkedin.com/in/darya-dler-hussein`, `rel="me noopener"`, opening in a new tab |
+| Element         | Content                                                                                                                                                                                                                |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Heading (h1)    | `Let's talk.`, small, in secondary ink                                                                                                                                                                                 |
+| Email           | `darya.dler.contact@gmail.com`, large, in primary ink (no colour change on hover). A click copies it to the clipboard; without JavaScript it is a `mailto:` link                                                       |
+| Hint            | `Click to copy` (`Tap to copy` on touch screens), then `Copied` for 2 seconds after a copy                                                                                                                             |
+| Location, phone | At the foot of the band: `Based in Erbil, Iraq` in secondary ink, then `+964 751 463 2525` as a standalone `tel:` link (its name starts "Phone:" for screen readers). Stacked on phones, one line from 735px           |
+| Social links    | Under the phone number on phones, on the same line from 735px: `GitHub ›` → `https://github.com/Darya-D-H`, `LinkedIn ›` → `https://www.linkedin.com/in/darya-dler-hussein`, `rel="me noopener"`, opening in a new tab |
 
 There is no body line and no button. The old placeholder line (`TODO: The best way to reach me is email…`) and the filled `Email me` pill went with the redesign.
 
