@@ -95,14 +95,16 @@ const [user, domain] = site.email.split("@");
 </section>
 
 <style>
-  /* The address is the page: large, in primary ink, hover or not. */
+  /* The address is the page: large, in primary ink, easing to grey on hover. */
   .email {
     color: var(--color-text-primary);
     min-height: var(--size-touch-min);
+    cursor: pointer;
+    transition: color var(--duration-base) ease-out;
   }
 
-  .copy {
-    cursor: copy;
+  .email:hover {
+    color: var(--color-text-secondary);
   }
 
   /* Copy needs the script; without it, the mailto: link and no hint. */
