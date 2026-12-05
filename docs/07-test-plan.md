@@ -362,7 +362,7 @@ Run in order before any deploy:
 - [ ] `LICENSE` present; Inter's OFL notice included in the build
 - [ ] `site` is set to the real origin; sitemap and canonical URLs are correct
 - [ ] `base` resolved for the chosen host, and the deployed site re-verified ([ADR-0005](adr/ADR-0005-defer-hosting-decision.md))
-- [ ] The `mailto:` opens a message to darya.dler.contact@gmail.com; GitHub and LinkedIn URLs resolve (not a 404 on either site)
+- [ ] Clicking the address on Contact copies darya.dler.contact@gmail.com and shows "Copied"; with JavaScript off it is a `mailto:` link that opens a message to it; GitHub and LinkedIn URLs resolve (not a 404 on either site)
 - [ ] The host returns status `404`, not `200`, for an unknown path (`curl -I <site>/nope`)
 - [ ] `robots.txt` and `og-image.png` present
 - [ ] `docs/accessibility-report.md` written with date, tools and findings
