@@ -10,41 +10,41 @@ The state list is not boilerplate. The most common failure in a portfolio build 
 
 ## 1. Component inventory
 
-| Component          | Folder   | Ships JS              | Used on                                    |
-| ------------------ | -------- | --------------------- | ------------------------------------------ |
-| `Nav`              | layout   | no                    | all                                        |
-| `MobileMenu`       | layout   | yes                   | all, below 735px                           |
-| `Footer`           | layout   | no                    | all                                        |
-| `Container`        | layout   | no                    | all                                        |
-| `Section`          | layout   | no                    | all                                        |
-| `SkipLink`         | layout   | no                    | all                                        |
-| `TextLink`         | ui       | no                    | most                                       |
-| `Card`             | ui       | —                     | deleted in R.8; see §3.3                   |
-| `Tag`              | ui       | —                     | deleted in R.8; see §3.4                   |
-| `Eyebrow`          | ui       | no                    | most                                       |
-| `Divider`          | ui       | no                    | project detail                             |
-| `Chevron`          | ui       | no                    | `TextLink`, back link, pager, lightbox     |
-| `Reveal`           | ui       | yes (shared module)   | all below the fold                         |
-| `Hero`             | sections | yes (`hero-dots.ts`)  | home                                       |
-| `ThemeToggle`      | ui       | yes (`theme.ts`)      | all (in `Nav`)                             |
-| `AboutSection`     | sections | no                    | home                                       |
-| `FeaturedProjects` | sections | no                    | home                                       |
-| `FeaturedRow`      | sections | no                    | home                                       |
-| `ProjectRow`       | sections | no                    | projects                                   |
-| `SpecRow`          | sections | no                    | project detail, skills, home skills teaser |
-| `SkillsSheet`      | sections | no                    | home, skills                               |
-| `Timeline`         | sections | no                    | experience (year chapters)                 |
-| `TimelineNode`     | sections | no                    | experience (one chapter)                   |
-| `Signature`        | ui       | no (CSS animation)    | home hero                                  |
-| `ProjectPager`     | sections | no                    | project detail                             |
-| `ErrorPage`        | sections | no                    | 404                                        |
-| `PageHeader`       | sections | no                    | projects, skills, experience               |
-| `Gallery`          | sections | yes (lightbox)        | project detail                             |
-| `Lightbox`         | sections | yes                   | project detail                             |
-| `ContactPanel`     | sections | yes (`copy-email.ts`) | contact                                    |
-| `BackToTop`        | ui       | no                    | all (in footer)                            |
+| Component          | Folder   | Ships JS                   | Used on                                    |
+| ------------------ | -------- | -------------------------- | ------------------------------------------ |
+| `Nav`              | layout   | no                         | all                                        |
+| `MobileMenu`       | layout   | yes                        | all, below 735px                           |
+| `Footer`           | layout   | no                         | all                                        |
+| `Container`        | layout   | no                         | all                                        |
+| `Section`          | layout   | no                         | all                                        |
+| `SkipLink`         | layout   | no                         | all                                        |
+| `TextLink`         | ui       | no                         | most                                       |
+| `Card`             | ui       | —                          | deleted in R.8; see §3.3                   |
+| `Tag`              | ui       | —                          | deleted in R.8; see §3.4                   |
+| `Eyebrow`          | ui       | no                         | most                                       |
+| `Divider`          | ui       | no                         | project detail                             |
+| `Chevron`          | ui       | no                         | `TextLink`, back link, pager, lightbox     |
+| `Reveal`           | ui       | yes (shared module)        | all below the fold                         |
+| `Hero`             | sections | yes (`hero-dots.ts`)       | home                                       |
+| `ThemeToggle`      | ui       | yes (`theme.ts`)           | all (in `Nav`)                             |
+| `AboutSection`     | sections | no                         | home                                       |
+| `FeaturedProjects` | sections | yes (`featured-scroll.ts`) | home                                       |
+| `FeaturedRow`      | sections | no                         | home                                       |
+| `ProjectRow`       | sections | no                         | projects                                   |
+| `SpecRow`          | sections | no                         | project detail, skills, home skills teaser |
+| `SkillsSheet`      | sections | no                         | home, skills                               |
+| `Timeline`         | sections | no                         | experience (year chapters)                 |
+| `TimelineNode`     | sections | no                         | experience (one chapter)                   |
+| `Signature`        | ui       | no (CSS animation)         | home hero                                  |
+| `ProjectPager`     | sections | no                         | project detail                             |
+| `ErrorPage`        | sections | no                         | 404                                        |
+| `PageHeader`       | sections | no                         | projects, skills, experience               |
+| `Gallery`          | sections | yes (lightbox)             | project detail                             |
+| `Lightbox`         | sections | yes                        | project detail                             |
+| `ContactPanel`     | sections | yes (`copy-email.ts`)      | contact                                    |
+| `BackToTop`        | ui       | no                         | all (in footer)                            |
 
-Six client-side modules in total: `menu.ts`, `reveal.ts`, `lightbox.ts`, since the 2026-12 restyle `theme.ts` (the toggle) and `hero-dots.ts` (the Home hero, loaded on Home only), and since 2026-12-04 `copy-email.ts` (Contact's click-to-copy address, loaded on Contact only), plus the sub-1 KB inline theme script in `<head>`. `BackToTop` is a plain anchor to `#main` with `scroll-behavior: smooth` in CSS, so it needs no JavaScript. The budget stays 15 KB for any one page; `hero-dots.ts` has a 5 KB share of it (minified and gzipped).
+Seven client-side modules in total: `menu.ts`, `reveal.ts`, `lightbox.ts`, since the 2026-12 restyle `theme.ts` (the toggle) and `hero-dots.ts` (the Home hero, loaded on Home only), since 2026-12-04 `copy-email.ts` (Contact's click-to-copy address, loaded on Contact only), and since 2026-12-05 `featured-scroll.ts` (Home's work strip buttons, loaded on Home only), plus the sub-1 KB inline theme script in `<head>`. `BackToTop` is a plain anchor to `#main` with `scroll-behavior: smooth` in CSS, so it needs no JavaScript. The budget stays 15 KB for any one page; `hero-dots.ts` has a 5 KB share of it (minified and gzipped).
 
 ---
 
@@ -232,17 +232,18 @@ Wrapper that fades and lifts its children when they scroll into view. Full spec 
 
 `ProjectCard` and `ProjectGrid` are replaced by two row components. Neither uses `Card` or `Tag`.
 
-**`FeaturedRow`** (Home, three of them):
+**`FeaturedRow`** (Home, three of them; a slide in the work strip since 2026-12-05):
 
-| Element | Token                                          | Notes                                                               |
-| ------- | ---------------------------------------------- | ------------------------------------------------------------------- |
-| Image   | 16:10, full content width, `--radius-card`     | `loading="lazy"`: Home's featured section is below the fold         |
-| Eyebrow | `text-eyebrow`, secondary ink                  | `projectType · year`, each part only if present; nothing if neither |
-| Title   | `text-headline`                                | The `<a>`, stretched over the row (`data-row-link`, §3.3)           |
-| Summary | `text-body-lg`, secondary ink                  | Not clamped                                                         |
-| Cue     | `TextLink` styling with chevron, `aria-hidden` | `Read the case study ›`; visual only, the row is already the link   |
+| Element | Token                                           | Notes                                                       |
+| ------- | ----------------------------------------------- | ----------------------------------------------------------- |
+| Image   | 16:10, `--radius-card`, the slide's full width  | `loading="lazy"`: Home's featured section is below the fold |
+| Caption | `text-body`, `mt-4`, `max-w-content-md`         | One line that may wrap: the title, then the summary         |
+| Title   | `h3`, inline, semibold, primary ink             | The `<a>`, stretched over the slide (`data-row-link`, §3.3) |
+| Summary | Secondary ink, after the title on the same line | Not clamped                                                 |
 
-The row's fill and focus ring reach 16px past its content (24px from 735px), with `--radius-card` corners, so hover and focus have room around the image; negative margins of the same size keep the content on the column edge. The cue underlines while the row is hovered.
+No eyebrow and no `Read the case study ›` cue: the image and the title already say "open this". The slide keeps `.row-link` for the stretched link and the focus ring, but not its hover fill, which would box the image in like a card; hover underlines the title instead.
+
+**`FeaturedProjects`** lays the three slides in one horizontal strip, Darya's pick on 2026-12-05 after the work section on johnyvino.com (the idea only; none of that site's code, words or look). The strip is a `<ul>` as wide as the page, padded by `--column-inset` (global.css) so the first slide starts on the content column and the next one peeks in from the right. Slides are 5/6 of the column on phones and 3/4 from 735px, `gap-4` then `gap-6`, and snap to the column edge (`scroll-snap-type: x mandatory`, `scroll-padding-inline: --column-inset`). It scrolls natively by swipe, trackpad and keyboard focus. From 735px, beside the `Selected work` heading, a previous and a next button (44px round, `--color-surface-sunken`, `Chevron`) step one slide at a time and are disabled at their ends, with a 64px hairline bar between them whose thumb shows the part of the strip in view. `featured-scroll.ts` runs them; a second press during the smooth scroll steps on from where the first was heading. Smooth scrolling is off under reduced motion. Without JavaScript the buttons are hidden and the native scrollbar stays; with it, the scrollbar is hidden. `See all projects ›` follows the strip.
 
 **`ProjectRow`** (`/projects`, one per project):
 
@@ -254,7 +255,7 @@ The row's fill and focus ring reach 16px past its content (24px from 735px), wit
 | Stack line | `text-body-sm`, secondary ink          | `tags` joined with `·`; omitted when empty                                                                                 |
 | Chevron    | `Chevron`, tertiary ink, `aria-hidden` | Right edge, vertically centred, above 734px only                                                                           |
 
-As on `FeaturedRow`, the fill and focus ring reach 16px past the column (24px from 735px), with `--radius-card` corners, and negative margins keep the content on the column edge. Each row sits 4px inside its hairlines, so neighbouring rows are 9px apart: adjacent targets need 8px (docs/05 §1.4).
+The fill and focus ring reach 16px past the column (24px from 735px), with `--radius-card` corners, and negative margins keep the content on the column edge. Each row sits 4px inside its hairlines, so neighbouring rows are 9px apart: adjacent targets need 8px (docs/05 §1.4).
 
 Shared behaviour: hover tints the row `--color-surface-sunken` over `--duration-fast`; focus draws the ring on the row via `:has(:focus-visible)` (§3.3). No lift and no shadow: on a hairline-ruled sheet a floating row breaks the sheet. The heading level is a prop (`h2` on `/projects`, `h3` on Home).
 

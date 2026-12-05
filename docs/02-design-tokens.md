@@ -285,6 +285,8 @@ Modelled directly on apple.com's content column.
 | 735–1068px | 692px             | 22px        |
 | ≤ 734px    | 100%              | 22px        |
 
+`--column-inset` (added 2026-12-05) is the space between the page edge and the content column: 22px up to 734px, then half of what is left beside the 692px or 980px column, never under 22px. Its `%` is the width of the box it is used on, so it only works on a box as wide as the page. Home's work strip uses it as its padding and its snap padding, so a full-width strip still starts on the column.
+
 A `--container-wide` of 1280px exists for the project gallery and the hero image, which are allowed to exceed the text column. A `--container-narrow` of 680px holds the contact panel ([docs/03-components.md](03-components.md) §4.4).
 
 ### Breakpoints

@@ -29,4 +29,4 @@ v1 was light only; dark mode was a recorded non-goal, with the token layer built
 - Two more client modules (`theme.ts` and the hero's `hero-dots.ts`) and one inline script. The per-page JS budget stays 15 KB.
 - Every contrast pair, axe run and visual baseline now exists twice. The test matrix gains `dark` and `dark-mobile` Playwright projects.
 - Screenshots in project pages are not swapped per theme.
-- The "exactly three client modules" rule in the project's working notes becomes five. (A sixth, `copy-email.ts` on Contact, came on 2026-12-04; see docs/03-components.md §4.4.)
+- The "exactly three client modules" rule in the project's working notes becomes five. (A sixth, `copy-email.ts` on Contact, came on 2026-12-04, and a seventh, `featured-scroll.ts` on Home, on 2026-12-05; see docs/03-components.md §4.1 and §4.4.)
