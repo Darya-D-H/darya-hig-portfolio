@@ -17,26 +17,13 @@ stack:
   framework: ["Laravel 11", "Blade", "Tailwind CSS"]
   data: ["MySQL", "Eloquent"]
   tooling: ["Vite", "Pest", "GitHub Actions"]
-challenge: >
+description: >
   TODO: The studio tracked invoices in a shared spreadsheet. Nobody could tell
-  which invoices were overdue without reading every row, and two people editing
-  at once regularly overwrote each other.
-solution: >
-  TODO: A single-purpose app with one list view, a status derived from the due
-  date rather than typed by hand, and a weekly digest email. Describe one real
-  decision and the reason behind it.
-outcome: >
-  TODO: Overdue invoices became visible at a glance. Quantify if you can, such
-  as time saved per week, errors avoided, or invoices chased on time.
-designSystem:
-  notes: >
-    TODO: Notes on the type scale, spacing system and component set used, and
-    anything you would do differently.
-  palette:
-    - { name: "Primary", value: "#1f6feb" }
-    - { name: "Overdue", value: "#cf222e" }
-    - { name: "Surface", value: "#ffffff" }
-  typeSample: "TODO: Invoice INV-0042 is 12 days overdue"
+  which invoices were overdue without reading every row, and two people
+  editing at once regularly overwrote each other. A single-purpose app with
+  one list view, a status derived from the due date rather than typed by hand,
+  and a weekly digest email. Describe one real decision and the reason behind
+  it.
 gallery:
   - src: "../../assets/projects/invoice-tracker/list.png"
     alt: "Invoice list filtered to overdue invoices, sorted by days late"
@@ -51,5 +38,5 @@ links:
   source: "https://github.com/example/invoice-tracker"
 ---
 
-TODO: Optional extra prose for this project. Anything that does not fit the
-challenge, solution and outcome structure goes here and renders after it.
+TODO: Optional extra prose for this project. It renders after the
+description, as Notes.

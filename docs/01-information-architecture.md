@@ -149,17 +149,14 @@ Laid out like a tech-specs page (restyle, 2026-12-02): a short header and the he
 3. **Hero image** — the project's primary screenshot, full content width, `--radius-card`. The LCP element: eager, never revealed.
 4. **Spec rows** — each a `<section>` with its h2 as the row label. A hairline divider above each row.
 
-| Row (h2 label)  | Content                                                              | Rendered when           |
-| --------------- | -------------------------------------------------------------------- | ----------------------- |
-| `Overview`      | Year and Role as a `<dl>`, side by side                              | Year or Role exists     |
-| `Challenge`     | Prose                                                                | Always (required field) |
-| `Solution`      | Prose                                                                | Always                  |
-| `Outcome`       | Prose                                                                | Always                  |
-| `Notes`         | The free Markdown body                                               | The body is not empty   |
-| `Stack`         | A `<dl>`: Language, Framework, Data, Tooling, each a `·`-joined line | Any group has items     |
-| `Design system` | Prose, then the optional palette swatches and type sample            | `designSystem` exists   |
-| `Gallery`       | The gallery grid; each image opens the lightbox                      | `gallery` exists        |
-| `Links`         | `View live site ›`, `View source ›`                                  | Either URL exists       |
+| Row (h2 label) | Content                                                              | Rendered when           |
+| -------------- | -------------------------------------------------------------------- | ----------------------- |
+| `Overview`     | Year and Role as a `<dl>`, side by side                              | Year or Role exists     |
+| `Description`  | Prose                                                                | Always (required field) |
+| `Notes`        | The free Markdown body                                               | The body is not empty   |
+| `Stack`        | A `<dl>`: Language, Framework, Data, Tooling, each a `·`-joined line | Any group has items     |
+| `Gallery`      | The gallery grid; each image opens the lightbox                      | `gallery` exists        |
+| `Links`        | `View live site ›`, `View source ›`                                  | Either URL exists       |
 
 5. **Previous / next projects** — the two-up pair, after the last row's divider. Component spec in [docs/03-components.md](03-components.md) §4.5.
 6. **Footer CTA, `#f5f5f7` band** — `See all projects ›` and `Get in touch ›`.

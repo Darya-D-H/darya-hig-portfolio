@@ -115,3 +115,7 @@ The schema's rigidity is the point. A portfolio where each project is described 
 4. [ ] Assert the exactly-three-featured invariant on the Home page
 5. [ ] Verify each optional section omits itself cleanly, with no empty band left behind
 6. [ ] Confirm `draft: true` entries are absent from the production build
+
+## Amendment, 2026-12-05
+
+The challenge, solution and outcome fields became one required `description`, and the design-system notes were removed. The schema still requires the prose a reader needs, but in one passage rather than three fixed headings. See [docs/06-content-model.md](../06-content-model.md) §1.

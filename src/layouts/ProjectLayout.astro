@@ -4,8 +4,7 @@
  *
  * A project detail page laid out like a tech-specs sheet: back link,
  * header and hero, then every fact in a labelled SpecRow (Overview,
- * Challenge, Solution, Outcome, Notes, Stack, Design system, Gallery,
- * Links), prev/next, and a closing grey band. An optional row is omitted
+ * Description, Notes, Stack, Gallery, Links), prev/next, and a closing grey band. An optional row is omitted
  * outright when its data is absent, so a sparse project leaves no empty row
  * or stray hairline. See docs/01-information-architecture.md §4.
  *
@@ -45,12 +44,6 @@ const overview = [
   { label: "Year", value: p.year },
   { label: "Role", value: p.role },
 ].filter((item): item is { label: string; value: string } => !!item.value);
-
-const caseStudy = [
-  { id: "challenge", heading: "Challenge", text: p.challenge },
-  { id: "solution", heading: "Solution", text: p.solution },
-  { id: "outcome", heading: "Outcome", text: p.outcome },
-];
 
 const stackGroups = [
   { label: "Language", items: p.stack.language },
@@ -107,15 +100,13 @@ const stackGroups = [
         </SpecRow>
       )}
 
-      {caseStudy.map(({ id, heading, text }) => (
-        <SpecRow id={id} label={heading}>
-          <div class="prose">
-            {paragraphs(text).map((para) => (
-              <p class="text-body">{para}</p>
-            ))}
-          </div>
-        </SpecRow>
-      ))}
+      <SpecRow id="description" label="Description">
+        <div class="prose">
+          {paragraphs(p.description).map((para) => (
+            <p class="text-body">{para}</p>
+          ))}
+        </div>
+      </SpecRow>
 
       {hasBody && (
         <SpecRow id="notes" label="Notes">
@@ -135,40 +126,6 @@ const stackGroups = [
               </div>
             ))}
           </dl>
-        </SpecRow>
-      )}
-
-      {p.designSystem && (
-        <SpecRow id="design-system" label="Design system">
-          <div class="prose">
-            {paragraphs(p.designSystem.notes).map((para) => (
-              <p class="text-body">{para}</p>
-            ))}
-          </div>
-          {p.designSystem.palette && (
-            <ul class="mt-8 flex flex-wrap gap-6" aria-label="Palette">
-              {p.designSystem.palette.map(({ name, value }) => (
-                <li class="flex items-center gap-3">
-                  <span
-                    class="size-10 rounded-sm border border-border-subtle"
-                    style={`background-color: ${value}`}
-                    aria-hidden="true"
-                  />
-                  <span class="text-body-sm">
-                    {name}
-                    <span class="block font-mono text-caption text-text-secondary">
-                      {value}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-          {p.designSystem.typeSample && (
-            <p class="mt-8 rounded-sm bg-surface-sunken p-6 text-headline">
-              {p.designSystem.typeSample}
-            </p>
-          )}
         </SpecRow>
       )}
 
