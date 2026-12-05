@@ -35,10 +35,8 @@ const projects = defineCollection({
       hero: image().optional(), // falls back to the thumbnail
       heroAlt: z.string().optional(), // falls back to thumbnailAlt
 
-      // --- case study: front matter, so none of the three can be missing ---
-      challenge: z.string(),
-      solution: z.string(),
-      outcome: z.string(),
+      // --- description: front matter, so it cannot be missing ---
+      description: z.string(),
 
       // --- tech stack, grouped so it scans ---
       stack: z.object({
@@ -48,23 +46,6 @@ const projects = defineCollection({
         tooling: z.array(z.string()).default([]),
       }),
       tags: z.array(z.string()).max(3), // the ones shown on the card
-
-      // --- design system notes: the section is omitted when absent ---
-      designSystem: z
-        .object({
-          notes: z.string(),
-          palette: z
-            .array(
-              z.object({
-                name: z.string(),
-                // It goes into a style attribute: a colour and nothing more.
-                value: z.string().regex(/^#[0-9a-f]{6}$/i, "Use #rrggbb"),
-              }),
-            )
-            .optional(),
-          typeSample: z.string().optional(),
-        })
-        .optional(),
 
       // --- gallery: one image is a hero, not a gallery ---
       gallery: z

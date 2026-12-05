@@ -15,23 +15,16 @@ stack:
   language: ["TypeScript", "CSS"]
   framework: ["Astro 7", "Tailwind CSS v4"]
   tooling: ["Vitest", "Playwright", "axe-core", "GitHub Actions"]
-challenge: >
+description: >
   TODO: Show engineering work to recruiters in under three minutes, on a phone
-  or a laptop, without the site itself getting in the way.
-solution: >
-  TODO: A static site with a documented token system, no client framework and
-  three small scripts. Every page is checked for accessibility in CI.
-outcome: >
-  TODO: Lighthouse scores, page weight, and anything a recruiter said about it.
-designSystem:
-  notes: >
-    TODO: A summary of the token system: semantic colour names, a type scale
-    that changes at two breakpoints, and why sizes are in rem.
+  or a laptop, without the site itself getting in the way. A static site with
+  a documented token system, no client framework and three small scripts.
+  Every page is checked for accessibility in CI.
 gallery:
   - src: "../../assets/projects/portfolio-site/home.png"
     alt: "Home page at desktop width with the about section below the hero"
   - src: "../../assets/projects/portfolio-site/project.png"
-    alt: "A project detail page showing the challenge, solution and outcome sections"
+    alt: "A project detail page showing its description and stack"
   - src: "../../assets/projects/portfolio-site/menu.png"
     alt: "Mobile menu open over the home page on a phone-sized screen"
 links:

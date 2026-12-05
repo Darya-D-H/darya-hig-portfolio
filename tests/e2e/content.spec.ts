@@ -79,27 +79,14 @@ test("a project without a live link shows only its source link", async ({
   );
 });
 
-test("a project without a design system has no such heading", async ({
-  page,
-}) => {
-  for (const slug of ["api-gateway", "cli-toolkit"]) {
-    await page.goto(`/projects/${slug}`);
-    await expect(
-      page.getByRole("heading", { name: "Design system" }),
-    ).toHaveCount(0);
-  }
-});
-
-test("every project page has its Challenge, Solution and Outcome rows", async ({
-  page,
-}) => {
+test("every project page has its Description row", async ({ page }) => {
   for (const slug of LIST_ORDER) {
     await page.goto(`/projects/${slug}`);
-    for (const name of ["Challenge", "Solution", "Outcome"]) {
-      const row = page.getByRole("region", { name });
-      await expect(row).toHaveCount(1);
-      await expect(row.getByRole("heading", { level: 2 })).toHaveText(name);
-    }
+    const row = page.getByRole("region", { name: "Description" });
+    await expect(row).toHaveCount(1);
+    await expect(row.getByRole("heading", { level: 2 })).toHaveText(
+      "Description",
+    );
   }
 });
 
@@ -112,9 +99,7 @@ test("the sparse project has only the rows it has data for", async ({
     .locator("section[aria-labelledby] h2")
     .allTextContents();
   expect(rows.map((t) => t.trim())).toEqual([
-    "Challenge",
-    "Solution",
-    "Outcome",
+    "Description",
     "Stack",
     "Gallery",
   ]);

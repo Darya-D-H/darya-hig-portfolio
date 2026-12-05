@@ -232,18 +232,18 @@ One branch per task, in this order: R.1, R.1a and R.1b first because every compo
 
 **Goal:** replace every placeholder.
 
-| #    | Task                                                        | Acceptance                                                | Verify              |
-| ---- | ----------------------------------------------------------- | --------------------------------------------------------- | ------------------- |
-| 8.1  | Hero and about copy                                         | No `TODO:`                                                | `check:todo --prod` |
-| 8.2  | Real project screenshots, optimised                         | No placeholder images                                     | Visual              |
-| 8.3  | Real case studies: challenge, solution, outcome per project | Written; outcomes quantified where honest                 | Read                |
-| 8.4  | Real tech stacks and design-system notes                    | Accurate                                                  | Read                |
-| 8.5  | Real alt text on every image                                | Describes content, not medium                             | VoiceOver           |
-| 8.6  | Real experience entries                                     | Accurate dates and bullets                                | Read                |
-| 8.7  | Confirmed skill categories                                  | Accurate                                                  | Read                |
-| 8.8  | Contact details                                             | Email, GitHub and LinkedIn all open the right destination | Click each          |
-| 8.9  | Re-run the full release checklist                           | All green                                                 | All suites          |
-| 8.10 | Tag `v1.1`                                                  | Tag pushed                                                | `git tag -l`        |
+| #    | Task                                | Acceptance                                                | Verify              |
+| ---- | ----------------------------------- | --------------------------------------------------------- | ------------------- |
+| 8.1  | Hero and about copy                 | No `TODO:`                                                | `check:todo --prod` |
+| 8.2  | Real project screenshots, optimised | No placeholder images                                     | Visual              |
+| 8.3  | Real descriptions, one per project  | Written; results quantified where honest                  | Read                |
+| 8.4  | Real tech stacks                    | Accurate                                                  | Read                |
+| 8.5  | Real alt text on every image        | Describes content, not medium                             | VoiceOver           |
+| 8.6  | Real experience entries             | Accurate dates and bullets                                | Read                |
+| 8.7  | Confirmed skill categories          | Accurate                                                  | Read                |
+| 8.8  | Contact details                     | Email, GitHub and LinkedIn all open the right destination | Click each          |
+| 8.9  | Re-run the full release checklist   | All green                                                 | All suites          |
+| 8.10 | Tag `v1.1`                          | Tag pushed                                                | `git tag -l`        |
 
 **Gate:** `npm run check:todo --prod` passes. No placeholder text is public.
 

@@ -43,10 +43,8 @@ const projects = defineCollection({
       hero: image().optional(), // detail page banner; falls back to thumbnail
       heroAlt: z.string().optional(),
 
-      // --- case study ---
-      challenge: z.string(), // markdown-capable prose
-      solution: z.string(),
-      outcome: z.string(),
+      // --- description ---
+      description: z.string(), // prose; blank lines separate paragraphs
 
       // --- tech stack, grouped ---
       stack: z.object({
@@ -56,22 +54,6 @@ const projects = defineCollection({
         tooling: z.array(z.string()).default([]),
       }),
       tags: z.array(z.string()).max(3), // the <=3 shown as the stack line on /projects
-
-      // --- design system notes (section omitted entirely if absent) ---
-      designSystem: z
-        .object({
-          notes: z.string(),
-          palette: z
-            .array(
-              z.object({
-                name: z.string(),
-                value: z.string().regex(/^#[0-9a-f]{6}$/i),
-              }),
-            )
-            .optional(),
-          typeSample: z.string().optional(),
-        })
-        .optional(),
 
       // --- gallery ---
       gallery: z
@@ -99,9 +81,7 @@ const projects = defineCollection({
 
 **`thumbnailAlt` is required, `heroAlt` is not.** The thumbnail is a project row's only image and always needs a description. The hero image on the detail page is frequently the same screenshot shown larger, in which case repeating the alt text is noise for a screen reader — so `heroAlt` is optional and falls back to `thumbnailAlt`, and if the hero is genuinely decorative it can be set to `""`.
 
-**`challenge`, `solution` and `outcome` are front matter fields, not the Markdown body.** This forces all three to exist — a project file cannot be committed with a solution and no outcome. The Markdown body is left free for any additional prose a particular project needs, rendered after the outcome section.
-
-**Palette values are validated as `#rrggbb`.** The value is written into an inline `style` attribute for the swatch. Astro escapes the attribute, so this is not an XSS hole, but an unvalidated string can still carry extra declarations (`red; background-image: url(…)`) into the page. A regex costs nothing and makes a typo a build error (restyle review, 2026-12-02).
+**`description` is a front matter field, not the Markdown body.** This forces it to exist: a project file cannot be committed without one. It replaced the earlier challenge, solution and outcome fields (2026-12-05): one description reads as a person talking about their work, where three fixed headings read as a template. The Markdown body is left free for any additional prose a particular project needs, rendered after the description as Notes.
 
 **`gallery` has `.min(2)`.** A one-image "gallery" with a lightbox is worse than a single inline image. If there is only one screenshot, it belongs as the hero.
 
@@ -150,24 +130,11 @@ stack:
   framework: ["Laravel 11", "Blade", "Tailwind CSS"]
   data: ["MySQL", "Eloquent"]
   tooling: ["Vite", "Pest", "GitHub Actions"]
-challenge: >
+description: >
   TODO: The studio tracked invoices in a shared spreadsheet. Nobody could tell
-  which invoices were overdue without reading every row, and two people editing
-  at once regularly overwrote each other.
-solution: >
-  TODO: A single-purpose app with one list view, a status derived from the due
-  date rather than typed by hand, and a weekly digest email. Describe one real
-  decision and the reason behind it.
-outcome: >
-  TODO: Overdue invoices became visible at a glance. Quantify if you can —
-  time saved per week, errors avoided, invoices chased on time.
-designSystem:
-  notes: >
-    TODO: Notes on the type scale, spacing system and component set used,
-    and anything you would do differently.
-  palette:
-    - { name: "Primary", value: "#1f6feb" }
-    - { name: "Surface", value: "#ffffff" }
+  which invoices were overdue without reading every row. A single-purpose app
+  with one list view, a status derived from the due date rather than typed by
+  hand, and a weekly digest email.
 gallery:
   - {
       src: "../../assets/projects/invoice-tracker/list.png",
@@ -182,8 +149,8 @@ links:
   source: "https://github.com/example/invoice-tracker"
 ---
 
-TODO: Optional extra prose for this project. Anything that does not fit the
-challenge / solution / outcome structure goes here and renders after it.
+TODO: Optional extra prose for this project. It renders after the
+description, as Notes.
 ```
 
 ---
@@ -313,10 +280,10 @@ Six projects, varied deliberately so the templates are tested against realistic 
 | #   | Slug                | Featured | Shape being tested                                                                                                               |
 | --- | ------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | `invoice-tracker`   | yes      | The complete record: every optional field populated, 4 gallery images, both links                                                |
-| 2   | `component-library` | yes      | Has `designSystem` with a palette and type sample — the design-system section at full size                                       |
+| 2   | `component-library` | yes      | A second full record: 3 gallery images and both links                                                                            |
 | 3   | `api-gateway`       | yes      | **No gallery, no live link.** Source link only. Tests that the gallery and link sections vanish cleanly rather than leaving gaps |
 | 4   | `booking-widget`    | no       | **Long title and long summary**, at the 60- and 140-character limits, to test row wrapping and heading wrap                      |
-| 5   | `cli-toolkit`       | no       | **Minimum viable record**: no `year`, no `role`, no `designSystem`, 2 gallery images. Tests that the Overview row omits itself   |
+| 5   | `cli-toolkit`       | no       | **Minimum viable record**: no `year`, no `role`, 2 gallery images. Tests that the Overview row omits itself                      |
 | 6   | `portfolio-site`    | no       | This site, self-referentially. Tests a project whose live link points to the host site itself                                    |
 
 Projects 3 and 5 are the important ones. A set of six fully-populated records will not reveal that an absent optional section leaves 100px of empty band behind it.
@@ -324,7 +291,7 @@ Projects 3 and 5 are the important ones. A set of six fully-populated records wi
 ### Placeholder copy rules
 
 - Every placeholder string begins with `TODO:` so it is greppable. `npm run check:todo` fails the build when `--prod` is set, which prevents placeholder text shipping by accident.
-- Placeholder prose is realistic in **length and shape** — a real two-sentence challenge, not `Lorem ipsum dolor sit amet`. A layout judged against lorem ipsum looks fine and then breaks on real sentences with real word lengths.
+- Placeholder prose is realistic in **length and shape** — a real two-sentence description, not `Lorem ipsum dolor sit amet`. A layout judged against lorem ipsum looks fine and then breaks on real sentences with real word lengths.
 - Alt text placeholders are written as real alt text, because writing good alt text is a skill and leaving `TODO: alt` teaches nothing about whether the pattern works.
 - Placeholder images: generated PNGs at the correct aspect ratios and realistic file sizes (roughly 200–400 KB before optimisation), so the performance budget is tested against something representative. A 2 KB placeholder makes the Lighthouse score meaningless. `node scripts/generate-placeholders.mjs` writes them deterministically: a gradient in each project's colour with blocky noise, sized to about 300 KB, labelled with the project and view. Cards and gallery shots are 16:10 (1280 × 800 and 1600 × 1000); heroes are 1960 × 1102, the 980px column at 2x.
 
@@ -339,7 +306,7 @@ Projects 3 and 5 are the important ones. A set of six fully-populated records wi
 | `title` under 60 characters                                     | Longer titles wrap to three lines in a project row at mobile width                                                   |
 | Images live in `src/assets/projects/<slug>/`, not in `public/`  | Only `src/assets` goes through `astro:assets` optimisation; anything in `public/` is served unprocessed at full size |
 | Alt text describes the content, not the medium                  | "Invoice list showing five overdue invoices", not "screenshot of the app"                                            |
-| `draft: true` excludes a project from production                | Lets a half-written case study be committed without publishing it                                                    |
+| `draft: true` excludes a project from production                | Lets a half-written project be committed without publishing it                                                       |
 
 ### Where SEO fields come from
 

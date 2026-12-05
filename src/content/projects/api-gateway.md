@@ -17,16 +17,11 @@ stack:
   framework: ["Slim"]
   data: ["Redis", "PostgreSQL"]
   tooling: ["Docker", "PHPUnit"]
-challenge: >
+description: >
   TODO: Four older services each handled authentication differently, and one
-  of them fell over whenever a client retried in a tight loop.
-solution: >
-  TODO: A thin gateway that checks tokens once, applies per-client rate limits
-  backed by Redis, and forwards requests unchanged, so none of the services
-  had to be rewritten.
-outcome: >
-  TODO: What changed after it shipped. Fewer incidents, a single place to
-  rotate credentials, or response times you measured before and after.
+  of them fell over whenever a client retried in a tight loop. A thin gateway
+  that checks tokens once, applies per-client rate limits backed by Redis, and
+  forwards requests unchanged, so none of the services had to be rewritten.
 links:
   source: "https://github.com/example/api-gateway"
 ---

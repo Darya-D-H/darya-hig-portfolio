@@ -16,16 +16,12 @@ stack:
   framework: ["Lit", "Laravel"]
   data: ["MySQL"]
   tooling: ["Vite", "Cypress"]
-challenge: >
+description: >
   TODO: Patients booked by phone, and the clinic double-booked slots whenever
-  two receptionists took calls at the same time.
-solution: >
-  TODO: A widget the clinic embeds with one script tag. It reads live
-  availability, holds a slot for two minutes while the patient confirms, and
-  writes the booking straight into the clinic's calendar.
-outcome: >
-  TODO: Share of bookings made online after launch, and whether double
-  bookings stopped.
+  two receptionists took calls at the same time. A widget the clinic embeds
+  with one script tag. It reads live availability, holds a slot for two
+  minutes while the patient confirms, and writes the booking straight into the
+  clinic's calendar.
 gallery:
   - src: "../../assets/projects/booking-widget/calendar.png"
     alt: "Slot picker on a phone screen with Thursday morning selected"
