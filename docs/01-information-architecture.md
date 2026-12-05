@@ -67,7 +67,7 @@ The interaction is the one on johnyvino.com's hero (Darya's pick, 2026-12-02): a
 
 ### 2.2 About — `#f5f5f7` band
 
-Unchanged by the restyle. A short self-introduction. Two columns on desktop, stacked on mobile: a section heading on the left, two or three paragraphs on the right. No portrait photo in v1 (adding one is a content decision, not a layout one — the layout reserves space for it should Darya want it later).
+A short self-introduction. Since 2026-12-05 the grey fades in from the page colour over the band's top 128px and back out over its bottom 128px (the band takes the taller hero padding to make room), so it melts into the hero above and the work strip below instead of meeting them at an edge (Darya's request). Two columns on desktop, stacked on mobile: a section heading on the left, two or three paragraphs on the right. No portrait photo in v1 (adding one is a content decision, not a layout one — the layout reserves space for it should Darya want it later).
 
 | Element                                      | Placeholder content                                                                                                                                            |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -80,20 +80,17 @@ Unchanged by the restyle. A short self-introduction. Two columns on desktop, sta
 
 Exactly three projects, chosen by `featured: true`. The build fails if the count is not three.
 
-No cards and no grid. The three projects stack, one per row, each led by its image at full content width, so the work is the largest thing on the page after the hero's silence.
+**A horizontal work strip** (Darya, 2026-12-05, after the work section on johnyvino.com; the idea only). The heading `Selected work` sits on the column; from 735px, a previous and a next button with a position bar between them sit at its right. Under it, the three projects run in one strip that scrolls sideways: each slide is the project's image with large rounded corners, then one caption line, the title in primary ink and the summary after it in secondary ink. The strip starts on the column and runs to the edge of the window, so the next slide peeks in. Component details are in [docs/03-components.md](03-components.md) §4.1.
 
-| Element | Token                                             | Content                                         |
-| ------- | ------------------------------------------------- | ----------------------------------------------- |
-| Image   | 16:10, full content width, `--radius-card`        | The project's `thumbnail`                       |
-| Eyebrow | `text-eyebrow`, secondary ink, `mt-6`             | `projectType · year`, each part only if present |
-| Title   | `text-headline`, `mt-2`                           | The project title; this is the link             |
-| Summary | `text-body-lg`, secondary ink, `max-w-content-md` | One line, not clamped                           |
-| Link    | `TextLink` with chevron                           | `Read the case study ›`                         |
+| Element | Token                                                               | Content                             |
+| ------- | ------------------------------------------------------------------- | ----------------------------------- |
+| Image   | 16:10, `--radius-card`, 5/6 of the column on phones, 3/4 from 735px | The project's `thumbnail`           |
+| Title   | `text-body`, semibold, primary ink                                  | The project title; this is the link |
+| Summary | `text-body`, secondary ink, after the title                         | One line, not clamped               |
 
-- Rows are separated by the section-padding scale (64 / 80 / 100px, [docs/02-design-tokens.md](02-design-tokens.md) §3), not dividers.
-- The whole row is one link, using the `.row-link` pattern ([docs/03-components.md](03-components.md) §3.3) (title is the `<a>`, its `::after` covers the row), so the accessible name stays the title. `Read the case study ›` is visual only (`aria-hidden`), because a second link to the same place is noise for a screen reader.
-- No tags. The stack lives on the detail page and the Skills page.
-- Below the last row: `See all projects ›` → `/projects`.
+- The whole slide is one link, using the `.row-link` pattern ([docs/03-components.md](03-components.md) §3.3), so the accessible name stays the title.
+- No tags, no eyebrow and no `Read the case study ›` cue.
+- Below the strip: `See all projects ›` → `/projects`.
 - Section heading: a visible h2 `Selected work`.
 
 ### 2.4 Skills — `#f5f5f7` band

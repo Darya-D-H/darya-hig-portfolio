@@ -269,8 +269,20 @@
     --inset-top: env(safe-area-inset-top, 0px);
     --inset-bottom: env(safe-area-inset-bottom, 0px);
 
+    /*
+     * Layout (§4): the space between a full-width box's edge and the content
+     * column. Its % is the box's own width, so use it only on a box as wide
+     * as the page (Home's work strip).
+     */
+    --column-inset: var(--space-gutter);
+
     /* Responsive type (§2): the 735–1068px column. */
     @variant md {
+      --column-inset: max(
+        var(--space-gutter),
+        calc((100% - var(--container-content-md)) / 2)
+      );
+
       --text-hero: 3rem; /* 48px */
       --text-hero--line-height: 1.0833;
       --text-hero--letter-spacing: -0.003em;
@@ -294,6 +306,11 @@
 
     /* Responsive type (§2): the >1068px column. */
     @variant lg {
+      --column-inset: max(
+        var(--space-gutter),
+        calc((100% - var(--container-content)) / 2)
+      );
+
       --text-hero: 3.5rem; /* 56px */
       --text-hero--line-height: 1.0714;
       --text-hero--letter-spacing: -0.005em;

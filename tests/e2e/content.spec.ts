@@ -166,8 +166,36 @@ test("Home renders exactly three featured projects", async ({ page }) => {
   const featured = page.getByRole("region", { name: "Selected work" });
   await expect(featured.locator("[data-row-link]")).toHaveCount(3);
   await expect(featured.locator("img")).toHaveCount(3);
-  // No chips: the stack lives on the detail page and the Skills page.
-  await expect(featured.getByRole("list")).toHaveCount(0);
+  // One list, the strip itself; no chips inside a slide. The stack lives on
+  // the detail page and the Skills page.
+  await expect(featured.getByRole("list")).toHaveCount(1);
+  await expect(featured.locator(".row-link").getByRole("list")).toHaveCount(0);
+});
+
+test("the work strip's buttons step one slide and stop at the ends", async ({
+  page,
+}) => {
+  test.skip(
+    (page.viewportSize()?.width ?? 0) < 735,
+    "the buttons appear from 735px; phones swipe",
+  );
+  await page.goto("/");
+  const featured = page.getByRole("region", { name: "Selected work" });
+  const prev = featured.getByRole("button", { name: "Previous project" });
+  const next = featured.getByRole("button", { name: "Next project" });
+  const track = featured.getByRole("list");
+  const scrollLeft = () => track.evaluate((el) => el.scrollLeft);
+
+  await expect(prev).toBeDisabled();
+  await expect(next).toBeEnabled();
+  await next.click();
+  await expect.poll(scrollLeft).toBeGreaterThan(0);
+  await next.click();
+  await expect(next).toBeDisabled();
+  await prev.click();
+  await prev.click();
+  await expect.poll(scrollLeft).toBe(0);
+  await expect(prev).toBeDisabled();
 });
 
 test("a featured row is one link, named by its title, ringed as a row", async ({
@@ -182,11 +210,6 @@ test("a featured row is one link, named by its title, ringed as a row", async ({
   const row = featured.locator(".row-link").first();
   await expect(row.getByRole("link")).toHaveCount(1);
   await expect(row.getByRole("link")).toHaveAccessibleName("Invoice Tracker");
-  // The cue is for the eye; a second link to the same place is noise.
-  await expect(row.getByText("Read the case study")).toHaveAttribute(
-    "aria-hidden",
-    "true",
-  );
   await row.getByRole("link").focus();
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Tab");

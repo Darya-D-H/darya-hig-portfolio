@@ -3,8 +3,10 @@
  * AboutSection
  *
  * A short self-introduction on a grey band: the heading on the left and the
- * paragraphs on the right from 735px, stacked below. No portrait in v1; the
- * layout leaves room for one. See docs/01-information-architecture.md §2.2.
+ * paragraphs on the right from 735px, stacked below. The grey fades in from
+ * the page colour at the top and back out at the bottom, so the band melts
+ * into the hero above and the work strip below instead of meeting them at an
+ * edge. No portrait in v1; the layout leaves room for one. See docs/01-information-architecture.md §2.2.
  *
  * @example
  * <AboutSection paragraphs={["…", "…"]} />
@@ -19,7 +21,12 @@ interface Props {
 const { paragraphs } = Astro.props;
 ---
 
-<Section tone="grey" labelledBy="about-heading">
+<Section
+  tone="grey"
+  labelledBy="about-heading"
+  padding="hero"
+  class="about-band"
+>
   <Reveal class="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
     <h2 id="about-heading" class="text-headline">
       About
@@ -31,3 +38,15 @@ const { paragraphs } = Astro.props;
     </div>
   </Reveal>
 </Section>
+
+<style>
+  /* --space-32 fades inside the taller hero padding, so the text sits on grey. */
+  :global(.about-band) {
+    background-image: linear-gradient(
+      var(--color-surface),
+      var(--color-surface-sunken) var(--space-32),
+      var(--color-surface-sunken) calc(100% - var(--space-32)),
+      var(--color-surface)
+    );
+  }
+</style>

@@ -79,6 +79,7 @@ Six rows at 80ms each take 480ms for the last to begin, and nearly 1.1s to finis
 | Nav, footer                            | No                                                                                                                  |
 | Section headings below the fold        | Yes                                                                                                                 |
 | Project rows, spec rows, year chapters | Yes, staggered within their group; the first `/projects` row never reveals (LCP)                                    |
+| Home's work-strip slides               | Yes, staggered; a slide off to the side reveals when the strip scrolls it into view (since 2026-12-05)              |
 | Project detail prose sections          | Yes, per section, not per paragraph                                                                                 |
 | Images                                 | Yes, but see the LCP note below                                                                                     |
 | Anything inside an open lightbox       | No                                                                                                                  |
