@@ -90,8 +90,6 @@ const featured = selectFeatured(Astro.props.projects);
     /* Room for each slide's focus ring, which overflow would cut off. */
     padding-block: var(--space-2);
     overflow-x: auto;
-    /* A slide mid-reveal sits lower; it must not make the strip scroll up and down. */
-    overflow-y: hidden;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
   }
