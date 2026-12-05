@@ -151,7 +151,7 @@ Running reduced motion as a Playwright project rather than a manual toggle is wh
 - Every project detail page shows the Challenge, Solution and Outcome rows, each a `<section>` labelled by its h2; optional rows are absent, not empty, when their data is missing.
 - The Skills page lists `Used in` links only for skills a published project actually uses, in list order, and each link resolves to that project's page; an unused skill shows its name alone. Home's skills teaser is plain text: its only link is `All skills ›`.
 - Home renders exactly three featured projects.
-- Home's work strip: from 735px its buttons step one slide at a time and are disabled at their ends, including after two quick presses.
+- Home's work strip: from 735px its buttons step one slide at a time and are disabled at their ends, including after two quick presses. `/projects` shows every project in the same strip, slide titles as `h2`s.
 - Experience: roles and education are two `<ol>`s of year chapters; each chapter's large year is its start year and `aria-hidden`.
 - A project without a live link renders no live link, and no stray separator.
 - A project without `designSystem` renders no design-system heading.

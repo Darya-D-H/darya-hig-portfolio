@@ -37,13 +37,13 @@ test.describe("with motion", () => {
     expect(await opacity(target)).toBe(1);
   });
 
-  test("the first Projects row is never revealed", async ({ page }) => {
+  test("the first Projects slide is never revealed", async ({ page }) => {
     await page.goto("/projects");
     const rows = page.getByRole("main").locator("[data-row-link]");
     await expect(
       rows.first().locator("xpath=ancestor::*[@data-reveal]"),
     ).toHaveCount(0);
-    // Later rows still reveal.
+    // Later slides still reveal.
     await expect(
       rows.nth(1).locator("xpath=ancestor::*[@data-reveal]"),
     ).toHaveCount(1);

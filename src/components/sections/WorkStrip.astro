@@ -1,0 +1,177 @@
+---
+/**
+ * WorkStrip
+ *
+ * Projects as ProjectSlides in one horizontal strip, used by Home's
+ * "Selected work" and by /projects. The header slot sits on the content
+ * column; from 735px, previous and next buttons with a position bar sit at
+ * its bottom right (featured-scroll.ts). The strip starts on the column and
+ * runs to the edge of the window, so the next slide peeks in. It scrolls
+ * natively (swipe, trackpad, keyboard focus) and snaps to each slide. Each
+ * slide fades up (Reveal) the first time it comes into view, down the page
+ * or along the strip. The default slot follows the strip, on the column.
+ * See docs/03-components.md §4.1.
+ *
+ * @example
+ * <WorkStrip projects={featured} labelledBy="featured-heading">
+ *   <h2 slot="header" id="featured-heading">Selected work</h2>
+ * </WorkStrip>
+ */
+import type { CollectionEntry } from "astro:content";
+import Container from "@/components/layout/Container.astro";
+import ProjectSlide from "@/components/sections/ProjectSlide.astro";
+import Chevron from "@/components/ui/Chevron.astro";
+import Reveal from "@/components/ui/Reveal.astro";
+import { staggerDelay } from "@/lib/reveal";
+
+interface Props {
+  projects: CollectionEntry<"projects">[];
+  /** ID of the heading in the header slot that names the section. */
+  labelledBy: string;
+  /** Slide titles: h3 under a section h2 (Home), h2 under the page h1. */
+  headingLevel?: "h2" | "h3";
+  /**
+   * The strip is at the top of the page: the first slide is the LCP, so it
+   * loads at once and never reveals.
+   */
+  first?: boolean;
+  /** Layout classes for the band, such as flex-1 when it is the page's last. */
+  class?: string;
+}
+
+const {
+  projects,
+  labelledBy,
+  headingLevel = "h3",
+  first = false,
+  class: className,
+} = Astro.props;
+---
+
+<section
+  aria-labelledby={labelledBy}
+  class:list={["bg-surface py-16 md:py-20 lg:py-25", className]}
+  data-scroller
+>
+  <Container>
+    <div class="flex items-end justify-between gap-6">
+      <div>
+        <slot name="header" />
+      </div>
+      <div class="controls hidden shrink-0 items-center gap-4 md:flex">
+        <button type="button" class="control" data-scroller-prev>
+          <span class="sr-only">Previous project</span>
+          <Chevron direction="back" />
+        </button>
+        <span class="bar" aria-hidden="true">
+          <span class="thumb" data-scroller-thumb></span>
+        </span>
+        <button type="button" class="control" data-scroller-next>
+          <span class="sr-only">Next project</span>
+          <Chevron />
+        </button>
+      </div>
+    </div>
+  </Container>
+
+  <ul class="track mt-12 flex gap-4 md:gap-6" data-scroller-track>
+    {projects.map((project, i) => (
+      <Reveal
+        as="li"
+        delay={staggerDelay(i)}
+        enabled={!(first && i === 0)}
+        class="shrink-0 basis-5/6 md:basis-3/4"
+      >
+        <ProjectSlide
+          project={project}
+          headingLevel={headingLevel}
+          priority={first && i === 0}
+        />
+      </Reveal>
+    ))}
+  </ul>
+
+  {Astro.slots.has("default") && (
+    <Container>
+      <slot />
+    </Container>
+  )}
+</section>
+
+<style>
+  /*
+   * The strip runs the full width of the page but keeps the first slide on
+   * the content column: its padding and its snap padding are both the
+   * column inset (global.css), so every slide snaps to the column's edge.
+   */
+  .track {
+    padding-inline: var(--column-inset);
+    scroll-padding-inline: var(--column-inset);
+    /* Room for each slide's focus ring, which overflow would cut off. */
+    padding-block: var(--space-2);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+  }
+
+  .track > li {
+    scroll-snap-align: start;
+  }
+
+  /* With the buttons and the bar in charge, the native scrollbar goes. */
+  :global(.js) .track {
+    scrollbar-width: none;
+  }
+
+  :global(.js) .track::-webkit-scrollbar {
+    display: none;
+  }
+
+  :global(.no-js) .controls {
+    display: none;
+  }
+
+  .control {
+    display: grid;
+    place-items: center;
+    width: var(--size-touch-min);
+    height: var(--size-touch-min);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-primary);
+    background-color: var(--color-surface-sunken);
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+
+  .control:disabled {
+    opacity: 0.4;
+  }
+
+  .bar {
+    position: relative;
+    width: var(--space-16);
+    height: var(--size-hairline);
+    overflow: hidden;
+    background-color: var(--color-border-subtle);
+  }
+
+  .thumb {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 100%;
+    background-color: var(--color-text-primary);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .track {
+      scroll-behavior: smooth;
+    }
+  }
+</style>
+
+<script>
+  import { initFeaturedScroll } from "@/lib/featured-scroll";
+
+  // Astro bundles this with the strip, so only Home and /projects load it.
+  document.addEventListener("astro:page-load", initFeaturedScroll);
+</script>

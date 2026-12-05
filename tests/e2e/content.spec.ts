@@ -29,9 +29,26 @@ test("every project has a detail page reachable from the list", async ({
   }
 });
 
-test("a project row is one link, named by its title, with its stack as text", async ({
+test("/projects shows every project in the work strip, titles as h2s", async ({
   page,
 }) => {
+  await page.goto("/projects");
+  const strip = page.getByRole("region", { name: "Projects" });
+  await expect(strip.getByRole("listitem")).toHaveCount(LIST_ORDER.length);
+  await expect(strip.getByRole("heading", { level: 2 })).toHaveCount(
+    LIST_ORDER.length,
+  );
+  if ((page.viewportSize()?.width ?? 0) >= 735) {
+    await expect(
+      strip.getByRole("button", { name: "Previous project" }),
+    ).toBeDisabled();
+    await expect(
+      strip.getByRole("button", { name: "Next project" }),
+    ).toBeEnabled();
+  }
+});
+
+test("a project slide is one link, named by its title", async ({ page }) => {
   await page.goto("/projects");
   const row = page.getByRole("main").locator(".row-link").first();
   await expect(row.getByRole("link")).toHaveCount(1);
@@ -41,9 +58,9 @@ test("a project row is one link, named by its title, with its stack as text", as
     "/projects/invoice-tracker",
   );
   await expect(row.getByRole("heading", { level: 2 })).toHaveCount(1);
-  // No chips: the stack is one plain line.
+  // No chips inside a slide.
   await expect(row.getByRole("list")).toHaveCount(0);
-  // On a phone the first thumbnail is the LCP; every other row waits.
+  // The first image is the LCP; every other slide waits.
   const thumbs = page.getByRole("main").locator(".row-link img");
   await expect(thumbs.first()).toHaveAttribute("loading", "eager");
   await expect(thumbs.first()).toHaveAttribute("fetchpriority", "high");

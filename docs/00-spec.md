@@ -152,7 +152,7 @@ darya-hig-portfolio/
 │   ├── components/
 │   │   ├── layout/                # Nav, MobileMenu, Footer, Container, Section
 │   │   ├── ui/                    # TextLink, Eyebrow, Divider, Reveal, Signature
-│   │   └── sections/              # Hero, AboutSection, FeaturedProjects, FeaturedRow, ProjectRow,
+│   │   └── sections/              # Hero, AboutSection, FeaturedProjects, WorkStrip, ProjectSlide,
 │   │                              # SpecRow, SkillsSheet, Timeline, ContactPanel, Gallery, ProjectPager, ErrorPage
 │   ├── content.config.ts          # collection schemas (Zod) — note: src/ root, not src/content/
 │   ├── site.config.ts             # name, email, GitHub and LinkedIn URLs — the only place they are written

@@ -1,25 +1,29 @@
 ---
 /**
- * FeaturedRow
+ * ProjectSlide
  *
- * One of Home's three featured projects, as a slide in the work strip: the
- * image with large rounded corners, then one caption line, the title in
- * primary ink followed by the summary in secondary ink. The whole slide is
- * one link through .row-link (global.css): the title is the <a>, so its
- * accessible name is just the title. No card fill, no tags.
+ * One project as a slide in a work strip (WorkStrip): the image with large
+ * rounded corners, then one caption line, the title in primary ink followed
+ * by the summary in secondary ink. The whole slide is one link through
+ * .row-link (global.css): the title is the <a>, so its accessible name is
+ * just the title. No card fill, no tags.
  * See docs/03-components.md §4.1.
  *
  * @example
- * <FeaturedRow project={entry} />
+ * <ProjectSlide project={entry} headingLevel="h2" priority />
  */
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 
 interface Props {
   project: CollectionEntry<"projects">;
+  /** The title's level in the page outline: h3 under Home's h2, h2 on /projects. */
+  headingLevel?: "h2" | "h3";
+  /** Load at once and fetch first: the first slide on /projects is the LCP. */
+  priority?: boolean;
 }
 
-const { project } = Astro.props;
+const { project, headingLevel: Heading = "h3", priority = false } = Astro.props;
 const { title, summary, thumbnail, thumbnailAlt } = project.data;
 ---
 
@@ -29,15 +33,16 @@ const { title, summary, thumbnail, thumbnailAlt } = project.data;
     alt={thumbnailAlt}
     widths={[480, 735, 1040, 1470]}
     sizes="(min-width: 1069px) 735px, (min-width: 735px) 519px, 83vw"
-    loading="lazy"
+    loading={priority ? "eager" : "lazy"}
+    fetchpriority={priority ? "high" : undefined}
     class="aspect-16/10 w-full rounded-card object-cover"
   />
   <div class="mt-4 max-w-content-md text-body text-text-secondary">
-    <h3 class="inline font-semibold text-text-primary group-hover:underline">
+    <Heading class="inline font-semibold text-text-primary group-hover:underline">
       <a href={`/projects/${project.id}`} data-row-link>
         {title}
       </a>
-    </h3>{" "}
+    </Heading>{" "}
     {summary}
   </div>
 </article>

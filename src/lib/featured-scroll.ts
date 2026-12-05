@@ -1,8 +1,9 @@
 /**
- * Home's work strip: the previous and next buttons scroll it by one slide,
- * each is disabled at its end, and the bar shows which part of the strip is
- * in view. The strip itself is a plain scroll container, so swiping, the
- * trackpad and keyboard focus all work without this.
+ * The work strip (WorkStrip, on Home and /projects): the previous and next
+ * buttons scroll it by one slide, each is disabled at its end, and the bar
+ * shows which part of the strip is in view. The strip itself is a plain
+ * scroll container, so swiping, the trackpad and keyboard focus all work
+ * without this.
  * See docs/03-components.md §4.1.
  *
  * Nothing runs at import time. initFeaturedScroll() is called on every
