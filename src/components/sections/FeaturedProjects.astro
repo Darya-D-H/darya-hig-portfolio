@@ -6,8 +6,9 @@
  * slides in one horizontal strip. The strip starts on the content column
  * and runs to the edge of the window, so the next slide peeks in. It
  * scrolls natively (swipe, trackpad, keyboard focus) and snaps to each
- * slide; from 735px, previous and next buttons with a position bar sit
- * beside the heading (featured-scroll.ts). Then "See all projects ›".
+ * slide. Each slide fades up (Reveal) the first time it comes into view,
+ * down the page or along the strip. From 735px, previous and next buttons
+ * with a position bar sit beside the heading (featured-scroll.ts). Then "See all projects ›".
  * The count is asserted, not sliced: two or four featured projects fail
  * the build with a message saying how to fix it.
  * See docs/01-information-architecture.md §2.3 and docs/03-components.md §4.1.
@@ -19,8 +20,10 @@ import type { CollectionEntry } from "astro:content";
 import Container from "@/components/layout/Container.astro";
 import FeaturedRow from "@/components/sections/FeaturedRow.astro";
 import Chevron from "@/components/ui/Chevron.astro";
+import Reveal from "@/components/ui/Reveal.astro";
 import TextLink from "@/components/ui/TextLink.astro";
 import { selectFeatured } from "@/lib/projects";
+import { staggerDelay } from "@/lib/reveal";
 
 interface Props {
   /** Every project; drafts and non-featured ones are filtered here. */
@@ -57,10 +60,14 @@ const featured = selectFeatured(Astro.props.projects);
   </Container>
 
   <ul class="track mt-12 flex gap-4 md:gap-6" data-scroller-track>
-    {featured.map((project) => (
-      <li class="shrink-0 basis-5/6 md:basis-3/4">
+    {featured.map((project, i) => (
+      <Reveal
+        as="li"
+        delay={staggerDelay(i)}
+        class="shrink-0 basis-5/6 md:basis-3/4"
+      >
         <FeaturedRow project={project} />
-      </li>
+      </Reveal>
     ))}
   </ul>
 
@@ -83,6 +90,8 @@ const featured = selectFeatured(Astro.props.projects);
     /* Room for each slide's focus ring, which overflow would cut off. */
     padding-block: var(--space-2);
     overflow-x: auto;
+    /* A slide mid-reveal sits lower; it must not make the strip scroll up and down. */
+    overflow-y: hidden;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
   }
