@@ -8,7 +8,7 @@
 
 ```
 /                        Home          — hero, about, selected work, skills
-/projects                Projects      — all projects as spec rows
+/projects                Projects      — all projects in a work strip
 /projects/[slug]         Project       — detail page, one per project (6 at launch)
 /skills                  Skills        — spec sheet, with where each skill was used
 /experience              Experience    — year chapters, roles then education
@@ -103,34 +103,30 @@ This is the one piece of duplication across pages, and it is intentional: a recr
 
 ## 3. Projects — `/projects`
 
-### Structure
+### Structure (work strip since 2026-12-05)
 
-| Element                  | Content                                                                                                                           |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Page header, white band  | Eyebrow `Work`; h1 `Projects`; one-line intro: `TODO: A selection of things I've built, with notes on the decisions behind them.` |
-| Project list, white band | All published projects as spec rows, separated by hairline dividers                                                               |
+One white band: the page header and the strip are a single `WorkStrip` (docs/03-components.md §4.1), the same strip as Home's `Selected work`, Darya's pick after the work section on johnyvino.com (the idea only).
 
-The page is white throughout (restyle, 2026-12-02): rows on a hairline rhythm read as one sheet, and a grey band under them added nothing.
+| Element       | Content                                                                                                                           |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Header        | Eyebrow `Work`; h1 `Projects`; one-line intro: `TODO: A selection of things I've built, with notes on the decisions behind them.` |
+| Controls      | From 735px, previous and next buttons with a position bar, at the header's bottom right, level with the intro                     |
+| Project strip | Every published project as a slide, in `order`, scrolling sideways                                                                |
 
-### Row anatomy
+### Slide anatomy
 
 ```
-──────────────────────────────────────────────────────────
-[ thumbnail 16:10 ]   Project title                    ›
-  (one third)         One-line summary, secondary ink.
-                      PHP · Laravel · MySQL
-──────────────────────────────────────────────────────────
+┌──────────────────────────────┐  ┌──────────
+│                              │  │
+│        image 16:10           │  │  next slide
+│                              │  │  peeks in
+└──────────────────────────────┘  └──────────
+Project title One-line summary, secondary ink.
 ```
 
-| Viewport | Layout                                                              |
-| -------- | ------------------------------------------------------------------- |
-| > 734px  | Thumbnail in the first of three grid columns, text in the other two |
-| ≤ 734px  | Thumbnail full width above the text                                 |
-
-- Title `text-subhead`, the row's one link (stretched over the row). Summary `text-body`, secondary ink, not clamped. Stack line `text-body-sm`, secondary ink: the project's `tags`, joined with `·`, as plain text, not chips.
-- A hairline above the first row and below every row (borders on the list and its items).
-- The whole row is the target: hover tints the row `--color-surface-sunken`; focus draws the ring around the row.
-- The first row loads its thumbnail eagerly with `fetchpriority="high"` and never reveals: on a phone it is the LCP element. Every other row reveals on scroll, 80ms stagger, capped.
+- Title semibold, primary ink, an `h2` (no section heading sits above it), and the slide's one link (stretched over the slide). Summary after it on the same line, secondary ink, not clamped. No stack line: the stack lives on the detail page and the Skills page.
+- Slides are 5/6 of the column on phones and 3/4 from 735px; the strip snaps each slide to the column edge.
+- The first slide loads its image eagerly with `fetchpriority="high"` and never reveals: it is the LCP element. Every other slide reveals as it comes into view, down the page or along the strip, 80ms stagger, capped.
 
 No filters, no sort, no search. Six items do not need them, and each control would be another thing to make accessible.
 
@@ -362,7 +358,7 @@ A page never opens on grey. The nav is translucent, and a grey band immediately 
 
 ### Heading hierarchy
 
-Exactly one `h1` per page. Section headings are `h2`. Row and chapter titles are `h3`, except `/projects` rows and spec-row labels, which are `h2` because no section heading sits above them. No level is ever skipped, and heading level is never chosen for its size — size comes from a type token applied to the semantically correct element.
+Exactly one `h1` per page. Section headings are `h2`. Row and chapter titles are `h3`, except `/projects` slide titles and spec-row labels, which are `h2` because no section heading sits above them. No level is ever skipped, and heading level is never chosen for its size — size comes from a type token applied to the semantically correct element.
 
 ### SEO per page
 

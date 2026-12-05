@@ -533,8 +533,8 @@
 
 @layer components {
   /*
-   * The whole-row link (docs/03-components.md §3.3), for FeaturedRow and
-   * ProjectRow. The row holds exactly one link, marked data-row-link and
+   * The whole-row link (docs/03-components.md §3.3), for ProjectSlide.
+   * The row holds exactly one link, marked data-row-link and
    * normally the title: its ::after stretches over the row, so the whole
    * row is clickable while the link's accessible name stays the title. The
    * focus ring and the hover fill belong to the row, not the title text.

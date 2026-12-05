@@ -72,17 +72,17 @@ Six rows at 80ms each take 480ms for the last to begin, and nearly 1.1s to finis
 
 ### What reveals, and what does not
 
-| Element                                | Reveals?                                                                                                            |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Hero role line                         | **No** — above the fold, renders final                                                                              |
-| Hero signature                         | **Dots**, still on load, moved only by a mouse or pen, still on phones (§3a); the SVG write-on runs only without JS |
-| Nav, footer                            | No                                                                                                                  |
-| Section headings below the fold        | Yes                                                                                                                 |
-| Project rows, spec rows, year chapters | Yes, staggered within their group; the first `/projects` row never reveals (LCP)                                    |
-| Home's work-strip slides               | Yes, staggered; a slide off to the side reveals when the strip scrolls it into view (since 2026-12-05)              |
-| Project detail prose sections          | Yes, per section, not per paragraph                                                                                 |
-| Images                                 | Yes, but see the LCP note below                                                                                     |
-| Anything inside an open lightbox       | No                                                                                                                  |
+| Element                               | Reveals?                                                                                                                      |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Hero role line                        | **No** — above the fold, renders final                                                                                        |
+| Hero signature                        | **Dots**, still on load, moved only by a mouse or pen, still on phones (§3a); the SVG write-on runs only without JS           |
+| Nav, footer                           | No                                                                                                                            |
+| Section headings below the fold       | Yes                                                                                                                           |
+| Spec rows, year chapters              | Yes, staggered within their group                                                                                             |
+| Work-strip slides (Home, `/projects`) | Yes, staggered; a slide off to the side reveals when the strip scrolls it in. The first `/projects` slide never reveals (LCP) |
+| Project detail prose sections         | Yes, per section, not per paragraph                                                                                           |
+| Images                                | Yes, but see the LCP note below                                                                                               |
+| Anything inside an open lightbox      | No                                                                                                                            |
 
 **The signature write-on is now the no-JavaScript fallback** (restyle, 2026-12-02). With JavaScript the hero shows the signature as dots (§3a), and nothing on Home animates on load. Without it, the SVG signature still writes itself once, as decided with Darya on 2026-11-24: **one continuous cursive stroke**, a mask holding a single pen stroke that never lifts, drawn with `stroke-dashoffset` over `--duration-signature` (2.2s) after a `--duration-base` pause, eased with `--ease-in-out` (details in [docs/03-components.md](03-components.md) §4.2a). CSS only. Under reduced motion it is drawn from the start.
 

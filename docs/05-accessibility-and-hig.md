@@ -50,7 +50,7 @@ The HIG's 11pt minimum text size maps to our 12px caption floor, which is the sm
 
 Per the HIG, translucent material belongs on the **control layer only**: navigation bars, toolbars, sidebars, tab bars. Never on content cards, text boxes or list backgrounds, because it collapses the layer hierarchy.
 
-On this site that means exactly two surfaces use material: the sticky nav, and the lightbox chrome. Project rows and spec rows are opaque, on white. This is stated here because "frosted glass everything" is the single most common way an Apple-inspired web design goes wrong.
+On this site that means exactly two surfaces use material: the sticky nav, and the lightbox chrome. Project slides and spec rows are opaque, on white. This is stated here because "frosted glass everything" is the single most common way an Apple-inspired web design goes wrong.
 
 Implementation notes (prefix requirement, `@supports` fallback, performance) are in [docs/02-design-tokens.md](02-design-tokens.md) §7.
 

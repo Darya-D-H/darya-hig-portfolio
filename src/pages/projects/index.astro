@@ -1,12 +1,9 @@
 ---
 import { getCollection } from "astro:content";
-import Section from "@/components/layout/Section.astro";
-import PageHeader from "@/components/sections/PageHeader.astro";
-import ProjectRow from "@/components/sections/ProjectRow.astro";
-import Reveal from "@/components/ui/Reveal.astro";
+import WorkStrip from "@/components/sections/WorkStrip.astro";
+import Eyebrow from "@/components/ui/Eyebrow.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { sortProjects } from "@/lib/projects";
-import { staggerDelay } from "@/lib/reveal";
 
 const projects = sortProjects(await getCollection("projects"), {
   includeDrafts: import.meta.env.DEV,
@@ -17,26 +14,25 @@ const projects = sortProjects(await getCollection("projects"), {
   title="Projects"
   description="TODO: A selection of things Darya has built, with notes on the decisions behind them."
 >
-  <PageHeader eyebrow="Work" title="Projects">
-    TODO: A selection of things I've built, with notes on the decisions behind
-    them.
-  </PageHeader>
-  {/* One white sheet with the header: no top padding of its own, so the
-      seam is the header's padding alone. Rows are h2s: no heading above them. */}
-  <Section as="div" padding="none" class="pb-16 md:pb-20 lg:pb-25">
-    <ul class="border-t border-border-subtle">
-      {projects.map((project, index) => (
-        // The first row holds the LCP image, so it renders at its final state.
-        // py-1 keeps neighbouring rows 9px apart: 8px target spacing (docs/05 §1.4).
-        <Reveal
-          as="li"
-          delay={staggerDelay(index)}
-          enabled={index > 0}
-          class="border-b border-border-subtle py-1"
-        >
-          <ProjectRow project={project} priority={index === 0} />
-        </Reveal>
-      ))}
-    </ul>
-  </Section>
+  {/* Home's work strip with the page header as its header: every project,
+      the buttons level with the intro. Slide titles are h2s under the h1.
+      flex-1: the strip's script, not the band, is main's last child. */}
+  <WorkStrip
+    projects={projects}
+    labelledBy="page-title"
+    headingLevel="h2"
+    first
+    class="flex-1"
+  >
+    <Fragment slot="header">
+      <Eyebrow>Work</Eyebrow>
+      <h1 id="page-title" class="mt-2 text-title">
+        Projects
+      </h1>
+      <p class="mt-4 max-w-content-md text-body-lg text-text-secondary">
+        TODO: A selection of things I've built, with notes on the decisions
+        behind them.
+      </p>
+    </Fragment>
+  </WorkStrip>
 </BaseLayout>

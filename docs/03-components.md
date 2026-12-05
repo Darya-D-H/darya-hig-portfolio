@@ -28,9 +28,9 @@ The state list is not boilerplate. The most common failure in a portfolio build 
 | `Hero`             | sections | yes (`hero-dots.ts`)       | home                                       |
 | `ThemeToggle`      | ui       | yes (`theme.ts`)           | all (in `Nav`)                             |
 | `AboutSection`     | sections | no                         | home                                       |
-| `FeaturedProjects` | sections | yes (`featured-scroll.ts`) | home                                       |
-| `FeaturedRow`      | sections | no                         | home                                       |
-| `ProjectRow`       | sections | no                         | projects                                   |
+| `FeaturedProjects` | sections | no (uses `WorkStrip`)      | home                                       |
+| `WorkStrip`        | sections | yes (`featured-scroll.ts`) | home, projects                             |
+| `ProjectSlide`     | sections | no                         | home, projects                             |
 | `SpecRow`          | sections | no                         | project detail, skills, home skills teaser |
 | `SkillsSheet`      | sections | no                         | home, skills                               |
 | `Timeline`         | sections | no                         | experience (year chapters)                 |
@@ -38,13 +38,13 @@ The state list is not boilerplate. The most common failure in a portfolio build 
 | `Signature`        | ui       | no (CSS animation)         | home hero                                  |
 | `ProjectPager`     | sections | no                         | project detail                             |
 | `ErrorPage`        | sections | no                         | 404                                        |
-| `PageHeader`       | sections | no                         | projects, skills, experience               |
+| `PageHeader`       | sections | no                         | skills, experience                         |
 | `Gallery`          | sections | yes (lightbox)             | project detail                             |
 | `Lightbox`         | sections | yes                        | project detail                             |
 | `ContactPanel`     | sections | yes (`copy-email.ts`)      | contact                                    |
 | `BackToTop`        | ui       | no                         | all (in footer)                            |
 
-Seven client-side modules in total: `menu.ts`, `reveal.ts`, `lightbox.ts`, since the 2026-12 restyle `theme.ts` (the toggle) and `hero-dots.ts` (the Home hero, loaded on Home only), since 2026-12-04 `copy-email.ts` (Contact's click-to-copy address, loaded on Contact only), and since 2026-12-05 `featured-scroll.ts` (Home's work strip buttons, loaded on Home only), plus the sub-1 KB inline theme script in `<head>`. `BackToTop` is a plain anchor to `#main` with `scroll-behavior: smooth` in CSS, so it needs no JavaScript. The budget stays 15 KB for any one page; `hero-dots.ts` has a 5 KB share of it (minified and gzipped).
+Seven client-side modules in total: `menu.ts`, `reveal.ts`, `lightbox.ts`, since the 2026-12 restyle `theme.ts` (the toggle) and `hero-dots.ts` (the Home hero, loaded on Home only), since 2026-12-04 `copy-email.ts` (Contact's click-to-copy address, loaded on Contact only), and since 2026-12-05 `featured-scroll.ts` (the work strip buttons, loaded on Home and `/projects` only), plus the sub-1 KB inline theme script in `<head>`. `BackToTop` is a plain anchor to `#main` with `scroll-behavior: smooth` in CSS, so it needs no JavaScript. The budget stays 15 KB for any one page; `hero-dots.ts` has a 5 KB share of it (minified and gzipped).
 
 ---
 
@@ -187,7 +187,7 @@ Inline link within prose. `--color-link`, no underline at rest, underline on hov
 
 ### 3.3 The whole-row link (was `Card`)
 
-`Card` is deleted in the restyle (R.8): nothing on the site is a card any more. Its one piece of real behaviour, the stretched link, moves to a `.row-link` rule in `global.css` (`@layer components`), used by `FeaturedRow` and `ProjectRow`. The row contains exactly one link marked `data-row-link`, normally the title; the row has no `href` of its own.
+`Card` is deleted in the restyle (R.8): nothing on the site is a card any more. Its one piece of real behaviour, the stretched link, moves to a `.row-link` rule in `global.css` (`@layer components`), used by `ProjectSlide`. The row contains exactly one link marked `data-row-link`, normally the title; the row has no `href` of its own.
 
 **States**
 
@@ -228,38 +228,24 @@ Wrapper that fades and lifts its children when they scroll into view. Full spec 
 
 ## 4. Section components
 
-### 4.1 Project rows (restyle, 2026-12-02)
+### 4.1 Project slides and the work strip (2026-12-05)
 
-`ProjectCard` and `ProjectGrid` are replaced by two row components. Neither uses `Card` or `Tag`.
+`ProjectCard` and `ProjectGrid` were replaced by rows in the restyle (2026-12-02); on 2026-12-05 both lists became work strips of slides, Darya's pick after the work section on johnyvino.com (the idea only; none of that site's code, words or look). `ProjectRow` is deleted; `FeaturedRow` is renamed `ProjectSlide`. Neither uses `Card` or `Tag`.
 
-**`FeaturedRow`** (Home, three of them; a slide in the work strip since 2026-12-05):
+**`ProjectSlide`** (one project in a strip):
 
-| Element | Token                                           | Notes                                                       |
-| ------- | ----------------------------------------------- | ----------------------------------------------------------- |
-| Image   | 16:10, `--radius-card`, the slide's full width  | `loading="lazy"`: Home's featured section is below the fold |
-| Caption | `text-body`, `mt-4`, `max-w-content-md`         | One line that may wrap: the title, then the summary         |
-| Title   | `h3`, inline, semibold, primary ink             | The `<a>`, stretched over the slide (`data-row-link`, §3.3) |
-| Summary | Secondary ink, after the title on the same line | Not clamped                                                 |
+| Element | Token                                           | Notes                                                                                                   |
+| ------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Image   | 16:10, `--radius-card`, the slide's full width  | Lazy, except the first slide on `/projects` (`priority`): eager with `fetchpriority="high"`, as the LCP |
+| Caption | `text-body`, `mt-4`, `max-w-content-md`         | One line that may wrap: the title, then the summary                                                     |
+| Title   | inline, semibold, primary ink                   | The `<a>`, stretched over the slide (`data-row-link`, §3.3). `h3` on Home, `h2` on `/projects`          |
+| Summary | Secondary ink, after the title on the same line | Not clamped                                                                                             |
 
-No eyebrow and no `Read the case study ›` cue: the image and the title already say "open this". The slide keeps `.row-link` for the stretched link and the focus ring, but not its hover fill, which would box the image in like a card; hover underlines the title instead.
+No eyebrow, no stack line and no `Read the case study ›` cue: the image and the title already say "open this"; the stack lives on the detail page and the Skills page. The slide keeps `.row-link` for the stretched link and the focus ring, but not its hover fill, which would box the image in like a card; hover underlines the title instead.
 
-**`FeaturedProjects`** lays the three slides in one horizontal strip, Darya's pick on 2026-12-05 after the work section on johnyvino.com (the idea only; none of that site's code, words or look). The strip is a `<ul>` as wide as the page, padded by `--column-inset` (global.css) so the first slide starts on the content column and the next one peeks in from the right. Slides are 5/6 of the column on phones and 3/4 from 735px, `gap-4` then `gap-6`, and snap to the column edge (`scroll-snap-type: x mandatory`, `scroll-padding-inline: --column-inset`). It scrolls natively by swipe, trackpad and keyboard focus. From 735px, beside the `Selected work` heading, a previous and a next button (44px round, `--color-surface-sunken`, `Chevron`) step one slide at a time and are disabled at their ends, with a 64px hairline bar between them whose thumb shows the part of the strip in view. `featured-scroll.ts` runs them; a second press during the smooth scroll steps on from where the first was heading. Smooth scrolling is off under reduced motion. Each slide is a `Reveal` (`as="li"`, staggered by `staggerDelay`), so it fades up the first time it comes into view, whether down the page or along the strip. Without JavaScript the buttons are hidden and the native scrollbar stays; with it, the scrollbar is hidden. `See all projects ›` follows the strip.
+**`WorkStrip`** lays slides in one horizontal strip. Its `header` slot sits on the content column: `Selected work` on Home (`FeaturedProjects`, three featured projects, then `See all projects ›` in the default slot), and the page's eyebrow, `h1` and intro on `/projects` (every project, `first` so the first slide loads at once and never reveals). The strip is a `<ul>` as wide as the page, padded by `--column-inset` (global.css) so the first slide starts on the content column and the next one peeks in from the right. Slides are 5/6 of the column on phones and 3/4 from 735px, `gap-4` then `gap-6`, and snap to the column edge (`scroll-snap-type: x mandatory`, `scroll-padding-inline: --column-inset`). It scrolls natively by swipe, trackpad and keyboard focus. From 735px, at the header's bottom right, a previous and a next button (44px round, `--color-surface-sunken`, `Chevron`) step one slide at a time and are disabled at their ends, with a 64px hairline bar between them whose thumb shows the part of the strip in view. `featured-scroll.ts` runs them; a second press during the smooth scroll steps on from where the first was heading. Smooth scrolling is off under reduced motion. Each slide is a `Reveal` (`as="li"`, staggered by `staggerDelay`), so it fades up the first time it comes into view, whether down the page or along the strip. Without JavaScript the buttons are hidden and the native scrollbar stays; with it, the scrollbar is hidden. A `class` prop takes layout classes for the band: `/projects` passes `flex-1` so the band reaches the footer on tall screens, since the strip's `<script>`, not the band, is `main`'s last child.
 
-**`ProjectRow`** (`/projects`, one per project):
-
-| Element    | Token                                  | Notes                                                                                                                      |
-| ---------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Thumbnail  | 16:10, `--radius-sm`                   | First grid column above 734px, full width above the text below it. Eager with `fetchpriority="high"` on the first row only |
-| Title      | `text-subhead`                         | The `<a>`, stretched over the row                                                                                          |
-| Summary    | `text-body`, secondary ink             | Not clamped                                                                                                                |
-| Stack line | `text-body-sm`, secondary ink          | `tags` joined with `·`; omitted when empty                                                                                 |
-| Chevron    | `Chevron`, tertiary ink, `aria-hidden` | Right edge, vertically centred, above 734px only                                                                           |
-
-The fill and focus ring reach 16px past the column (24px from 735px), with `--radius-card` corners, and negative margins keep the content on the column edge. Each row sits 4px inside its hairlines, so neighbouring rows are 9px apart: adjacent targets need 8px (docs/05 §1.4).
-
-Shared behaviour: hover tints the row `--color-surface-sunken` over `--duration-fast`; focus draws the ring on the row via `:has(:focus-visible)` (§3.3). No lift and no shadow: on a hairline-ruled sheet a floating row breaks the sheet. The heading level is a prop (`h2` on `/projects`, `h3` on Home).
-
-**Empty/missing states:** thumbnail, alt text and summary are required by the schema, so a row can never be missing one. Tags and eyebrow parts are optional and leave no gap when absent.
+**Empty/missing states:** thumbnail, alt text and summary are required by the schema, so a slide can never be missing one.
 
 ### 4.1a `SpecRow`
 
@@ -452,14 +438,14 @@ Each `.astro` component opens with a comment block:
 ```astro
 ---
 /**
- * ProjectRow
+ * ProjectSlide
  *
- * One project on the /projects sheet. The title is the link; the whole row
- * is clickable via a stretched ::after overlay so the accessible name stays
- * short. See docs/03-components.md §3.3 and §4.1.
+ * One project as a slide in a work strip. The title is the link; the whole
+ * slide is clickable via a stretched ::after overlay so the accessible name
+ * stays short. See docs/03-components.md §3.3 and §4.1.
  *
  * @example
- * <ProjectRow project={entry} priority={index === 0} />
+ * <ProjectSlide project={entry} headingLevel="h2" priority />
  */
 ---
 ```
