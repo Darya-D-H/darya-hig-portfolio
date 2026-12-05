@@ -21,7 +21,12 @@ interface Props {
 const { paragraphs } = Astro.props;
 ---
 
-<Section tone="grey" labelledBy="about-heading" class="about-band">
+<Section
+  tone="grey"
+  labelledBy="about-heading"
+  padding="hero"
+  class="about-band"
+>
   <Reveal class="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
     <h2 id="about-heading" class="text-headline">
       About
@@ -35,12 +40,12 @@ const { paragraphs } = Astro.props;
 </Section>
 
 <style>
-  /* The fades take up the band's own padding, so the text sits on full grey. */
+  /* --space-32 fades inside the taller hero padding, so the text sits on grey. */
   :global(.about-band) {
     background-image: linear-gradient(
       var(--color-surface),
-      var(--color-surface-sunken) var(--space-16),
-      var(--color-surface-sunken) calc(100% - var(--space-16)),
+      var(--color-surface-sunken) var(--space-32),
+      var(--color-surface-sunken) calc(100% - var(--space-32)),
       var(--color-surface)
     );
   }
