@@ -109,6 +109,13 @@ const {
     scroll-padding-inline: var(--column-inset);
     /* Room for each slide's focus ring, which overflow would cut off. */
     padding-block: var(--space-2);
+    /*
+     * Scrolling on x makes y scrollable too, and a slide waiting to reveal
+     * sits --reveal-distance low: room for it below, and the same pulled
+     * back from the margin, so there is no vertical scroll and no shift.
+     */
+    padding-block-end: calc(var(--space-2) + var(--reveal-distance));
+    margin-block-end: calc(-1 * var(--reveal-distance));
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
