@@ -29,6 +29,19 @@ test("every project has a detail page reachable from the list", async ({
   }
 });
 
+test("the work strip scrolls sideways only, even before slides reveal", async ({
+  page,
+}) => {
+  for (const path of ["/", "/projects"]) {
+    await page.goto(path);
+    const track = page.locator("[data-scroller-track]");
+    const overflow = await track.evaluate(
+      (el) => el.scrollHeight - el.clientHeight,
+    );
+    expect(overflow, path).toBeLessThanOrEqual(0);
+  }
+});
+
 test("/projects shows every project in the work strip, titles as h2s", async ({
   page,
 }) => {
