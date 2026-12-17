@@ -183,6 +183,30 @@ The Home hero draws Darya's signature as dots on one `<canvas>` that covers the 
 
 **Performance budget.** Under 5 KB minified and gzipped. One canvas, no per-dot DOM. A 36rem signature at a 4px pitch is roughly 2,000–3,000 dots plus about 1,500 grid dots on a laptop screen; each frame is a single pass over two typed arrays. If a mid-range phone drops below 60 fps in the Phase 6 device check, raise the pitch to 5px before anything else.
 
+## 3b. Page loader (added 2026-12-18)
+
+On the first page of a visit, a dot grid covers the whole viewport with circular ripples rolling out from its centre. Once the page has loaded, one last wave sweeps out to the edges and washes the dots away behind it, revealing the page, and the nav's items spread out from the middle into place. Darya chose this ("Ripple wash") from a set of demos on 2026-12-18. Implemented in `src/lib/page-loader.ts`, with its CSS in `global.css`.
+
+| Parameter    | Value                                                                                                                       | Why                                                                                |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Grid         | 16 CSS px pitch, `--color-text-primary` dots on `--color-surface`, read from CSS                                            | Denser than the hero's 24px grid, so the rings read at a glance; follows the theme |
+| Ripple       | Rings about 140px apart, travelling about 200px a second; dots grow to 2px and brighten on a crest                          | Calm enough to watch, quick enough to feel like progress                           |
+| Minimum time | 900ms                                                                                                                       | One ring reaches the edge, so a fast load still reads as a ripple, not a flash     |
+| Wash         | 1000ms with an ease-out, from the centre to the farthest corner; a bright rim on the front                                  | The same circle-from-a-point idea as the theme switch (§4a)                        |
+| Nav          | From 35% into the wash: items slide out from the centre, `--duration-reveal`, `--ease-out`, up to 200ms stagger by distance | The bar is where the eye lands as the page appears                                 |
+
+**When it plays.** The inline script in `<head>` adds `loader` to `<html>` before first paint, so the page never flashes before the grid covers it. It does so only when all three hold:
+
+- it is the first page of this tab's visit (`sessionStorage`'s `loader-seen` is unset; the module sets it when it finishes, and if storage is blocked it never plays);
+- the reader has not asked for reduced motion;
+- the browser is not automated (`navigator.webdriver`), so the e2e suite and Lighthouse measure the page itself.
+
+Client-side navigations never show it: the router does not run the inline script again.
+
+**Never in the way.** The overlay has `pointer-events: none`, so nothing under it is blocked, and `aria-hidden`, so screen readers go straight to the page. The page renders underneath as usual, so LCP is the hero's role line as before. If the module never runs (blocked script, error), CSS hides the overlay and shows the nav on its own after 5 seconds.
+
+**Cost.** One canvas and about 1 KB of script, no library. The loop runs only while the loader is on screen and the canvas is removed when it ends. The device-pixel ratio is capped at 2.
+
 ## 4. Page transitions
 
 Astro's `<ClientRouter />` from `astro:transitions`, added once in `BaseLayout`.
@@ -276,6 +300,7 @@ This is the one place `!important` is permitted, and the reason is in the spec's
 | Row hover              | Fill fades in                                          | Fill appears at once                         |
 | `BackToTop`            | Smooth scroll                                          | Instant jump                                 |
 | Hero dots              | Pushed by the pointer, spring back; grid dots brighten | Drawn once, static; no pointer response      |
+| Page loader            | Ripple, then a wash that reveals the page              | Never shown                                  |
 | Hero signature (no JS) | Draws once                                             | Already written                              |
 
 Note that hover and focus **colour** changes are kept. Reduced motion means less movement, not less feedback — removing the hover state entirely would make the interface feel broken, and `prefers-reduced-motion` is specifically about motion, not about contrast or state indication.

@@ -74,6 +74,11 @@ const socialAlt = image
      * system preference decides. It ships unminified, so its comments live
      * out here, where the build drops them, to keep it under 1 KB.
      *
+     * It also decides whether the first-visit page loader plays
+     * (docs/04-motion.md §3b): once per tab session, never under reduced
+     * motion, and never in an automated browser, so the e2e suite and
+     * Lighthouse measure the page itself.
+     *
      * The router copies the next page's <html> attributes on every
      * client-side navigation, so the incoming document gets the same
      * treatment before the swap. Doing it after (astro:after-swap) lets
@@ -84,8 +89,10 @@ const socialAlt = image
       (() => {
         const root = document.documentElement;
         let theme = null;
+        let seen = true;
         try {
           theme = localStorage.getItem("theme");
+          seen = sessionStorage.getItem("loader-seen");
         } catch {
           /* storage blocked */
         }
@@ -99,6 +106,12 @@ const socialAlt = image
           html.classList.add("js");
           html.dataset.theme = value;
         };
+        if (
+          !seen &&
+          !navigator.webdriver &&
+          !matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+          root.classList.add("loader");
         prepare(root, theme);
         document.addEventListener("astro:before-swap", (event) =>
           prepare(event.newDocument.documentElement, root.dataset.theme),
@@ -141,6 +154,9 @@ const socialAlt = image
     <ClientRouter />
   </head>
   <body class="flex min-h-dvh flex-col">
+    <div class="page-loader" data-page-loader aria-hidden="true">
+      <canvas></canvas>
+    </div>
     <SkipLink />
     <Nav />
     <MobileMenu />
@@ -159,8 +175,13 @@ const socialAlt = image
 <script>
   import { initLightbox } from "@/lib/lightbox";
   import { initMenu } from "@/lib/menu";
+  import { initPageLoader } from "@/lib/page-loader";
   import { initReveal } from "@/lib/reveal";
   import { initTheme } from "@/lib/theme";
+
+  // The loader starts as soon as this module runs, ahead of page-load, and
+  // only on the first page of a visit.
+  initPageLoader();
 
   // astro:page-load fires on the first load and after every client-side
   // navigation; DOMContentLoaded fires only once. All four are idempotent.
