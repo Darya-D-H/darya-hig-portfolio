@@ -9,7 +9,7 @@
     // An unknown path gets dist/404.html with a real 404 status, so it is
     // never indexed as a page (docs/01 §8).
     "not_found_handling": "404-page",
-    // /skills serves skills/index.html directly and /skills/ redirects to
+    // /experience serves experience/index.html directly and /experience/ redirects to
     // it: the form every link, canonical URL and sitemap entry uses.
     "html_handling": "drop-trailing-slash",
   },

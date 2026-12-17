@@ -4,7 +4,7 @@
 
 Content lives in Astro content collections — Markdown files with typed front matter, validated by Zod at build time. A typo in a field name fails the build rather than rendering an empty section, which is the entire reason for using collections over hardcoded arrays in a component.
 
-Three collections: `projects`, `experience`, `skills`.
+Three collections: `projects`, `experience`, `education`. A fourth, `skills`, was removed with the Skills page on 2026-12-17.
 
 ---
 
@@ -230,46 +230,9 @@ Two placeholder entries, so both shapes are tested: `degree.md` with every field
 
 ---
 
-## 3. `skills`
+## 3. `skills` — removed
 
-One file per category at `src/content/skills/<slug>.md`. A data collection could be a single YAML file, but one file per category keeps the diff clean when a single category changes.
-
-```ts
-const skills = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/skills" }),
-  schema: z.object({
-    name: z.string(),
-    description: z.string().optional(),
-    items: z.array(z.string()).min(1),
-    order: z.number().int().positive(),
-    showOnHome: z.boolean().default(true),
-  }),
-});
-```
-
-No proficiency levels, for the reasons given in [docs/01-information-architecture.md](01-information-architecture.md) §5.
-
-### `Used in` is derived, never typed (restyle, 2026-12-02)
-
-The Skills page lists, under each skill, the projects that used it. That list is computed at build time by `usedIn(item, projects)` in `src/lib/projects.ts`, so it cannot drift from the projects themselves:
-
-- A project uses a skill when the skill's name equals an entry in any of the project's `stack` groups or its `tags`, compared trimmed and case-insensitively. `Tailwind CSS` matches `tailwind css`; it does not match `Tailwind`.
-- Drafts are excluded. Projects come back in `order`, the same sequence as `/projects`.
-- No match returns an empty list, and the page renders the skill name alone.
-- Practices such as `Accessibility` or `code review` match only if a project lists them. If Darya wants them linked, he adds them to that project's `stack.tooling`; there is no alias table.
-
-A unit test covers the matching rules: case, whitespace, a near-miss that must not match, drafts, and order.
-
-### Placeholder categories
-
-| File           | Name      | Items                                                         |
-| -------------- | --------- | ------------------------------------------------------------- |
-| `backend.md`   | Backend   | PHP, Laravel, MySQL, REST APIs, Composer                      |
-| `frontend.md`  | Frontend  | JavaScript, TypeScript, HTML, CSS, Astro, Tailwind CSS        |
-| `tooling.md`   | Tooling   | Git, GitHub Actions, Vite, npm, Docker                        |
-| `practices.md` | Practices | Accessibility, responsive design, design systems, code review |
-
-All marked `TODO` for Darya to confirm and expand.
+The `skills` collection, its files in `src/content/skills/` and `usedIn()` were removed with the Skills page and Home's skills band on 2026-12-17. The section number is kept so references stay valid.
 
 ---
 

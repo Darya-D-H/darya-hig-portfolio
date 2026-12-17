@@ -9,7 +9,6 @@ const PAGES = [
   { name: "home", path: "/" },
   { name: "projects", path: "/projects" },
   { name: "project", path: "/projects/invoice-tracker" },
-  { name: "skills", path: "/skills" },
   { name: "experience", path: "/experience" },
   { name: "contact", path: "/contact" },
   { name: "not-found", path: "/no-such-page" },

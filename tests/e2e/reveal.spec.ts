@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // docs/07-test-plan.md §4, on Home: the hero is above the fold and never
-// revealed; the about, featured and skills bands below it are.
+// revealed; the about and featured bands below it are.
 const PAGE = "/";
 
 const opacity = (locator: import("@playwright/test").Locator) =>

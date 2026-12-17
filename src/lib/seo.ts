@@ -17,7 +17,7 @@ const PREFIX = `${site.name}${TITLE_SEPARATOR}`;
 export const DESCRIPTION_LIMIT = 160;
 
 /**
- * "Skills" → "Darya | Skills". Home, with no title, is "Darya | Software
+ * "Experience" → "Darya | Experience". Home, with no title, is "Darya | Software
  * Developer". A title that already carries the prefix is left alone.
  */
 export function pageTitle(title?: string): string {
@@ -45,8 +45,8 @@ export function metaDescription(
 /**
  * The absolute canonical URL for a page: no query or fragment, and no
  * trailing slash except on the root. That is the form every link on the
- * site uses, the one the host serves (wrangler.jsonc redirects /skills/ to
- * /skills) and the one the sitemap lists (trailingSlash in astro.config).
+ * site uses, the one the host serves (wrangler.jsonc redirects /experience/ to
+ * /experience) and the one the sitemap lists (trailingSlash in astro.config).
  */
 export function canonicalUrl(pathname: string, origin: URL | string): string {
   const url = new URL(pathname, origin);

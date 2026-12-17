@@ -7,24 +7,23 @@
 ## 1. Sitemap
 
 ```
-/                        Home          — hero, about, selected work, skills
+/                        Home          — hero, about, selected work
 /projects                Projects      — all projects in a work strip
 /projects/[slug]         Project       — detail page, one per project (6 at launch)
-/skills                  Skills        — spec sheet, with where each skill was used
 /experience              Experience    — year chapters, roles then education
 /contact                 Contact       — email button and social links
 /terms                   Terms of Use  — ownership and terms, linked from the footer only
 /404                     Not found
 ```
 
-Five top-level pages, plus Terms of Use, which only the footer links to. There is no About page; the about content is a section on Home. There is no Resume page in v1.
+Four top-level pages, plus Terms of Use, which only the footer links to. There is no About page; the about content is a section on Home. There is no Resume page in v1.
 
 ### Navigation model
 
-The global nav shows four links. Home is reached via the wordmark on the left, which is standard on apple.com and saves a slot.
+The global nav shows three links. Home is reached via the wordmark on the left, which is standard on apple.com and saves a slot.
 
 ```
-[ Darya ]           Projects   Skills   Experience   Contact   [ ◐ ]
+[ Darya ]           Projects   Experience   Contact   [ ◐ ]
 ```
 
 The last control is the theme toggle (added 2026-12-02): one button that switches between light and dark. Below 735px it sits in the bar beside the menu button, so it never hides inside the menu. Details in [docs/03-components.md](03-components.md) §2.3a.
@@ -35,13 +34,13 @@ This is a **flat** hierarchy, which is what the HIG recommends when content divi
 
 ### Footer
 
-The footer repeats the four nav links, adds the social links, a "Back to top" control, and the copyright line, `Copyright © <year> Darya. All rights reserved.`, followed by a `Terms of Use` link, as on apple.com (Darya, 2026-12-04). That is all the legal text it carries.
+The footer repeats the three nav links, adds the social links, a "Back to top" control, and the copyright line, `Copyright © <year> Darya. All rights reserved.`, followed by a `Terms of Use` link, as on apple.com (Darya, 2026-12-04). That is all the legal text it carries.
 
 ---
 
 ## 2. Home — `/`
 
-Four sections, in this order: hero, about, featured projects, skills. Hero and featured projects sit on the page surface; about and skills on the section surface (`#f5f5f7` in light, `#161617` in dark).
+Three sections, in this order: hero, about, featured projects. Hero and featured projects sit on the page surface; about on the section surface (`#f5f5f7` in light, `#161617` in dark).
 
 **Restyle, decided with Darya 2026-12-02.** The first version read as a generic portfolio template: a centred headline over two buttons, then rows of equal cards full of tag chips. The restyle keeps the apple.com colours, type and tokens and changes composition only. Home opens on a single interactive signature; Projects and Skills become tech-spec sheets; Experience becomes year chapters. Darya pointed to johnyvino.com for Home: its interactive dot-matrix hero, and a near-silent opening with image-led work below. The interaction is rebuilt in this repo's own code; nothing of that site's code, typeface, copy or assets is used. The same day, the site gained a dark theme alongside the light one ([docs/02-design-tokens.md](02-design-tokens.md) §1a).
 
@@ -93,12 +92,6 @@ Exactly three projects, chosen by `featured: true`. The build fails if the count
 - Below the strip: `See all projects ›` → `/projects`.
 - Section heading: a visible h2 `Selected work`.
 
-### 2.4 Skills — `#f5f5f7` band
-
-A teaser of the Skills page in the same spec-sheet form (§5), without the `Used in` lines: one row per category with `showOnHome: true`, the category name on the left and its items as a single comma-separated line on the right. No chips. Below: `All skills ›` → `/skills`.
-
-This is the one piece of duplication across pages, and it is intentional: a recruiter who never leaves the landing page should still see the stack.
-
 ---
 
 ## 3. Projects — `/projects`
@@ -124,7 +117,7 @@ One white band: the page header and the strip are a single `WorkStrip` (docs/03-
 Project title One-line summary, secondary ink.
 ```
 
-- Title semibold, primary ink, an `h2` (no section heading sits above it), and the slide's one link (stretched over the slide). Summary after it on the same line, secondary ink, not clamped. No stack line: the stack lives on the detail page and the Skills page.
+- Title semibold, primary ink, an `h2` (no section heading sits above it), and the slide's one link (stretched over the slide). Summary after it on the same line, secondary ink, not clamped. No stack line: the stack lives on the detail page.
 - Slides are 5/6 of the column on phones and 3/4 from 735px; the strip snaps each slide to the column edge.
 - The first slide loads its image eagerly with `fetchpriority="high"` and never reveals: it is the LCP element. Every other slide reveals as it comes into view, down the page or along the strip, 80ms stagger, capped.
 
@@ -177,43 +170,9 @@ White throughout, separated by hairlines and spacing, with one grey band at the 
 
 ---
 
-## 5. Skills — `/skills`
+## 5. Skills — removed
 
-| Element                 | Content                                        |
-| ----------------------- | ---------------------------------------------- |
-| Page header, white band | Eyebrow `Toolkit`; h1 `Skills`; one-line intro |
-| Spec rows, white band   | One row per category, hairline between rows    |
-
-A tech-specs sheet (restyle, 2026-12-02): the category on the left, and on the right each skill with the projects that used it. The list proves the skill instead of asserting it.
-
-```
-──────────────────────────────────────────────────────────
-Backend          PHP
-                 Used in Invoice Tracker, API Gateway
-                 Laravel
-                 Used in Invoice Tracker
-──────────────────────────────────────────────────────────
-Frontend         TypeScript
-                 Used in Component Library, Portfolio Site
-```
-
-- Category: h2 (`text-subhead`) in the first of four columns, with its optional description under it in `text-body-sm`, secondary ink. At 734px and below it sits above the items.
-- Items: a `<ul>`, one `<li>` per skill. The skill name in `text-body`; under it, `Used in` and the project titles in `text-body-sm`, secondary ink, each title a link to that project.
-- `Used in` is derived at build time, never typed: a project uses a skill when the skill's name matches an entry in the project's `stack` or `tags` (rules in [docs/06-content-model.md](06-content-model.md) §3). A skill no published project uses shows its name alone, with no `Used in` line and no "none".
-- Each project link is a 44px-tall target (padding, not type size) with at least 8px between neighbours ([docs/05-accessibility-and-hig.md](05-accessibility-and-hig.md) §1.4).
-
-### Categories (placeholder)
-
-| Category  | Items _(TODO: Darya to confirm and expand)_                   |
-| --------- | ------------------------------------------------------------- |
-| Backend   | PHP, Laravel, MySQL, REST APIs, Composer                      |
-| Frontend  | JavaScript, TypeScript, HTML, CSS, Astro, Tailwind CSS        |
-| Tooling   | Git, GitHub Actions, Vite, npm, Docker                        |
-| Practices | Accessibility, responsive design, design systems, code review |
-
-**No proficiency bars, levels, or percentages.** They are self-assessed, unverifiable, and invite a recruiter to screen you out on a number you invented. The decision is recorded here so it does not get re-litigated. `Used in` is not a level: it is a fact the reader can click through and check.
-
-Rows reveal on scroll, 80ms stagger, capped.
+The Skills page and Home's skills band were removed on 2026-12-17, at Darya's request. The stack still shows on each project's page. The section number is kept so references to later sections stay valid.
 
 ---
 
@@ -342,10 +301,9 @@ Every page except Home and 404 opens with the same block: eyebrow, h1, one-line 
 
 | Page           | Band sequence                         |
 | -------------- | ------------------------------------- |
-| Home           | white → grey → white → grey           |
+| Home           | white → grey → white                  |
 | Projects       | white throughout                      |
 | Project detail | white throughout → grey (closing CTA) |
-| Skills         | white throughout                      |
 | Experience     | white throughout                      |
 
 Since the 2026-12 restyle, the list pages are single white sheets ruled by hairlines, the way a tech-specs page is. Grey bands are kept for Home's rhythm and the detail page's closing CTA.
@@ -361,6 +319,6 @@ Exactly one `h1` per page. Section headings are `h2`. Row and chapter titles are
 
 Each page sets its own `<title>` (`Darya | Page`; Home is `Darya | Software Developer`), a unique meta description, a canonical URL, and Open Graph plus Twitter card tags. Project pages derive all of these from front matter, and use their hero (or thumbnail) as the preview image. Every other page shares `og-image.png` in `public/`: the name and role on white, in the site's type. Designed per-project preview images are a later enhancement.
 
-- **URLs never end in a slash** (`/skills`, not `/skills/`), except the root. Every link, the canonical URLs and the sitemap use that form, and the host serves it directly and redirects the slash form to it (`wrangler.jsonc`, `html_handling: "drop-trailing-slash"`). Darya chose this on 2026-12-04, after the live site showed every click going through a redirect while the links and the canonical URLs disagreed. The 404 has no canonical: it is served at every unknown URL and is `noindex`.
+- **URLs never end in a slash** (`/projects`, not `/projects/`), except the root. Every link, the canonical URLs and the sitemap use that form, and the host serves it directly and redirects the slash form to it (`wrangler.jsonc`, `html_handling: "drop-trailing-slash"`). Darya chose this on 2026-12-04, after the live site showed every click going through a redirect while the links and the canonical URLs disagreed. The 404 has no canonical: it is served at every unknown URL and is `noindex`.
 - **`robots.txt` is generated** by `src/pages/robots.txt.ts` from the configured `site`, so it can never point at an old origin.
 - **The favicon and touch icon are Darya's logo**, the scanline D: even lines cut to the curve of a D, in the canvas colour on an ink tile. The favicons use five lines and the touch icon seven, so the lines stay distinct at each size. `node scripts/generate-site-images.mjs` regenerates them and the preview image from the tokens and `site.config.ts`.

@@ -42,8 +42,8 @@ describe("currentState", () => {
   });
 
   it("does not mark unrelated or prefix-alike pages", () => {
-    expect(currentState("/skills", "/projects")).toBeUndefined();
+    expect(currentState("/experience", "/projects")).toBeUndefined();
     expect(currentState("/projects-archive", "/projects")).toBeUndefined();
-    expect(currentState("/skills", "/")).toBeUndefined();
+    expect(currentState("/experience", "/")).toBeUndefined();
   });
 });
