@@ -13,11 +13,13 @@
 
 /** Grid pitch, CSS px. */
 const PITCH = 16;
-/** Ripple wavenumber (radians per px) and speed (radians per ms). */
-const WAVE_K = 0.045;
-const WAVE_W = 0.009;
+/** Rings 210px apart, drifting outward at 70px a second. */
+const WAVE_K = (2 * Math.PI) / 210;
+const WAVE_W = (WAVE_K * 70) / 1000;
+/** How far a dot rises on a crest and sinks in a trough, px. */
+const LIFT = 5;
 /** The loader shows at least this long, so the ripple reads as one. */
-const MIN_MS = 900;
+const MIN_MS = 1900;
 /** The wash, from the centre to the farthest corner. */
 const WASH_MS = 1000;
 /** The nav starts to spread at this point of the wash. */
@@ -33,24 +35,52 @@ const STORAGE_KEY = "loader-seen";
 export interface Dot {
   alpha: number;
   radius: number;
+  /** Vertical offset, px: negative is up. */
+  lift: number;
 }
 
 /**
- * One grid dot at distance `d` from the centre, `t` ms into the ripple, with
- * the wash front at `front` px (negative before the wash starts). `far` is
- * the distance to the farthest corner.
+ * Water height at `dx`, `dy` from the centre, `t` ms in, about -1 to 1. The
+ * rings wobble: their radius bends with the angle and drifts over time, so
+ * they are never quite circles, and a slow cross swell rolls underneath.
  */
-export function dotAt(d: number, t: number, front: number, far: number): Dot {
-  const wave = ((Math.sin(d * WAVE_K - t * WAVE_W) + 1) / 2) ** 4;
-  let alpha = 0.12 + 0.7 * wave * (1 - (0.55 * d) / far);
-  let radius = 0.8 + 1.3 * wave;
+export function heightAt(dx: number, dy: number, t: number): number {
+  const d = Math.hypot(dx, dy);
+  const angle = Math.atan2(dy, dx);
+  const warp =
+    14 * Math.sin(3 * angle + t * 0.0011) +
+    9 * Math.sin(5 * angle - t * 0.0017) +
+    6 * Math.sin(d * 0.012 + t * 0.0009);
+  const swell =
+    Math.sin(dx * 0.011 + t * 0.0007) * Math.sin(dy * 0.013 - t * 0.0005);
+  return 0.8 * Math.sin((d + warp) * WAVE_K - t * WAVE_W) + 0.25 * swell;
+}
+
+/**
+ * One grid dot at `dx`, `dy` from the centre, `t` ms into the ripple, with
+ * the wash front at `front` px (negative before the wash starts). `far` is
+ * the distance to the farthest corner. Dots rise on a crest and sink in a
+ * trough, growing and brightening as they rise.
+ */
+export function dotAt(
+  dx: number,
+  dy: number,
+  t: number,
+  front: number,
+  far: number,
+): Dot {
+  const d = Math.hypot(dx, dy);
+  const height = heightAt(dx, dy, t);
+  const up = (height + 1) / 2;
+  let alpha = (0.12 + 0.5 * up) * (1 - (0.5 * d) / far);
+  let radius = 0.7 + 1.3 * up;
   if (front >= 0) {
     const rim = Math.exp(-(((d - front) / RIM) ** 2));
     alpha = alpha * Math.min(Math.max((d - front + FADE) / FADE, 0), 1);
     alpha += 0.8 * rim;
     radius += 1.6 * rim;
   }
-  return { alpha: Math.min(alpha, 1), radius };
+  return { alpha: Math.min(alpha, 1), radius, lift: -height * LIFT };
 }
 
 const easeOut = (x: number): number => 1 - (1 - x) ** 3;
@@ -151,16 +181,11 @@ export function initPageLoader(): void {
     const t = now - start;
     for (let y = PITCH / 2; y < height; y += PITCH) {
       for (let x = PITCH / 2; x < width; x += PITCH) {
-        const { alpha, radius } = dotAt(
-          Math.hypot(x - cx, y - cy),
-          t,
-          front,
-          far,
-        );
+        const { alpha, radius, lift } = dotAt(x - cx, y - cy, t, front, far);
         if (alpha < 0.01) continue;
         ctx.globalAlpha = alpha;
         ctx.beginPath();
-        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.arc(x, y + lift, radius, 0, Math.PI * 2);
         ctx.fill();
       }
     }
