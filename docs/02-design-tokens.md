@@ -27,6 +27,7 @@ Tailwind v4 reads its theme from a CSS-native `@theme` block, so these tokens ar
 | `--color-divider`       | `#d2d2d7`                | Hairline rules between spec rows, project rows and sections    |
 | `--color-nav-bg`        | `rgba(255,255,255,0.72)` | Translucent nav background                                     |
 | `--color-overlay`       | `rgba(0,0,0,0.48)`       | Lightbox scrim                                                 |
+| `--color-menu-scrim`    | `rgba(0,0,0,0.18)`       | The dimmed page behind the open mobile menu                    |
 
 ### Why two blues
 
@@ -83,7 +84,7 @@ Components reference the semantic name, never the raw palette entry. This is wha
 
 In markup that means `text-text-primary`, `text-text-secondary`, `bg-surface`, `bg-surface-sunken`, `border-border-subtle` and `outline-focus`, never `text-ink` or `bg-section`. The doubled `text-text-` prefix is the cost of keeping the alias names readable as custom properties; it is accepted rather than renamed.
 
-Seven palette colours have no alias, because each has a narrow role and the palette name already says what it is for. Components use these directly: `--color-accent` and `--color-accent-hover` (filled buttons), `--color-white` (the filled button label and the lightbox focus ring), `--color-link` (text links), `--color-nav-bg` and `--color-nav-bg-fallback` (the nav material), and `--color-overlay` (the scrim). The dark theme reassigns them along with the rest, except `--color-white`, which exists so those two stay white when the surface turns black (§1a).
+Eight palette colours have no alias, because each has a narrow role and the palette name already says what it is for. Components use these directly: `--color-accent` and `--color-accent-hover` (filled buttons), `--color-white` (the filled button label and the lightbox focus ring), `--color-link` (text links), `--color-nav-bg` and `--color-nav-bg-fallback` (the nav material), `--color-overlay` (the lightbox scrim) and `--color-menu-scrim` (the lighter dim behind the mobile menu). The dark theme reassigns them along with the rest, except `--color-white`, which exists so those two stay white when the surface turns black (§1a).
 
 ### 1a. Dark theme (added 2026-12-02)
 
@@ -107,6 +108,7 @@ The dark values are written once, in `global.css`, inside `@variant dark` on `:r
 | `--color-nav-bg`          | `rgb(255 255 255 / 0.72)` | `rgb(22 22 23 / 0.72)`    |
 | `--color-nav-bg-fallback` | `rgb(255 255 255 / 0.96)` | `rgb(22 22 23 / 0.96)`    |
 | `--color-overlay`         | `rgb(0 0 0 / 0.48)`       | `rgb(0 0 0 / 0.64)`       |
+| `--color-menu-scrim`      | `rgb(0 0 0 / 0.18)`       | `rgb(0 0 0 / 0.36)`       |
 | Tinted button fill        | accent at 0.10 over white | accent at 0.16 over black |
 | Tinted button hover       | accent at 0.14 over white | accent at 0.24 over black |
 
@@ -339,6 +341,7 @@ Apple leans on band contrast and hairlines rather than drop shadows, so shadows 
 | `--shadow-card-hover` | `0 4px 24px rgba(0,0,0,0.08)`  | Skip link (cards are gone since the restyle) |
 | `--shadow-nav`        | `0 1px 0 rgba(0,0,0,0.06)`     | Hairline under the sticky nav once scrolled  |
 | `--shadow-lightbox`   | `0 24px 64px rgba(0,0,0,0.24)` | Lightbox panel                               |
+| `--shadow-menu`       | `0 10px 40px rgba(0,0,0,0.18)` | The mobile menu's pull-down card             |
 
 ---
 
@@ -380,7 +383,7 @@ A heavy blur is also expensive to composite on older phones. 20px is modest; if 
 
 ### Safe-area insets
 
-On a notched or Dynamic Island iPhone, and in a home-screen web app, the viewport extends under the system UI. The sticky nav and the full-screen mobile menu both need insets:
+On a notched or Dynamic Island iPhone, and in a home-screen web app, the viewport extends under the system UI. The sticky nav, and the mobile menu that opens under it, need insets:
 
 ```css
 --inset-top: env(safe-area-inset-top, 0px);
@@ -389,7 +392,7 @@ On a notched or Dynamic Island iPhone, and in a home-screen web app, the viewpor
 
 `--blur-nav` and the two insets are declared on `:root` in the base layer rather than in `@theme`. Their names fall in Tailwind namespaces that expect other kinds of value (`--blur-*` is a single length, `--inset-*` feeds the `inset` utilities), so inside `@theme` they would generate broken utilities.
 
-The nav adds `--inset-top` to its top padding; the mobile menu panel pads both top and bottom; the footer adds `--inset-bottom`. This requires `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">` — without `viewport-fit=cover` the `env()` values are all zero and the insets silently do nothing.
+The nav adds `--inset-top` to its top padding; the mobile menu starts below the nav, inset included; the footer adds `--inset-bottom`. This requires `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">` — without `viewport-fit=cover` the `env()` values are all zero and the insets silently do nothing.
 
 ### Icons
 
@@ -415,6 +418,7 @@ Values and rationale in [docs/04-motion.md](04-motion.md). Listed here because t
 | `--ease-out`           | `cubic-bezier(0.16, 1, 0.3, 1)`     |
 | `--ease-in-out`        | `cubic-bezier(0.4, 0, 0.2, 1)`      |
 | `--ease-nav`           | `cubic-bezier(0.32, 0.08, 0.24, 1)` |
+| `--ease-spring`        | `cubic-bezier(0.3, 1.15, 0.5, 1)`   |
 | `--reveal-distance`    | 24px                                |
 | `--reveal-stagger`     | 80ms                                |
 
@@ -429,6 +433,7 @@ Values and rationale in [docs/04-motion.md](04-motion.md). Listed here because t
 | `--size-focus-ring`      | 2px                                     | Focus outline width                                                                                                                                                                                                                                     |
 | `--size-focus-offset`    | 2px                                     | Focus outline offset                                                                                                                                                                                                                                    |
 | `--size-hairline`        | 1px                                     | Dividers                                                                                                                                                                                                                                                |
+| `--size-menu-width`      | 220px                                   | Width of the mobile menu's pull-down card                                                                                                                                                                                                               |
 | `--size-signature`       | 36rem                                   | Width of the hero signature, as dots and as the SVG fallback, capped at `100%` of the container. Raised from 7rem in the 2026-12 restyle, because the signature is now the hero rather than a line under a headline. In rem so it scales with text zoom |
 | `--size-hero-min-height` | `calc(100svh - var(--size-nav-height))` | Minimum height of the Home hero band: the whole screen below the nav. `svh`, not `vh`, so mobile browser chrome does not hide it. Exposed as `--spacing-hero`, so `min-h-hero` exists                                                                   |
 
@@ -457,6 +462,7 @@ This is the implementation target. `src/styles/global.css` begins:
   --color-link: #0066cc;
   --color-divider: #d2d2d7;
   --color-overlay: rgb(0 0 0 / 0.48);
+  --color-menu-scrim: rgb(0 0 0 / 0.18);
 
   /* ---- type ---- */
   /* --font-inter is injected by Astro's <Font /> component — see §2 */
@@ -513,11 +519,13 @@ This is the implementation target. `src/styles/global.css` begins:
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-nav: cubic-bezier(0.32, 0.08, 0.24, 1);
+  --ease-spring: cubic-bezier(0.3, 1.15, 0.5, 1);
 
   /* ---- shadow ---- */
   --shadow-card-hover: 0 4px 24px rgb(0 0 0 / 0.08);
   --shadow-nav: 0 1px 0 rgb(0 0 0 / 0.06);
   --shadow-lightbox: 0 24px 64px rgb(0 0 0 / 0.24);
+  --shadow-menu: 0 10px 40px rgb(0 0 0 / 0.18);
 }
 ```
 

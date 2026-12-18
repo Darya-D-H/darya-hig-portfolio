@@ -22,20 +22,21 @@ Motion on apple.com works because it is uniform, short, and never repeats. Every
 
 ## 2. Motion tokens
 
-| Token                  | Value                               | Applies to                                     |
-| ---------------------- | ----------------------------------- | ---------------------------------------------- |
-| `--duration-instant`   | 100ms                               | Unused since `Button` was deleted (2026-12-04) |
-| `--duration-fast`      | 200ms                               | Hover, focus ring, colour transitions          |
-| `--duration-base`      | 300ms                               | Lightbox open/close, small panels              |
-| `--duration-menu`      | 400ms                               | Mobile menu panel                              |
-| `--duration-reveal`    | 600ms                               | Scroll reveal                                  |
-| `--duration-theme`     | 800ms                               | The theme switch's circular reveal             |
-| `--duration-signature` | 2200ms                              | The hero signature writing itself, in total    |
-| `--ease-out`           | `cubic-bezier(0.16, 1, 0.3, 1)`     | Reveals and entrances                          |
-| `--ease-in-out`        | `cubic-bezier(0.4, 0, 0.2, 1)`      | Reversible transitions: hover in and out       |
-| `--ease-nav`           | `cubic-bezier(0.32, 0.08, 0.24, 1)` | Mobile menu                                    |
-| `--reveal-distance`    | 24px                                | Vertical travel on reveal                      |
-| `--reveal-stagger`     | 80ms                                | Delay between siblings                         |
+| Token                  | Value                               | Applies to                                       |
+| ---------------------- | ----------------------------------- | ------------------------------------------------ |
+| `--duration-instant`   | 100ms                               | Unused since `Button` was deleted (2026-12-04)   |
+| `--duration-fast`      | 200ms                               | Hover, focus ring, colour transitions            |
+| `--duration-base`      | 300ms                               | Lightbox open/close, small panels                |
+| `--duration-menu`      | 400ms                               | Menu button glyph                                |
+| `--duration-reveal`    | 600ms                               | Scroll reveal                                    |
+| `--duration-theme`     | 800ms                               | The theme switch's circular reveal               |
+| `--duration-signature` | 2200ms                              | The hero signature writing itself, in total      |
+| `--ease-out`           | `cubic-bezier(0.16, 1, 0.3, 1)`     | Reveals and entrances                            |
+| `--ease-in-out`        | `cubic-bezier(0.4, 0, 0.2, 1)`      | Reversible transitions: hover in and out         |
+| `--ease-nav`           | `cubic-bezier(0.32, 0.08, 0.24, 1)` | Menu button glyph                                |
+| `--ease-spring`        | `cubic-bezier(0.3, 1.15, 0.5, 1)`   | The mobile menu card opening: a slight overshoot |
+| `--reveal-distance`    | 24px                                | Vertical travel on reveal                        |
+| `--reveal-stagger`     | 80ms                                | Delay between siblings                           |
 
 ### On the easing curves
 
@@ -253,17 +254,18 @@ Pressing the nav's theme toggle reveals the new theme as a circle that grows out
 
 ## 5. Interaction feedback
 
-| Interaction           | Animation                                            | Duration | Easing          |
-| --------------------- | ---------------------------------------------------- | -------- | --------------- |
-| Chevron link hover    | Chevron `translateX(2px)`                            | 200ms    | `--ease-in-out` |
-| Row hover             | `--color-surface-sunken` fill fades in               | 200ms    | `--ease-out`    |
-| Link hover            | Underline appears                                    | 200ms    | `--ease-in-out` |
-| Focus ring            | Appears instantly                                    | 0ms      | —               |
-| Nav shadow on scroll  | Opacity fade                                         | 200ms    | `--ease-in-out` |
-| Mobile menu           | `translateY(-100%)` → `0`, under the bar             | 400ms    | `--ease-nav`    |
-| Menu button glyph     | Two bars → X: each moves to the middle and turns 45° | 400ms    | `--ease-nav`    |
-| Lightbox open         | Opacity 0→1, image `scale(0.98)`→`1`                 | 300ms    | `--ease-out`    |
-| Lightbox image change | Opacity cross-fade                                   | 200ms    | `--ease-in-out` |
+| Interaction           | Animation                                                    | Duration | Easing          |
+| --------------------- | ------------------------------------------------------------ | -------- | --------------- |
+| Chevron link hover    | Chevron `translateX(2px)`                                    | 200ms    | `--ease-in-out` |
+| Row hover             | `--color-surface-sunken` fill fades in                       | 200ms    | `--ease-out`    |
+| Link hover            | Underline appears                                            | 200ms    | `--ease-in-out` |
+| Focus ring            | Appears instantly                                            | 0ms      | —               |
+| Nav shadow on scroll  | Opacity fade                                                 | 200ms    | `--ease-in-out` |
+| Mobile menu open      | Card `scale(0.4)` → `1` from the button, fades in; page dims | 300ms    | `--ease-spring` |
+| Mobile menu close     | Card scales back and fades out; dim lifts                    | 200ms    | `--ease-in-out` |
+| Menu button glyph     | Two bars → X: each moves to the middle and turns 45°         | 400ms    | `--ease-nav`    |
+| Lightbox open         | Opacity 0→1, image `scale(0.98)`→`1`                         | 300ms    | `--ease-out`    |
+| Lightbox image change | Opacity cross-fade                                           | 200ms    | `--ease-in-out` |
 
 **The focus ring never animates.** A fading focus indicator is harder to locate, and for someone tabbing quickly through a page the ring needs to be at full strength the instant it lands.
 
@@ -295,7 +297,7 @@ This is the one place `!important` is permitted, and the reason is in the spec's
 | Scroll reveal          | Fade + 24px lift                                       | No animation; content visible from the start |
 | Page transition        | 300ms cross-fade                                       | Instant swap                                 |
 | Theme switch           | 800ms circular reveal from the toggle, icon spins in   | Instant switch, no view transition           |
-| Mobile menu            | 400ms slide; the button's bars turn into an X          | Instant open/close; the glyph swaps at once  |
+| Mobile menu            | Card grows from the button; the bars turn into an X    | Instant open/close; the glyph swaps at once  |
 | Lightbox               | Fade + scale                                           | Instant                                      |
 | Row hover              | Fill fades in                                          | Fill appears at once                         |
 | `BackToTop`            | Smooth scroll                                          | Instant jump                                 |

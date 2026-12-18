@@ -65,6 +65,7 @@
   --color-nav-bg: rgb(255 255 255 / 0.72);
   --color-nav-bg-fallback: rgb(255 255 255 / 0.96);
   --color-overlay: rgb(0 0 0 / 0.48);
+  --color-menu-scrim: rgb(0 0 0 / 0.18);
 
   /* ---- colour: semantic aliases (§1). Components use these. ---- */
   --color-text-primary: var(--color-ink);
@@ -220,6 +221,7 @@
   --shadow-card-hover: 0 4px 24px rgb(0 0 0 / 0.08);
   --shadow-nav: 0 1px 0 rgb(0 0 0 / 0.06);
   --shadow-lightbox: 0 24px 64px rgb(0 0 0 / 0.24);
+  --shadow-menu: 0 10px 40px rgb(0 0 0 / 0.18);
 
   /* ---- motion (§8, docs/04-motion.md) ---- */
   --duration-instant: 100ms;
@@ -233,6 +235,7 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-nav: cubic-bezier(0.32, 0.08, 0.24, 1);
+  --ease-spring: cubic-bezier(0.3, 1.15, 0.5, 1);
 
   --reveal-distance: 24px;
   --reveal-stagger: 80ms;
@@ -253,6 +256,7 @@
   --size-focus-ring: 2px;
   --size-focus-offset: 2px;
   --size-hairline: 1px;
+  --size-menu-width: 220px;
   --size-signature: 36rem;
   --size-hero-min-height: calc(100svh - var(--size-nav-height));
 }
@@ -361,6 +365,7 @@
       --color-nav-bg: rgb(22 22 23 / 0.72);
       --color-nav-bg-fallback: rgb(22 22 23 / 0.96);
       --color-overlay: rgb(0 0 0 / 0.64);
+      --color-menu-scrim: rgb(0 0 0 / 0.36);
     }
   }
 
