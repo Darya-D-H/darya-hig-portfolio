@@ -142,14 +142,13 @@ Running reduced motion as a Playwright project rather than a manual toggle is wh
 
 - Every `a`, `button` and `[role="button"]` on every page has a bounding box of at least 44 × 44 px.
 - Adjacent interactive elements are at least 8px apart.
-- Measured the way WCAG 2.5.8 allows: a link inside a sentence is exempt (its size is the line of text); a row's title link is measured by the row, which its `::after` covers; a `Used in` project link on the Skills page is measured on its own and must reach 44px through padding; a visually hidden element is skipped, and the skip link is measured separately, when focused.
+- Measured the way WCAG 2.5.8 allows: a link inside a sentence is exempt (its size is the line of text); a row's title link is measured by the row, which its `::after` covers; a visually hidden element is skipped, and the skip link is measured separately, when focused.
 
 **`content.spec.ts`**
 
 - All six projects have a detail page reachable from the `/projects` list.
 - Home shows exactly three featured rows, the hero contains only the signature and the role line inside the `<h1>`, and the `<h1>`'s accessible name is `Darya, Software Developer`.
 - Every project detail page shows the Description row, a `<section>` labelled by its h2; optional rows are absent, not empty, when their data is missing.
-- The Skills page lists `Used in` links only for skills a published project actually uses, in list order, and each link resolves to that project's page; an unused skill shows its name alone. Home's skills teaser is plain text: its only link is `All skills ›`.
 - Home renders exactly three featured projects.
 - Home's work strip: from 735px its buttons step one slide at a time and are disabled at their ends, including after two quick presses. `/projects` shows every project in the same strip, slide titles as `h2`s.
 - Experience: roles and education are two `<ol>`s of year chapters; each chapter's large year is its start year and `aria-hidden`.
@@ -293,7 +292,7 @@ The 1068px shot matters most: it is exactly the breakpoint named in the brief, a
 
 ## 7. Performance
 
-Lighthouse CI against the built site, mobile profile, three runs with the median taken. The `lighthouse` CI job runs it on every pull request and push to `main` with `lighthouserc.json`, over seven representative pages: Home, Projects, a full and a sparse project, Skills, Experience and Contact. Reports are kept as a CI artifact, never uploaded to public storage. It cannot run on the Windows development machine, where the browser it needs is blocked, so CI is where it is measured.
+Lighthouse CI against the built site, mobile profile, three runs with the median taken. The `lighthouse` CI job runs it on every pull request and push to `main` with `lighthouserc.json`, over six representative pages: Home, Projects, a full and a sparse project, Experience and Contact. Reports are kept as a CI artifact, never uploaded to public storage. It cannot run on the Windows development machine, where the browser it needs is blocked, so CI is where it is measured.
 
 The JS budget is checked against what is actually transferred (`resource-summary:script:size`) by the built site. The scripts Cloudflare adds on the live domain (Web Analytics, Speed Brain, bot detection; [ADR-0005](adr/ADR-0005-defer-hosting-decision.md)) are not in it. The page-weight budget is checked against everything a page loads (`resource-summary:total:size`). Lazy images below the fold do not count until they load, which is the point of making them lazy.
 
@@ -331,7 +330,6 @@ Two findings from getting Projects under budget: content above the fold must not
 | Home           | ✓     | ✓    | —    | ✓   | ✓    | ✓      | ✓          | ✓      |
 | Projects       | ✓     | ✓    | —    | ✓   | ✓    | ✓      | ✓          | ✓      |
 | Project detail | ✓     | ✓    | —    | ✓   | ✓    | ✓      | ✓          | ✓      |
-| Skills         | ✓     | ✓    | —    | ✓   | ✓    | ✓      | ✓          | ✓      |
 | Experience     | ✓     | ✓    | —    | ✓   | ✓    | ✓      | ✓          | ✓      |
 | Contact        | ✓     | ✓    | —    | ✓   | ✓    | ✓      | ✓          | ✓      |
 | 404            | ✓     | ✓    | —    | ✓   | ✓    | ✓      | —          | —      |

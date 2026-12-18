@@ -95,15 +95,4 @@ const education = defineCollection({
   }),
 });
 
-const skills = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/skills" }),
-  schema: z.object({
-    name: z.string(),
-    description: z.string().optional(),
-    items: z.array(z.string()).min(1),
-    order: z.number().int().positive(),
-    showOnHome: z.boolean().default(true),
-  }),
-});
-
-export const collections = { projects, experience, education, skills };
+export const collections = { projects, experience, education };

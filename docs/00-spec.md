@@ -153,13 +153,12 @@ darya-hig-portfolio/
 │   │   ├── layout/                # Nav, MobileMenu, Footer, Container, Section
 │   │   ├── ui/                    # TextLink, Eyebrow, Divider, Reveal, Signature
 │   │   └── sections/              # Hero, AboutSection, FeaturedProjects, WorkStrip, ProjectSlide,
-│   │                              # SpecRow, SkillsSheet, Timeline, ContactPanel, Gallery, ProjectPager, ErrorPage
+│   │                              # SpecRow, Timeline, ContactPanel, Gallery, ProjectPager, ErrorPage
 │   ├── content.config.ts          # collection schemas (Zod) — note: src/ root, not src/content/
 │   ├── site.config.ts             # name, email, GitHub and LinkedIn URLs — the only place they are written
 │   ├── content/
 │   │   ├── projects/              # 6 markdown files, one per project
-│   │   ├── experience/            # one markdown file per role
-│   │   └── skills/                # skill category data
+│   │   └── experience/            # one markdown file per role
 │   ├── layouts/
 │   │   ├── BaseLayout.astro       # <head>, nav, footer, view transitions, skip link
 │   │   └── ProjectLayout.astro    # project detail page chrome
@@ -174,7 +173,6 @@ darya-hig-portfolio/
 │   │   ├── projects/
 │   │   │   ├── index.astro        # Projects grid
 │   │   │   └── [slug].astro       # Project detail
-│   │   ├── skills.astro
 │   │   ├── experience.astro
 │   │   ├── contact.astro
 │   │   └── 404.astro
@@ -329,7 +327,7 @@ A page that cannot hit the JS budget is a design problem, not a budget problem.
 
 The build is done when all of these are true and demonstrable:
 
-1. All six page types render with placeholder content: Home, Projects index, Project detail, Skills, Experience, Contact. Plus a 404 built from `ErrorPage`.
+1. All five page types render with placeholder content: Home, Projects index, Project detail, Experience, Contact. Plus a 404 built from `ErrorPage`.
 2. `npm run verify` passes from a clean clone on Node 22.
 3. Lighthouse mobile meets every budget in section 7.
 4. `npm run test:a11y` reports zero violations across all pages.

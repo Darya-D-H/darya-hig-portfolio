@@ -10,39 +10,38 @@ The state list is not boilerplate. The most common failure in a portfolio build 
 
 ## 1. Component inventory
 
-| Component          | Folder   | Ships JS                   | Used on                                    |
-| ------------------ | -------- | -------------------------- | ------------------------------------------ |
-| `Nav`              | layout   | no                         | all                                        |
-| `MobileMenu`       | layout   | yes                        | all, below 735px                           |
-| `Footer`           | layout   | no                         | all                                        |
-| `Container`        | layout   | no                         | all                                        |
-| `Section`          | layout   | no                         | all                                        |
-| `SkipLink`         | layout   | no                         | all                                        |
-| `TextLink`         | ui       | no                         | most                                       |
-| `Card`             | ui       | —                          | deleted in R.8; see §3.3                   |
-| `Tag`              | ui       | —                          | deleted in R.8; see §3.4                   |
-| `Eyebrow`          | ui       | no                         | most                                       |
-| `Divider`          | ui       | no                         | project detail                             |
-| `Chevron`          | ui       | no                         | `TextLink`, back link, pager, lightbox     |
-| `Reveal`           | ui       | yes (shared module)        | all below the fold                         |
-| `Hero`             | sections | yes (`hero-dots.ts`)       | home                                       |
-| `ThemeToggle`      | ui       | yes (`theme.ts`)           | all (in `Nav`)                             |
-| `AboutSection`     | sections | no                         | home                                       |
-| `FeaturedProjects` | sections | no (uses `WorkStrip`)      | home                                       |
-| `WorkStrip`        | sections | yes (`featured-scroll.ts`) | home, projects                             |
-| `ProjectSlide`     | sections | no                         | home, projects                             |
-| `SpecRow`          | sections | no                         | project detail, skills, home skills teaser |
-| `SkillsSheet`      | sections | no                         | home, skills                               |
-| `Timeline`         | sections | no                         | experience (year chapters)                 |
-| `TimelineNode`     | sections | no                         | experience (one chapter)                   |
-| `Signature`        | ui       | no (CSS animation)         | home hero                                  |
-| `ProjectPager`     | sections | no                         | project detail                             |
-| `ErrorPage`        | sections | no                         | 404                                        |
-| `PageHeader`       | sections | no                         | skills, experience                         |
-| `Gallery`          | sections | yes (lightbox)             | project detail                             |
-| `Lightbox`         | sections | yes                        | project detail                             |
-| `ContactPanel`     | sections | yes (`copy-email.ts`)      | contact                                    |
-| `BackToTop`        | ui       | no                         | all (in footer)                            |
+| Component          | Folder   | Ships JS                   | Used on                                |
+| ------------------ | -------- | -------------------------- | -------------------------------------- |
+| `Nav`              | layout   | no                         | all                                    |
+| `MobileMenu`       | layout   | yes                        | all, below 735px                       |
+| `Footer`           | layout   | no                         | all                                    |
+| `Container`        | layout   | no                         | all                                    |
+| `Section`          | layout   | no                         | all                                    |
+| `SkipLink`         | layout   | no                         | all                                    |
+| `TextLink`         | ui       | no                         | most                                   |
+| `Card`             | ui       | —                          | deleted in R.8; see §3.3               |
+| `Tag`              | ui       | —                          | deleted in R.8; see §3.4               |
+| `Eyebrow`          | ui       | no                         | most                                   |
+| `Divider`          | ui       | no                         | project detail                         |
+| `Chevron`          | ui       | no                         | `TextLink`, back link, pager, lightbox |
+| `Reveal`           | ui       | yes (shared module)        | all below the fold                     |
+| `Hero`             | sections | yes (`hero-dots.ts`)       | home                                   |
+| `ThemeToggle`      | ui       | yes (`theme.ts`)           | all (in `Nav`)                         |
+| `AboutSection`     | sections | no                         | home                                   |
+| `FeaturedProjects` | sections | no (uses `WorkStrip`)      | home                                   |
+| `WorkStrip`        | sections | yes (`featured-scroll.ts`) | home, projects                         |
+| `ProjectSlide`     | sections | no                         | home, projects                         |
+| `SpecRow`          | sections | no                         | project detail                         |
+| `Timeline`         | sections | no                         | experience (year chapters)             |
+| `TimelineNode`     | sections | no                         | experience (one chapter)               |
+| `Signature`        | ui       | no (CSS animation)         | home hero                              |
+| `ProjectPager`     | sections | no                         | project detail                         |
+| `ErrorPage`        | sections | no                         | 404                                    |
+| `PageHeader`       | sections | no                         | experience, terms                      |
+| `Gallery`          | sections | yes (lightbox)             | project detail                         |
+| `Lightbox`         | sections | yes                        | project detail                         |
+| `ContactPanel`     | sections | yes (`copy-email.ts`)      | contact                                |
+| `BackToTop`        | ui       | no                         | all (in footer)                        |
 
 Eight client-side modules in total: `menu.ts`, `reveal.ts`, `lightbox.ts`, since the 2026-12 restyle `theme.ts` (the toggle) and `hero-dots.ts` (the Home hero, loaded on Home only), since 2026-12-04 `copy-email.ts` (Contact's click-to-copy address, loaded on Contact only), and since 2026-12-05 `featured-scroll.ts` (the work strip buttons, loaded on Home and `/projects` only), and since 2026-12-18 `page-loader.ts` (the first-visit ripple loader, docs/04-motion.md §3b, loaded on every page from `BaseLayout`), plus the sub-1 KB inline theme script in `<head>`. `BackToTop` is a plain anchor to `#main` with `scroll-behavior: smooth` in CSS, so it needs no JavaScript. The budget stays 15 KB for any one page; `hero-dots.ts` has a 5 KB share of it (minified and gzipped).
 
@@ -241,7 +240,7 @@ Wrapper that fades and lifts its children when they scroll into view. Full spec 
 | Title   | inline, semibold, primary ink                   | The `<a>`, stretched over the slide (`data-row-link`, §3.3). `h3` on Home, `h2` on `/projects`          |
 | Summary | Secondary ink, after the title on the same line | Not clamped                                                                                             |
 
-No eyebrow, no stack line and no `Read the case study ›` cue: the image and the title already say "open this"; the stack lives on the detail page and the Skills page. The slide keeps `.row-link` for the stretched link and the focus ring, but not its hover fill, which would box the image in like a card; hover underlines the title instead.
+No eyebrow, no stack line and no `Read the case study ›` cue: the image and the title already say "open this"; the stack lives on the detail page. The slide keeps `.row-link` for the stretched link and the focus ring, but not its hover fill, which would box the image in like a card; hover underlines the title instead.
 
 **`WorkStrip`** lays slides in one horizontal strip. Its `header` slot sits on the content column: `Selected work` on Home (`FeaturedProjects`, three featured projects, then `See all projects ›` in the default slot), and the page's eyebrow, `h1` and intro on `/projects` (every project, `first` so the first slide loads at once and never reveals). The strip is a `<ul>` as wide as the page, padded by `--column-inset` (global.css) so the first slide starts on the content column and the next one peeks in from the right. Slides are 5/6 of the column on phones and 3/4 from 735px, `gap-4` then `gap-6`, and snap to the column edge (`scroll-snap-type: x mandatory`, `scroll-padding-inline: --column-inset`). It scrolls natively by swipe, trackpad and keyboard focus. From 735px, at the header's bottom right, a previous and a next button (44px round, `--color-surface-sunken`, `Chevron`) step one slide at a time and are disabled at their ends, with a 64px hairline bar between them whose thumb shows the part of the strip in view. `featured-scroll.ts` runs them; a second press during the smooth scroll steps on from where the first was heading. Smooth scrolling is off under reduced motion. Each slide is a `Reveal` (`as="li"`, staggered by `staggerDelay`), so it fades up the first time it comes into view, whether down the page or along the strip. Without JavaScript the buttons are hidden and the native scrollbar stays; with it, the scrollbar is hidden. A `class` prop takes layout classes for the band: `/projects` passes `flex-1` so the band reaches the footer on tall screens, since the strip's `<script>`, not the band, is `main`'s last child.
 
@@ -249,7 +248,7 @@ No eyebrow, no stack line and no `Read the case study ›` cue: the image and th
 
 ### 4.1a `SpecRow`
 
-One labelled row of a tech-specs sheet: the project detail rows, each Skills category, and the Home skills teaser.
+One labelled row of a tech-specs sheet: the project detail rows.
 
 | Prop    | Type           | Notes                                                                                      |
 | ------- | -------------- | ------------------------------------------------------------------------------------------ |
@@ -261,12 +260,9 @@ One labelled row of a tech-specs sheet: the project detail rows, each Skills cat
 
 Markup: a `<section aria-labelledby={id}>` with a hairline `border-top`. Above 734px a four-column grid: the label (`text-subhead`, secondary ink) in column 1, the default slot in columns 2–4. At 734px and below the label sits above the content with `--space-4` between. Vertical padding `--space-8`. Reveals as one unit.
 
-### 4.1b `SkillsSheet`
+### 4.1b `SkillsSheet` — removed
 
-The Skills page and Home teaser, built from `SpecRow`, one row per category in `order`, with a hairline under the last. Props: `categories`, `projects?`, and `level` (`"h2" | "h3"`, default `h2`; Home passes `h3`, under its band's h2 `Skills`).
-
-- With `projects` (Skills page): the category's description is the row's note, and each item is an `<li>` holding the skill name (`text-body`) and, when `usedIn()` returns projects, a line `Used in` followed by the project titles as standalone `TextLink`s, comma-separated. Each link is 44px tall (`min-h-touch`); a `gap-2` wrap keeps neighbours 8px apart across and down.
-- Without it (Home): each category's items as one comma-separated line of plain text, and no description. The page puts `All skills ›` after the sheet.
+Removed with the Skills page and Home's skills band on 2026-12-17.
 
 ### 4.2 `Timeline` / `TimelineNode` — year chapters
 

@@ -3,11 +3,11 @@ import { canonicalUrl, metaDescription, pageTitle } from "@/lib/seo";
 
 describe("pageTitle", () => {
   it("leads with the site name", () => {
-    expect(pageTitle("Skills")).toBe("Darya | Skills");
+    expect(pageTitle("Experience")).toBe("Darya | Experience");
   });
 
   it("does not double a prefix that is already there", () => {
-    expect(pageTitle("Darya | Skills")).toBe("Darya | Skills");
+    expect(pageTitle("Darya | Experience")).toBe("Darya | Experience");
   });
 
   it("gives Home the name and role", () => {
@@ -60,12 +60,14 @@ describe("canonicalUrl", () => {
   const origin = "https://example.com";
 
   it("builds an absolute URL without a trailing slash, as the links use", () => {
-    expect(canonicalUrl("/skills", origin)).toBe("https://example.com/skills");
+    expect(canonicalUrl("/experience", origin)).toBe(
+      "https://example.com/experience",
+    );
   });
 
   it("drops a query, a fragment and a trailing slash", () => {
-    expect(canonicalUrl("/skills/?ref=x#top", origin)).toBe(
-      "https://example.com/skills",
+    expect(canonicalUrl("/experience/?ref=x#top", origin)).toBe(
+      "https://example.com/experience",
     );
   });
 

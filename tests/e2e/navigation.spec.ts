@@ -105,7 +105,6 @@ test("the current page's nav link carries aria-current", async ({ page }) => {
     "the desktop nav list is hidden below 735px",
   );
   for (const [path, label] of [
-    ["/skills", "Skills"],
     ["/experience", "Experience"],
     ["/contact", "Contact"],
   ]) {
