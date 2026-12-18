@@ -8,13 +8,14 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 const projects = await getCollection("projects");
 ---
 
-<BaseLayout description="TODO: Darya is a software developer building web applications in PHP and modern JavaScript.">
+<BaseLayout description="Hi, I'm Darya, a software developer (or \'engineer,\' as my degree and the people around me would say) who likes building things and digging into documentation until things click.">
   <Hero />
   <AboutSection
     paragraphs={[
-      "TODO: I'm a software developer focused on web applications. I work mostly in PHP, and I care about the part of the stack where the interface meets the data.",
-      "TODO: Two or three sentences on how you work, what you're drawn to, and what you're looking for.",
+      'Hi, I\'m Darya, a software developer (or "engineer," as my degree and the people around me would say) who likes building things and digging into documentation until things click.',
+      "I work best when I can see how a whole system fits together, from back-end logic and data to the interface people use, and I learn by building and debugging until I understand why something behaves the way it does. I build web, desktop, and mobile applications, explore system-level architecture, and study lower-level computing.",
     ]}
   />
+
   <FeaturedProjects projects={projects} />
 </BaseLayout>
