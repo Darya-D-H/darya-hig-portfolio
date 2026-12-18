@@ -26,14 +26,18 @@ import { site } from "@/site.config";
 <Section
   labelledBy="hero-title"
   padding="hero"
-  class="relative flex min-h-hero flex-col justify-center overflow-hidden"
+  class="relative flex min-h-hero flex-col justify-center overflow-x-clip"
 >
-  {/* Hidden until hero-dots.ts starts, so without it there is no canvas. */}
+  {/*
+   * Hidden until hero-dots.ts starts, so without it there is no canvas.
+   * The canvas runs past the hero into About; .hero-canvas below fades it
+   * out. pointer-events-none keeps About's text selectable under it.
+   */}
   <canvas
     data-hero-canvas
     hidden
     aria-hidden="true"
-    class="absolute inset-0 size-full"
+    class="hero-canvas pointer-events-none absolute top-0 left-0 w-full"
   ></canvas>
   <h1 id="hero-title" class="relative flex flex-col items-center text-center">
     {/*
@@ -47,6 +51,23 @@ import { site } from "@/site.config";
 </Section>
 
 <style>
+  /*
+   * The dot grid runs two --space-32 steps past the hero and fades out on the way, dimming
+   * fast and then trailing off, so the hero melts into the About section
+   * instead of stopping at an edge. Being positioned, the canvas paints over
+   * About's background.
+   */
+  .hero-canvas {
+    height: calc(100% + 2 * var(--space-32));
+    mask-image: linear-gradient(
+      to bottom,
+      black 55%,
+      rgb(0 0 0 / 0.3) 72%,
+      rgb(0 0 0 / 0.1) 86%,
+      transparent
+    );
+  }
+
   /*
    * Hidden from first paint whenever JavaScript runs, because the canvas
    * draws it instead; still in the accessibility tree, so it names the h1.
