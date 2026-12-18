@@ -64,9 +64,9 @@ The interaction is the one on johnyvino.com's hero (Darya's pick, 2026-12-02): a
 - **No headline, no eyebrow, no buttons.** The nav already carries Projects and Contact. The quality line `Quality is the part nobody asked for.` left with the old hero and is not used elsewhere (Darya, 2026-12-02; spec question 9).
 - The role line is the 5-second answer to "what does he do" (spec §1), so it is never removed and never animated. It is the LCP element; the canvas is not an LCP candidate.
 
-### 2.2 About — `#f5f5f7` band
+### 2.2 About — page colour, no band
 
-A short self-introduction. Since 2026-12-05 the grey fades in from the page colour over the band's top 128px and back out over its bottom 128px (the band takes the taller hero padding to make room), so it melts into the hero above and the work strip below instead of meeting them at an edge (Darya's request). Two columns on desktop, stacked on mobile: a section heading on the left, two or three paragraphs on the right. No portrait photo in v1 (adding one is a content decision, not a layout one — the layout reserves space for it should Darya want it later).
+A short self-introduction on the page colour, white in light theme and black in dark (Darya, 2026-12-17: no grey band, no fades). Two columns on desktop, stacked on mobile: a section heading on the left, two or three paragraphs on the right. No portrait photo in v1 (adding one is a content decision, not a layout one — the layout reserves space for it should Darya want it later).
 
 | Element                                      | Placeholder content                                                                                                                                            |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
