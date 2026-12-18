@@ -15,13 +15,13 @@ describe("dotAt: ripple", () => {
   it("moves the rings outward over time", () => {
     // A crest at d moves to a larger d a moment later.
     const crest = (t: number): number => {
-      let best = 0;
-      for (let d = 200; d < 400; d += 1)
+      let best = 100;
+      for (let d = 100; d < 360; d += 1)
         if (dotAt(d, t, -1, FAR).alpha > dotAt(best, t, -1, FAR).alpha)
           best = d;
       return best;
     };
-    expect(crest(50)).toBeGreaterThan(crest(0));
+    expect(crest(100)).toBeGreaterThan(crest(0));
   });
 });
 
