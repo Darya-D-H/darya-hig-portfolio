@@ -137,17 +137,18 @@ One `<button>` at the right end of the nav, and in the bar beside the menu butto
 
 ### 2.4 `MobileMenu`
 
-Full-screen menu below 735px, matching apple.com's pattern: it fills the viewport under the nav bar, and the bar stays on top with its menu button drawn as an X.
+Pull-down menu below 735px (changed from a full-screen panel on 2026-12-18): a small frosted card, `--size-menu-width` wide, pinned under the menu button and lined up with its right edge, over a lightly dimmed page. It uses the nav's material (`--color-nav-bg` with `--blur-nav`), so it reads as part of the bar, the way a pull-down menu grows out of its button on iOS. The bar stays on top with its menu button drawn as an X. Links sit on hairlines, 44px tall, in body text; the current page is semibold with a checkmark.
 
 **Behaviour**
 
-| Trigger                       | Result                                                                                                                                                                                                               |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tap the menu button           | Panel slides down from under the bar and fills the viewport below it, 400ms, `--ease-nav`. The button's two bars turn into an X over the same 400ms, `--ease-nav` (CSS, off `aria-expanded`). `aria-expanded="true"` |
-| Tap a link                    | Panel closes, navigation proceeds                                                                                                                                                                                    |
-| Tap the X (the same button)   | Panel closes, the X turns back into two bars, focus stays on the button                                                                                                                                              |
-| Press `Escape`                | Panel closes, focus returns to the menu button                                                                                                                                                                       |
-| Resize above 735px while open | Panel closes immediately, so the desktop nav is never shown behind an open overlay                                                                                                                                   |
+| Trigger                       | Result                                                                                                                                                                                                                                                                                              |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tap the menu button           | The card grows out of the button, `scale(0.4)` to `1` over 300ms with `--ease-spring` (a slight overshoot), and fades in over 200ms; the page behind dims to `--color-menu-scrim`. The button's two bars turn into an X over 400ms, `--ease-nav` (CSS, off `aria-expanded`). `aria-expanded="true"` |
+| Tap a link                    | Menu closes, navigation proceeds                                                                                                                                                                                                                                                                    |
+| Tap the X (the same button)   | Menu closes (200ms, `--ease-in-out`, no overshoot), the X turns back into two bars, focus stays on the button                                                                                                                                                                                       |
+| Tap the dimmed page           | Menu closes, focus returns to the menu button                                                                                                                                                                                                                                                       |
+| Press `Escape`                | Menu closes, focus returns to the menu button                                                                                                                                                                                                                                                       |
+| Resize above 735px while open | Menu closes immediately, so the desktop nav is never shown behind an open overlay                                                                                                                                                                                                                   |
 
 **Accessibility contract**
 
@@ -156,11 +157,11 @@ This is the single most failure-prone component on the site. The contract:
 - The trigger is a real `<button type="button">` with `aria-expanded` and `aria-controls`.
 - While open, focus is **trapped** inside the bar and the panel, in DOM order: the wordmark, the ThemeToggle, the X, then the menu links. `Tab` from the last link wraps to the wordmark, `Shift+Tab` from the wordmark wraps to the last link. Controls hidden at this width are skipped.
 - On open, focus moves to the first link in the panel. On close, focus returns to the trigger button. Returning focus is what keyboard users rely on and what gets missed.
-- While open, the rest of the page except the nav bar is `inert` (with an `aria-hidden` fallback where `inert` is unsupported), and `overflow: hidden` is set on `<body>` to stop background scroll. The panel scrolls on its own if its links outgrow a short (landscape) viewport, with `overscroll-behavior: contain`. `scrollbar-gutter: stable` on `<html>` keeps the scrollbar's lane reserved meanwhile, so where scrollbars take up room (Windows, Linux) the page does not shift when the menu opens.
-- There is no scrim and no second close button: the menu covers everything below the bar, and the X is the menu button itself, a 44 × 44px target in the same place in both states.
+- While open, the rest of the page except the nav bar is `inert` (with an `aria-hidden` fallback where `inert` is unsupported), and `overflow: hidden` is set on `<body>` to stop background scroll. The card scrolls on its own if its links outgrow a short (landscape) viewport, with `overscroll-behavior: contain`. `scrollbar-gutter: stable` on `<html>` keeps the scrollbar's lane reserved meanwhile, so where scrollbars take up room (Windows, Linux) the page does not shift when the menu opens.
+- There is no second close button: the X is the menu button itself, a 44 × 44px target in the same place in both states. The dimmed page around the card is a pointer-only way to close it; keyboard users have `Escape` and the X.
 - The button keeps its visually hidden label `Menu` in both states; `aria-expanded` says whether it is open.
 
-**Reduced motion:** the panel appears and disappears with no slide, and the glyph swaps between the bars and the X at once — an instant state change. It does not merely animate faster.
+**Reduced motion:** the card and the dim appear and disappear with no scale or fade, and the glyph swaps between the bars and the X at once — an instant state change. It does not merely animate faster.
 
 ### 2.5 `SkipLink`
 

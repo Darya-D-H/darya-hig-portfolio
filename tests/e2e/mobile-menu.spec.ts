@@ -42,7 +42,9 @@ test("opening moves focus to the first link", async ({ page }) => {
   await expect(panelLinks(page).first()).toBeFocused();
 });
 
-test("it fills the viewport below the bar", async ({ page }) => {
+test("its dimmed backdrop fills the viewport below the bar", async ({
+  page,
+}) => {
   await openMenu(page);
   const bar = await page.locator("header").boundingBox();
   const menu = await page.locator("#mobile-menu").boundingBox();
@@ -53,6 +55,44 @@ test("it fills the viewport below the bar", async ({ page }) => {
     width: bar?.width,
     height: 844 - (bar?.height ?? 0),
   });
+});
+
+test("the card sits under the menu button, lined up with it", async ({
+  page,
+}) => {
+  await openMenu(page);
+  const panel = page.locator("#mobile-menu .panel");
+  // Wait out the open animation, which scales the card.
+  await expect(panel).toHaveCSS("transform", "none");
+  const card = await panel.boundingBox();
+  const button = await trigger(page).boundingBox();
+  const bar = await page.locator("header").boundingBox();
+  expect(card?.width).toBe(220);
+  expect(card?.y).toBe((bar?.height ?? 0) + 4);
+  expect((card?.x ?? 0) + (card?.width ?? 0)).toBe(
+    (button?.x ?? 0) + (button?.width ?? 0),
+  );
+});
+
+test("the current page is ticked", async ({ page }) => {
+  await page.goto("/projects");
+  await trigger(page).click();
+  const current = panelLinks(page).filter({ hasText: "Projects" });
+  await expect(current).toHaveAttribute("aria-current", "page");
+  await expect(current.locator(".check")).toBeVisible();
+  await expect(
+    panelLinks(page).filter({ hasText: "Contact" }).locator(".check"),
+  ).toBeHidden();
+});
+
+test("tapping the dimmed page closes it and returns focus", async ({
+  page,
+}) => {
+  await openMenu(page);
+  await page.mouse.click(20, 700);
+  await expect(trigger(page)).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("#mobile-menu")).toBeHidden();
+  await expect(trigger(page)).toBeFocused();
 });
 
 test("the menu button turns into a 44 × 44px X", async ({ page }) => {

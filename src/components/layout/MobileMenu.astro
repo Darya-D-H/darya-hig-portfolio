@@ -2,12 +2,13 @@
 /**
  * MobileMenu
  *
- * The full-screen menu below 735px. It fills the viewport under the nav
- * bar, which stays on top so its menu button (now an X) closes it.
- * lib/menu.ts handles opening, the focus trap, Escape, focus return, the
- * inert background and the scroll lock. Always in the DOM;
- * `visibility: hidden` keeps it out of the tab order and the accessibility
- * tree while closed. See docs/03-components.md §2.4.
+ * The pull-down menu below 735px: a small frosted card pinned under the
+ * menu button, which grows out of the button, over a dimmed page. The nav
+ * bar stays on top so its menu button (now an X) closes it; so do a tap on
+ * the dimmed page and Escape. lib/menu.ts handles opening, the focus trap,
+ * Escape, focus return, the inert background and the scroll lock. Always in
+ * the DOM; `visibility: hidden` keeps it out of the tab order and the
+ * accessibility tree while closed. See docs/03-components.md §2.4.
  *
  * @example
  * <MobileMenu />
@@ -20,23 +21,35 @@ const path = Astro.url.pathname;
 
 <div
   id="mobile-menu"
-  class="mobile-menu fixed inset-x-0 bottom-0 z-menu overflow-hidden md:hidden"
+  class="mobile-menu fixed inset-x-0 bottom-0 z-menu md:hidden"
   data-mobile-menu
   data-open="false"
   transition:persist="mobile-menu"
 >
-  <div class="panel h-full overflow-y-auto overscroll-contain bg-surface">
-    <nav aria-label="Menu" class="px-gutter">
-      <ul class="flex flex-col gap-2">
+  <div class="panel absolute overflow-y-auto overscroll-contain">
+    <nav aria-label="Menu">
+      <ul>
         {navLinks.map(({ href, label }) => (
           <li>
             <a
               href={href}
               data-nav-link
               aria-current={currentState(path, href)}
-              class="flex min-h-touch items-center text-subhead text-text-primary"
+              class="flex min-h-touch items-center justify-between gap-2 px-4 text-body text-text-primary"
             >
               {label}
+              <svg
+                aria-hidden="true"
+                class="check"
+                viewBox="0 0 14 14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M2.5 7.5l3 3 6-7"></path>
+              </svg>
             </a>
           </li>
         ))}
@@ -46,37 +59,89 @@ const path = Astro.url.pathname;
 </div>
 
 <style>
-  /* Starts where the nav bar ends, so the bar and its X stay in view. */
+  /*
+   * The whole viewport under the bar: the dimmed page behind the card. A tap
+   * on it closes the menu.
+   */
   .mobile-menu {
     top: calc(var(--size-nav-height) + var(--inset-top));
     visibility: hidden;
-    transition: visibility 0s var(--duration-menu);
+    background-color: transparent;
+    transition:
+      visibility 0s var(--duration-fast),
+      background-color var(--duration-fast) var(--ease-in-out);
   }
 
   /*
    * Opening is never a visibility transition: the first link must be
    * focusable the moment the menu opens, even when reduced motion turns
-   * every transition into a near-instant one. Only closing waits for the slide.
+   * every transition into a near-instant one. Only closing waits.
    */
   .mobile-menu[data-open="true"] {
     visibility: visible;
-    transition: none;
+    background-color: var(--color-menu-scrim);
+    transition: background-color var(--duration-base) var(--ease-out);
   }
 
-  /* Slides down from under the bar; the menu's overflow clips it there. */
+  /*
+   * Pinned under the menu button: its right edge lines up with the button's
+   * (the button sits a space-3 into the gutter), and it grows out of the
+   * button's centre. The nav's material, so the card reads as part of the bar.
+   */
   .panel {
-    padding-top: var(--space-4);
-    padding-bottom: calc(var(--space-8) + var(--inset-bottom));
-    transform: translateY(-100%);
-    transition: transform var(--duration-menu) var(--ease-nav);
+    top: var(--space-1);
+    right: calc(var(--space-gutter) - var(--space-3));
+    width: var(--size-menu-width);
+    max-height: calc(100% - var(--space-4));
+    border-radius: var(--radius-sm);
+    background-color: var(--color-nav-bg);
+    -webkit-backdrop-filter: var(--blur-nav);
+    backdrop-filter: var(--blur-nav);
+    box-shadow: var(--shadow-menu);
+    opacity: 0;
+    transform: scale(0.4);
+    transform-origin: calc(100% - var(--size-touch-min) / 2)
+      calc(-1 * (var(--space-1) + var(--size-touch-min) / 2));
+    transition:
+      opacity var(--duration-fast) var(--ease-in-out),
+      transform var(--duration-fast) var(--ease-in-out);
   }
 
+  @supports not (
+    (backdrop-filter: blur(0)) or (-webkit-backdrop-filter: blur(0))
+  ) {
+    .panel {
+      background-color: var(--color-nav-bg-fallback);
+    }
+  }
+
+  /* A slight spring on the way in; closing is quicker and settles flat. */
   [data-open="true"] .panel {
+    opacity: 1;
     transform: none;
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-base) var(--ease-spring);
   }
 
+  li + li {
+    border-top: var(--size-hairline) solid var(--color-border-subtle);
+  }
+
+  .check {
+    flex: none;
+    width: var(--space-4);
+    height: var(--space-4);
+    visibility: hidden;
+  }
+
+  /* The current page is bold and ticked, like a pull-down menu's choice. */
   [aria-current] {
     font-weight: var(--font-weight-semibold);
+  }
+
+  [aria-current] .check {
+    visibility: visible;
   }
 
   /*

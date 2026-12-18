@@ -75,7 +75,7 @@ There are no destructive actions on this site, so the HIG's separation requireme
 
 ### 1.5 Safe areas
 
-The sticky nav, the full-screen mobile menu and the footer respect `env(safe-area-inset-*)`, and the viewport meta includes `viewport-fit=cover` without which those values are zero. Covered in [docs/02-design-tokens.md](02-design-tokens.md) §7.
+The sticky nav (and the mobile menu that opens under it) and the footer respect `env(safe-area-inset-*)`, and the viewport meta includes `viewport-fit=cover` without which those values are zero. Covered in [docs/02-design-tokens.md](02-design-tokens.md) §7.
 
 ### 1.6 What the HIG asks for that this project deliberately does not do
 

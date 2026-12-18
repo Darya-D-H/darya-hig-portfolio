@@ -1,5 +1,6 @@
 /**
- * Mobile menu: open and close, focus trap, Escape, focus return, inert
+ * Mobile menu: open and close (the X, Escape, or a tap on the dimmed page),
+ * focus trap, focus return, inert
  * background, scroll lock, and close-on-resize. The nav bar stays live
  * above the open menu: its menu button, drawn as an X, is what closes it.
  * Also keeps aria-current right on the persisted nav after a view
@@ -153,6 +154,10 @@ export function initMenu(): void {
     p.trigger.addEventListener("click", () =>
       isOpen(p.root) ? close() : open(),
     );
+    // A tap on the dimmed page around the card closes it.
+    p.root.addEventListener("click", (event) => {
+      if (event.target === p.root) close();
+    });
     for (const link of p.panel.querySelectorAll("a[href]")) {
       link.addEventListener("click", () => close({ returnFocus: false }));
     }
