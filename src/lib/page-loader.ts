@@ -13,9 +13,12 @@
 
 /** Grid pitch, CSS px. */
 const PITCH = 16;
-/** Ripple wavenumber (radians per px) and speed (radians per ms). */
-const WAVE_K = 0.045;
-const WAVE_W = 0.009;
+/** Rings 260px apart, drifting outward at 45px a second. */
+const WAVE_K = (2 * Math.PI) / 260;
+const WAVE_W = (WAVE_K * 45) / 1000;
+/** Soft crests (low exponent) that brighten only a little. */
+const WAVE_SHARPNESS = 1.5;
+const WAVE_AMPLITUDE = 0.3;
 /** The loader shows at least this long, so the ripple reads as one. */
 const MIN_MS = 900;
 /** The wash, from the centre to the farthest corner. */
@@ -41,9 +44,9 @@ export interface Dot {
  * the distance to the farthest corner.
  */
 export function dotAt(d: number, t: number, front: number, far: number): Dot {
-  const wave = ((Math.sin(d * WAVE_K - t * WAVE_W) + 1) / 2) ** 4;
-  let alpha = 0.12 + 0.7 * wave * (1 - (0.55 * d) / far);
-  let radius = 0.8 + 1.3 * wave;
+  const wave = ((Math.sin(d * WAVE_K - t * WAVE_W) + 1) / 2) ** WAVE_SHARPNESS;
+  let alpha = 0.12 + WAVE_AMPLITUDE * wave * (1 - (0.55 * d) / far);
+  let radius = 0.8 + 0.55 * wave;
   if (front >= 0) {
     const rim = Math.exp(-(((d - front) / RIM) ** 2));
     alpha = alpha * Math.min(Math.max((d - front + FADE) / FADE, 0), 1);
