@@ -44,7 +44,7 @@ The state list is not boilerplate. The most common failure in a portfolio build 
 | `ContactPanel`     | sections | yes (`copy-email.ts`)      | contact                                    |
 | `BackToTop`        | ui       | no                         | all (in footer)                            |
 
-Seven client-side modules in total: `menu.ts`, `reveal.ts`, `lightbox.ts`, since the 2026-12 restyle `theme.ts` (the toggle) and `hero-dots.ts` (the Home hero, loaded on Home only), since 2026-12-04 `copy-email.ts` (Contact's click-to-copy address, loaded on Contact only), and since 2026-12-05 `featured-scroll.ts` (the work strip buttons, loaded on Home and `/projects` only), plus the sub-1 KB inline theme script in `<head>`. `BackToTop` is a plain anchor to `#main` with `scroll-behavior: smooth` in CSS, so it needs no JavaScript. The budget stays 15 KB for any one page; `hero-dots.ts` has a 5 KB share of it (minified and gzipped).
+Eight client-side modules in total: `menu.ts`, `reveal.ts`, `lightbox.ts`, since the 2026-12 restyle `theme.ts` (the toggle) and `hero-dots.ts` (the Home hero, loaded on Home only), since 2026-12-04 `copy-email.ts` (Contact's click-to-copy address, loaded on Contact only), and since 2026-12-05 `featured-scroll.ts` (the work strip buttons, loaded on Home and `/projects` only), and since 2026-12-18 `page-loader.ts` (the first-visit ripple loader, docs/04-motion.md §3b, loaded on every page from `BaseLayout`), plus the sub-1 KB inline theme script in `<head>`. `BackToTop` is a plain anchor to `#main` with `scroll-behavior: smooth` in CSS, so it needs no JavaScript. The budget stays 15 KB for any one page; `hero-dots.ts` has a 5 KB share of it (minified and gzipped).
 
 ---
 

@@ -509,6 +509,59 @@
   }
 
   /*
+   * First-visit page loader (docs/04-motion.md §3b). The inline script adds
+   * .loader before first paint; page-loader.ts draws the ripple, adds
+   * .loader-open when the nav should spread, then takes both off. The
+   * overlay never takes a click, and if the module never runs it gives up
+   * on its own after a few seconds.
+   */
+  .page-loader {
+    display: none;
+  }
+
+  .loader .page-loader {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    pointer-events: none;
+    background: var(--color-surface);
+    animation: loader-hide 0s linear 5s forwards;
+  }
+
+  .page-loader canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  .loader .nav nav :is(a, button) {
+    opacity: 0;
+    transform: translateX(var(--loader-dx, 0));
+    animation: loader-show 0s linear 5s forwards;
+  }
+
+  .loader.loader-open .nav nav :is(a, button) {
+    opacity: 1;
+    transform: none;
+    transition:
+      transform var(--duration-reveal) var(--ease-out) var(--loader-delay, 0s),
+      opacity var(--duration-reveal) var(--ease-out) var(--loader-delay, 0s);
+  }
+
+  @keyframes loader-hide {
+    to {
+      visibility: hidden;
+    }
+  }
+
+  @keyframes loader-show {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /*
    * The one place !important is allowed: a reader's motion preference must
    * win over every component's own style (docs/04-motion.md §6).
    */
