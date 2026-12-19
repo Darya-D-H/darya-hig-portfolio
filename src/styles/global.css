@@ -755,6 +755,15 @@
     .resume-row:hover .resume-panel {
       visibility: visible;
     }
+
+    /* Hover only (Darya, 2026-12-19): a click doesn't pin a row open; keyboard focus still does. */
+    .resume-row[open]:not(:hover, :has(:focus-visible))::details-content {
+      grid-template-rows: 0fr;
+    }
+
+    .resume-row[open]:not(:hover, :has(:focus-visible)) .resume-panel {
+      visibility: hidden;
+    }
   }
 
   /* Slower, gentler slide with the text fading in behind it (Darya, 2026-12-19). */
@@ -784,6 +793,10 @@
   @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
     .resume-row:hover .resume-panel-inner {
       opacity: 1;
+    }
+
+    .resume-row[open]:not(:hover, :has(:focus-visible)) .resume-panel-inner {
+      opacity: 0;
     }
   }
 }
