@@ -42,6 +42,9 @@ const projects = defineCollection({
       thumbnailAlt: z.string(), // required: no image without a description
       hero: image().optional(), // detail page banner; falls back to thumbnail
       heroAlt: z.string().optional(),
+      phone: image().optional(), // bare portrait screenshot, ~1179 x 2556; shown in a PhoneFrame
+      phoneAlt: z.string().optional(), // required when phone is set
+      video: z.string().optional(), // "/videos/name.mp4" in public/: silent loop, ~6-10s, 1-2 MB
 
       // --- description ---
       description: z.string(), // prose; blank lines separate paragraphs
@@ -67,6 +70,8 @@ const projects = defineCollection({
         .object({
           live: z.url().optional(),
           source: z.url().optional(),
+          appStore: z.url().optional(), // "View on the App Store"
+          googlePlay: z.url().optional(), // "Get it on Google Play"
         })
         .default({}),
 

@@ -7,7 +7,9 @@
  * the image; lib/lightbox.ts upgrades them to buttons and wires up the
  * native <dialog>. The dialog's controls sit on material (the control layer)
  * and use a white focus ring, because the blue one measures about 1.2:1
- * against the grey scrim. See docs/03-components.md §4.3.
+ * against the grey scrim. A gallery of portrait phone screenshots (every
+ * image taller than wide) is a swipeable row of iPhones (PhoneFrame)
+ * instead, so nothing is cropped. See docs/03-components.md §4.3.
  *
  * @example
  * <Gallery images={project.data.gallery} />
@@ -15,40 +17,63 @@
 import type { ImageMetadata } from "astro";
 import { getImage, Image } from "astro:assets";
 import Chevron from "@/components/ui/Chevron.astro";
+import PhoneFrame from "@/components/ui/PhoneFrame.astro";
 
 interface Props {
   images: { src: ImageMetadata; alt: string }[];
 }
 
 const { images } = Astro.props;
+const phones = images.every(({ src }) => src.height > src.width);
 const slides = await Promise.all(
   images.map(async ({ src, alt }) => ({
     src,
     alt,
-    full: await getImage({ src, width: 1600, format: "webp" }),
+    full: await getImage({
+      src,
+      width: Math.min(src.width, 1600),
+      format: "webp",
+    }),
   })),
 );
 ---
 
 <div data-gallery>
-  <ul class="grid grid-cols-2 gap-4 md:grid-cols-3">
-    {slides.map(({ src, alt, full }) => (
-      <li>
-        <a
-          href={full.src}
-          data-lightbox-trigger
-          class="trigger block overflow-hidden rounded-sm"
-        >
-          <Image
-            src={src}
-            alt={alt}
-            widths={[320, 480, 640]}
-            sizes="(min-width: 1069px) 230px, (min-width: 735px) 160px, 50vw"
-            class="aspect-16/10 w-full object-cover"
-          />
-        </a>
-      </li>
-    ))}
+  <ul
+    class:list={[phones ? "phones" : "grid grid-cols-2 gap-4 md:grid-cols-3"]}
+  >
+    {slides.map(({ src, alt, full }) =>
+      phones ? (
+        <li>
+          <a href={full.src} data-lightbox-trigger class="trigger block w-full">
+            <PhoneFrame>
+              <Image
+                src={src}
+                alt={alt}
+                widths={[280, 420, 560]}
+                sizes="(min-width: 735px) 192px, 30vw"
+              />
+            </PhoneFrame>
+          </a>
+        </li>
+      ) : (
+        <li>
+          <a
+            href={full.src}
+            data-lightbox-trigger
+            class="trigger block overflow-hidden rounded-sm"
+          >
+            <Image
+              src={src}
+              alt={alt}
+              widths={[320, 480, 640]}
+              sizes="(min-width: 1069px) 230px, (min-width: 735px) 160px, 50vw"
+              class="aspect-16/10 w-full object-cover"
+            />
+          </a>
+        </li>
+      ),
+    )}
   </ul>
 
   <dialog data-lightbox aria-label="Image viewer" class="lightbox">
@@ -84,6 +109,26 @@ const slides = await Promise.all(
 </div>
 
 <style>
+  /* Phone screenshots: one row that swipes and snaps, never cropped. */
+  .phones {
+    display: flex;
+    gap: var(--space-5);
+    /* A scroll box clips shadows: use PhoneFrame's tighter shadow, padded for. */
+    --shadow-phone: var(--shadow-phone-sm);
+    padding: var(--space-2) var(--space-4) var(--space-10);
+    margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-4))
+      calc(-1 * var(--space-10));
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--space-4);
+  }
+
+  .phones > li {
+    flex: none;
+    width: clamp(8.5rem, 30%, 12rem);
+    scroll-snap-align: start;
+  }
+
   .trigger {
     transition: opacity var(--duration-fast) var(--ease-in-out);
   }

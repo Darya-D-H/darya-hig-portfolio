@@ -246,6 +246,8 @@ No eyebrow, no stack line and no `Read the case study ›` cue: the image and th
 
 **Empty/missing states:** thumbnail, alt text and summary are required by the schema, so a slide can never be missing one.
 
+**Phone slides and looping previews (2026-12-19).** A project with a `phone` screenshot shows it in `PhoneFrame` instead of the 16:10 image, as johnyvino.com mixes portrait and wide cards in one strip. `PhoneFrame` draws an iPhone 16 Pro in CSS around the bare screenshot: a titanium band (`--color-phone-*`, black titanium in dark), side buttons, the glass edge, the Dynamic Island and a home indicator; every size is a share of its width (`cqw`). In `WorkStrip` a phone slide (`.slide-phone`, global.css) is exactly as tall as a 16:10 slide (`.slide-wide`). From 735px the card is 3/4 of the strip and the phone follows from it. Below 735px, in a strip that has a phone, the phone takes 35% of the strip (6.5rem to 10rem) and the 16:10 slides grow wider than the screen to the phone's height, never cropped; the strip scrolls further. No panel or fill behind either. The previous and next buttons step to each slide's own snap point, since slides now differ in width (`nextStop`). A project with a `video` (in `public/videos/`) plays it in either shape: `muted loop playsinline preload="none"`, the phone screenshot (else the thumbnail) as its poster. `preview-video.ts` plays a clip only while a quarter of it is on screen and pauses it off screen; a 44px play/pause button sits beside the caption (WCAG 2.2.2), labelled `Pause <title> preview` or `Play <title> preview`. Under reduced motion nothing plays until the button is pressed; without JavaScript the poster stays and the button is hidden.
+
 ### 4.1a `SpecRow`
 
 One labelled row of a tech-specs sheet: the project detail rows.
@@ -296,6 +298,10 @@ To change the word or the font, the letter shapes and the strokes are regenerate
 ### 4.3 `Gallery` and `Lightbox`
 
 The gallery is a grid of 2–6 thumbnails; each is a `<button>` that opens the lightbox at that index.
+
+**Phone galleries (2026-12-19).** When every gallery image is taller than wide, the gallery is one swipeable, snapping row of `PhoneFrame` iPhones (`clamp(8.5rem, 30%, 12rem)` each) instead of the cropped 16:10 grid, and the lightbox shows the screenshot whole, in portrait. No new field: the shape is read from the images. Phones in the row use the tighter `--shadow-phone-sm`, because a scroll box clips shadows.
+
+**Phone project pages (2026-12-19).** A project with a `phone` screenshot opens with its iPhone as the hero instead of the 16:10 image, beside its facts (Year, Role, then each stack group joined with `·`), so the Overview and Stack rows are left out of the sheet; Description, Notes, Gallery and Links stay as on any project (Links lists, in order and only when set, `links.live`, `links.appStore` as View on the App Store, `links.googlePlay` as Get it on Google Play, and `links.source`). Below 735px the phone is centred at half the column with the facts under it, Year and Role sharing a line. A `video` plays in the hero phone with the same play/pause button and rules as the work strip (`PreviewToggle`, `preview-video.ts`).
 
 **Lightbox interaction spec**
 

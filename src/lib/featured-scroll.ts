@@ -39,14 +39,17 @@ export function initFeaturedScroll(): void {
       thumb.style.transform = `translateX(${at * (1 / shown - 1) * 100}%)`;
     };
 
-    // One slide plus the gap after it, so each press lands on a snap point.
+    // Slides can differ in width (a phone beside a 16:10 card), so each
+    // press goes to the next or previous slide's own snap point.
     const move = (direction: 1 | -1) => {
-      const slide = track.firstElementChild;
-      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-      const step = slide ? slide.getBoundingClientRect().width + gap : 0;
+      const first = track.firstElementChild;
+      if (!first) return;
+      const start = first.getBoundingClientRect().left;
+      const stops = [...track.children].map(
+        (slide) => slide.getBoundingClientRect().left - start,
+      );
       const max = track.scrollWidth - track.clientWidth;
-      const from = target ?? track.scrollLeft;
-      target = Math.min(max, Math.max(0, from + direction * step));
+      target = nextStop(stops, target ?? track.scrollLeft, direction, max);
       track.scrollTo({ left: target });
     };
 
@@ -59,4 +62,22 @@ export function initFeaturedScroll(): void {
     new ResizeObserver(update).observe(track);
     update();
   }
+}
+
+/**
+ * Where one press of previous or next scrolls to: the first slide start
+ * past the current position, or the last one before it, kept inside
+ * [0, max]. Within a pixel counts as already there (subpixel layout).
+ */
+export function nextStop(
+  stops: number[],
+  from: number,
+  direction: 1 | -1,
+  max: number,
+): number {
+  const found =
+    direction > 0
+      ? stops.find((stop) => stop > from + 1)
+      : stops.findLast((stop) => stop < from - 1);
+  return Math.min(max, Math.max(0, found ?? (direction > 0 ? max : 0)));
 }

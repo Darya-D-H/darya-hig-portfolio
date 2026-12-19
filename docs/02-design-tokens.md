@@ -28,6 +28,7 @@ Tailwind v4 reads its theme from a CSS-native `@theme` block, so these tokens ar
 | `--color-nav-bg`        | `rgba(255,255,255,0.72)` | Translucent nav background                                     |
 | `--color-overlay`       | `rgba(0,0,0,0.48)`       | Lightbox scrim                                                 |
 | `--color-menu-scrim`    | `rgba(0,0,0,0.18)`       | The dimmed page behind the open mobile menu                    |
+| `--color-phone-*`       | see §1a                  | The iPhone frame around portrait screenshots (`PhoneFrame`)    |
 
 ### Why two blues
 
@@ -92,25 +93,31 @@ Dark mode was a v1 non-goal; Darya brought it in with the hero restyle, because 
 
 The dark values are written once, in `global.css`, inside `@variant dark` on `:root`. The `dark` custom variant matches `[data-theme="dark"]` and, under `prefers-color-scheme: dark`, `:root:not([data-theme])`, so the no-JS fallback (rule 4 below) never repeats the list.
 
-| Token                     | Light                     | Dark                      |
-| ------------------------- | ------------------------- | ------------------------- |
-| `--color-canvas`          | `#ffffff`                 | `#000000`                 |
-| `--color-section`         | `#f5f5f7`                 | `#161617`                 |
-| `--color-ink`             | `#1d1d1f`                 | `#f5f5f7`                 |
-| `--color-ink-secondary`   | `#6e6e73`                 | `#86868b`                 |
-| `--color-ink-tertiary`    | `#86868b`                 | `#6e6e73`                 |
-| `--color-ink-strong`      | `#000000`                 | `#ffffff`                 |
-| `--color-white`           | `#ffffff`                 | `#ffffff`                 |
-| `--color-accent`          | `#0071e3`                 | `#0071e3`                 |
-| `--color-accent-hover`    | `#0068d1`                 | `#0068d1`                 |
-| `--color-link`            | `#0066cc`                 | `#2997ff`                 |
-| `--color-divider`         | `#d2d2d7`                 | `#424245`                 |
-| `--color-nav-bg`          | `rgb(255 255 255 / 0.72)` | `rgb(22 22 23 / 0.72)`    |
-| `--color-nav-bg-fallback` | `rgb(255 255 255 / 0.96)` | `rgb(22 22 23 / 0.96)`    |
-| `--color-overlay`         | `rgb(0 0 0 / 0.48)`       | `rgb(0 0 0 / 0.64)`       |
-| `--color-menu-scrim`      | `rgb(0 0 0 / 0.18)`       | `rgb(0 0 0 / 0.36)`       |
-| Tinted button fill        | accent at 0.10 over white | accent at 0.16 over black |
-| Tinted button hover       | accent at 0.14 over white | accent at 0.24 over black |
+| Token                      | Light                     | Dark                       |
+| -------------------------- | ------------------------- | -------------------------- |
+| `--color-canvas`           | `#ffffff`                 | `#000000`                  |
+| `--color-section`          | `#f5f5f7`                 | `#161617`                  |
+| `--color-ink`              | `#1d1d1f`                 | `#f5f5f7`                  |
+| `--color-ink-secondary`    | `#6e6e73`                 | `#86868b`                  |
+| `--color-ink-tertiary`     | `#86868b`                 | `#6e6e73`                  |
+| `--color-ink-strong`       | `#000000`                 | `#ffffff`                  |
+| `--color-white`            | `#ffffff`                 | `#ffffff`                  |
+| `--color-accent`           | `#0071e3`                 | `#0071e3`                  |
+| `--color-accent-hover`     | `#0068d1`                 | `#0068d1`                  |
+| `--color-link`             | `#0066cc`                 | `#2997ff`                  |
+| `--color-divider`          | `#d2d2d7`                 | `#424245`                  |
+| `--color-nav-bg`           | `rgb(255 255 255 / 0.72)` | `rgb(22 22 23 / 0.72)`     |
+| `--color-nav-bg-fallback`  | `rgb(255 255 255 / 0.96)` | `rgb(22 22 23 / 0.96)`     |
+| `--color-overlay`          | `rgb(0 0 0 / 0.48)`       | `rgb(0 0 0 / 0.64)`        |
+| `--color-menu-scrim`       | `rgb(0 0 0 / 0.18)`       | `rgb(0 0 0 / 0.36)`        |
+| `--color-phone-band`       | `#d6d3cd` (titanium)      | `#56565a` (black titanium) |
+| `--color-phone-band-shade` | `#8f8b84`                 | `#2a2a2c`                  |
+| `--color-phone-band-light` | `#efece7`                 | `#77777b`                  |
+| `--color-phone-button`     | `#a29e97`                 | `#4a4a4d`                  |
+| `--color-phone-glass`      | `#000000`                 | `#000000`                  |
+| `--color-phone-lens`       | `#1e2638`                 | `#1e2638`                  |
+| Tinted button fill         | accent at 0.10 over white | accent at 0.16 over black  |
+| Tinted button hover        | accent at 0.14 over white | accent at 0.24 over black  |
 
 Dark contrast, same formula as the light table:
 
@@ -335,13 +342,15 @@ A named ladder, so no component invents `z-index: 9999`.
 
 Apple leans on band contrast and hairlines rather than drop shadows, so shadows here are restrained.
 
-| Token                 | Value                          | Use                                          |
-| --------------------- | ------------------------------ | -------------------------------------------- |
-| `--shadow-none`       | `none`                         | The default: nothing on the page is raised   |
-| `--shadow-card-hover` | `0 4px 24px rgba(0,0,0,0.08)`  | Skip link (cards are gone since the restyle) |
-| `--shadow-nav`        | `0 1px 0 rgba(0,0,0,0.06)`     | Hairline under the sticky nav once scrolled  |
-| `--shadow-lightbox`   | `0 24px 64px rgba(0,0,0,0.24)` | Lightbox panel                               |
-| `--shadow-menu`       | `0 10px 40px rgba(0,0,0,0.18)` | The mobile menu's pull-down card             |
+| Token                 | Value                                | Use                                          |
+| --------------------- | ------------------------------------ | -------------------------------------------- |
+| `--shadow-none`       | `none`                               | The default: nothing on the page is raised   |
+| `--shadow-card-hover` | `0 4px 24px rgba(0,0,0,0.08)`        | Skip link (cards are gone since the restyle) |
+| `--shadow-nav`        | `0 1px 0 rgba(0,0,0,0.06)`           | Hairline under the sticky nav once scrolled  |
+| `--shadow-lightbox`   | `0 24px 64px rgba(0,0,0,0.24)`       | Lightbox panel                               |
+| `--shadow-menu`       | `0 10px 40px rgba(0,0,0,0.18)`       | The mobile menu's pull-down card             |
+| `--shadow-phone`      | `0 40px 70px -35px rgba(0,0,0,0.45)` | The phone frame in the work strip            |
+| `--shadow-phone-sm`   | `0 20px 28px -18px rgba(0,0,0,0.4)`  | Phone frames in a phone gallery row          |
 
 ---
 

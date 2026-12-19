@@ -73,11 +73,49 @@ test("a project slide is one link, named by its title", async ({ page }) => {
   await expect(row.getByRole("heading", { level: 2 })).toHaveCount(1);
   // No chips inside a slide.
   await expect(row.getByRole("list")).toHaveCount(0);
-  // The first image is the LCP; every other slide waits.
+  // The first slide is a looping preview in a phone: its poster shows at
+  // once, and the clip itself loads only when it plays. Every image waits.
+  const video = row.locator("video");
+  await expect(video).toHaveAttribute("poster", /\.webp$/);
+  await expect(video).toHaveAttribute("preload", "none");
   const thumbs = page.getByRole("main").locator(".row-link img");
-  await expect(thumbs.first()).toHaveAttribute("loading", "eager");
-  await expect(thumbs.first()).toHaveAttribute("fetchpriority", "high");
-  await expect(thumbs.nth(1)).toHaveAttribute("loading", "lazy");
+  await expect(thumbs.first()).toHaveAttribute("loading", "lazy");
+});
+
+test.describe("project previews", () => {
+  test("a preview loops while in view and can be paused", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/projects");
+    const slide = page.locator("[data-preview]").first();
+    const video = slide.locator("video");
+    await expect
+      .poll(() => video.evaluate((v: HTMLVideoElement) => v.paused))
+      .toBe(false);
+    await slide
+      .getByRole("button", { name: "Pause Invoice Tracker preview" })
+      .click();
+    await expect(
+      slide.getByRole("button", { name: "Play Invoice Tracker preview" }),
+    ).toBeVisible();
+    expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  });
+
+  test("with reduced motion a preview waits for the button", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/projects");
+    const slide = page.locator("[data-preview]").first();
+    const video = slide.locator("video");
+    await page.waitForTimeout(500);
+    expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    await slide
+      .getByRole("button", { name: "Play Invoice Tracker preview" })
+      .click();
+    await expect
+      .poll(() => video.evaluate((v: HTMLVideoElement) => v.paused))
+      .toBe(false);
+  });
 });
 
 test("a project without a live link shows only its source link", async ({
@@ -180,7 +218,8 @@ test("Home renders exactly three featured projects", async ({ page }) => {
   await page.goto("/");
   const featured = page.getByRole("region", { name: "Selected work" });
   await expect(featured.locator("[data-row-link]")).toHaveCount(3);
-  await expect(featured.locator("img")).toHaveCount(3);
+  // Two 16:10 images and Invoice Tracker's looping preview.
+  await expect(featured.locator("img, video")).toHaveCount(3);
   // One list, the strip itself; no chips inside a slide. The stack lives on
   // the detail page.
   await expect(featured.getByRole("list")).toHaveCount(1);
@@ -391,4 +430,29 @@ test.describe("Contact", () => {
     await expect(page.getByRole("button", { name: /gmail/ })).toBeHidden();
     await context.close();
   });
+});
+
+test("a phone project shows its iPhone beside the facts", async ({ page }) => {
+  await page.goto("/projects/booking-widget");
+  const hero = page.locator(".phone-hero");
+  await expect(hero.locator(".phone img")).toBeVisible();
+  await expect(hero.getByText("Role", { exact: true })).toBeVisible();
+  // The facts live in the hero, so the sheet has no Overview or Stack row.
+  await expect(page.locator("#overview, #stack")).toHaveCount(0);
+  const links = page.getByRole("region", { name: "Links" });
+  await expect(
+    links.getByRole("link", { name: /View on the App Store/ }),
+  ).toHaveAttribute("href", /^https:\/\/apps\.apple\.com\//);
+  await expect(
+    links.getByRole("link", { name: /Get it on Google Play/ }),
+  ).toBeVisible();
+  // A portrait gallery is a row of phones, and still opens the viewer.
+  const gallery = page.getByRole("region", { name: "Gallery" });
+  const first = gallery.getByRole("button").first();
+  await first.scrollIntoViewIfNeeded();
+  await expect(first.locator(".phone")).toBeVisible();
+  await first.click();
+  await expect(
+    page.getByRole("dialog", { name: "Image viewer" }),
+  ).toBeVisible();
 });

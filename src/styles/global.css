@@ -66,6 +66,13 @@
   --color-nav-bg-fallback: rgb(255 255 255 / 0.96);
   --color-overlay: rgb(0 0 0 / 0.48);
   --color-menu-scrim: rgb(0 0 0 / 0.18);
+  /* The phone frame around portrait screenshots (PhoneFrame): titanium. */
+  --color-phone-band: #d6d3cd;
+  --color-phone-band-shade: #8f8b84;
+  --color-phone-band-light: #efece7;
+  --color-phone-button: #a29e97;
+  --color-phone-glass: #000000;
+  --color-phone-lens: #1e2638;
 
   /* ---- colour: semantic aliases (§1). Components use these. ---- */
   --color-text-primary: var(--color-ink);
@@ -222,6 +229,8 @@
   --shadow-nav: 0 1px 0 rgb(0 0 0 / 0.06);
   --shadow-lightbox: 0 24px 64px rgb(0 0 0 / 0.24);
   --shadow-menu: 0 10px 40px rgb(0 0 0 / 0.18);
+  --shadow-phone: 0 40px 70px -35px rgb(0 0 0 / 0.45);
+  --shadow-phone-sm: 0 20px 28px -18px rgb(0 0 0 / 0.4);
 
   /* ---- motion (§8, docs/04-motion.md) ---- */
   --duration-instant: 100ms;
@@ -368,6 +377,11 @@
       --color-nav-bg-fallback: rgb(22 22 23 / 0.96);
       --color-overlay: rgb(0 0 0 / 0.64);
       --color-menu-scrim: rgb(0 0 0 / 0.36);
+      /* Black titanium. */
+      --color-phone-band: #56565a;
+      --color-phone-band-shade: #2a2a2c;
+      --color-phone-band-light: #77777b;
+      --color-phone-button: #4a4a4d;
     }
   }
 
@@ -623,6 +637,49 @@
   .row-link:has([data-row-link]:focus-visible) {
     outline: var(--size-focus-ring) solid var(--color-focus);
     outline-offset: var(--size-focus-offset);
+  }
+
+  /*
+   * Slide widths in the work strip (WorkStrip, docs/03-components.md §4.1).
+   * A 16:10 slide is 5/6 of the strip, 3/4 from md. A phone slide is as
+   * tall as a 16:10 slide: the card's width over 1.6 is its height, times
+   * the phone's width-to-height ratio (71.5 / 149.6). Below md that phone
+   * would be too small to read, so in a strip that has a phone, the phone
+   * takes 35% of the strip (6.5rem to 10rem) and the 16:10 slides grow
+   * wider than the screen to match its height, uncropped: the strip just
+   * scrolls further. Every width is a share of the strip, so it all scales
+   * with the screen.
+   */
+  .slide-wide {
+    flex-basis: 83.333%;
+
+    @variant md {
+      flex-basis: 75%;
+    }
+  }
+
+  .slide-phone {
+    flex-basis: calc(83.333% / 1.6 * 71.5 / 149.6);
+
+    @variant md {
+      flex-basis: calc(75% / 1.6 * 71.5 / 149.6);
+    }
+  }
+
+  @media (width < 735px) {
+    [data-scroller-track]:has(.slide-phone) {
+      & > .slide-phone {
+        flex-basis: clamp(6.5rem, 35%, 10rem);
+      }
+
+      & > .slide-wide {
+        flex-basis: calc(clamp(6.5rem, 35%, 10rem) * 1.6 * 149.6 / 71.5);
+      }
+    }
+  }
+
+  .slide-media {
+    aspect-ratio: 16 / 10;
   }
 
   /*

@@ -80,7 +80,10 @@ const {
         as="li"
         delay={staggerDelay(i)}
         enabled={!(first && i === 0)}
-        class="shrink-0 basis-5/6 md:basis-3/4"
+        class:list={[
+          "shrink-0",
+          project.data.phone ? "slide-phone" : "slide-wide",
+        ]}
       >
         <ProjectSlide
           project={project}
@@ -178,7 +181,9 @@ const {
 
 <script>
   import { initFeaturedScroll } from "@/lib/featured-scroll";
+  import { initPreviewVideos } from "@/lib/preview-video";
 
   // Astro bundles this with the strip, so only Home and /projects load it.
   document.addEventListener("astro:page-load", initFeaturedScroll);
+  document.addEventListener("astro:page-load", initPreviewVideos);
 </script>

@@ -1,0 +1,73 @@
+---
+/**
+ * PreviewToggle
+ *
+ * The play/pause button for a looping project preview (WCAG 2.2.2). It
+ * must sit inside the element marked data-preview={title}, beside the
+ * video marked data-preview-video; preview-video.ts keeps its label and
+ * icon in step with the video. Without JavaScript it is hidden, since the
+ * poster stands still and the button could not work.
+ * See docs/03-components.md §4.1.
+ *
+ * @example
+ * <PreviewToggle title={title} />
+ */
+
+interface Props {
+  title: string;
+  class?: string;
+}
+
+const { title, class: className } = Astro.props;
+---
+
+<button type="button" class:list={["toggle", className]} data-preview-toggle>
+  <span class="sr-only" data-preview-label>
+    Play {title} preview
+  </span>
+  <svg class="icon-play" viewBox="0 0 12 12" aria-hidden="true">
+    <path d="M3 1.2v9.6L11 6z"></path>
+  </svg>
+  <svg class="icon-pause" viewBox="0 0 12 12" aria-hidden="true">
+    <rect x="2" y="1" width="3" height="10" rx="1"></rect>
+    <rect x="7" y="1" width="3" height="10" rx="1"></rect>
+  </svg>
+</button>
+
+<style>
+  /* Positioned, so it paints above a whole-row link's stretched overlay. */
+  .toggle {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--size-touch-min);
+    height: var(--size-touch-min);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-primary);
+    background-color: var(--color-surface-sunken);
+  }
+
+  .toggle:focus-visible {
+    outline: var(--size-focus-ring) solid var(--color-focus);
+    outline-offset: var(--size-focus-offset);
+  }
+
+  svg {
+    width: var(--space-3);
+    height: var(--space-3);
+    fill: currentColor;
+  }
+
+  .icon-pause,
+  :global([data-playing]) .icon-play {
+    display: none;
+  }
+
+  :global([data-playing]) .icon-pause {
+    display: block;
+  }
+
+  :global(.no-js) .toggle {
+    display: none;
+  }
+</style>
