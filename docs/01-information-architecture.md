@@ -201,7 +201,7 @@ EXPERIENCE
 
 Each row is a `<details name="resume">` whose `<summary>` is the line. Its panel holds a one-line result, then the full dates, location and credential ID in secondary ink, then a "Show credential" link and the organisation's link where they exist.
 
-- **Desktop (hover and a fine pointer):** hovering a row reveals its panel; clicking pins it open.
+- **Desktop (hover and a fine pointer):** hovering a row reveals its panel and moving away closes it; a click does not pin it open. Keyboard focus (Tab, then Enter) opens it too.
 - **Touch:** tapping a row opens it; a small chevron shows that it can.
 - **One open at a time:** the shared `name` makes opening a row close the one that was open, across all three lists. No JavaScript.
 - The panel slides open with `::details-content` (0fr to 1fr) only under `prefers-reduced-motion: no-preference`; a closed panel is `visibility: hidden`, so its links are out of the tab order.
