@@ -17,53 +17,70 @@ const yearMonth = z
 const projects = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/projects" }),
   schema: ({ image }) =>
-    z.object({
-      // --- identity ---
-      title: z.string().max(60),
-      summary: z.string().max(140), // one line; also the meta description
-      order: z.number().int().positive(), // grid order, ascending, unique
-      featured: z.boolean().default(false), // exactly three are true
+    z
+      .object({
+        // --- identity ---
+        title: z.string().max(60),
+        summary: z.string().max(140), // one line; also the meta description
+        order: z.number().int().positive(), // grid order, ascending, unique
+        featured: z.boolean().default(false), // exactly three are true
 
-      // --- optional Overview row ---
-      year: z.string().optional(),
-      role: z.string().optional(),
-      projectType: z.string().optional(), // eyebrow on the detail page
+        // --- optional Overview row ---
+        year: z.string().optional(),
+        role: z.string().optional(),
+        projectType: z.string().optional(), // eyebrow on the detail page
 
-      // --- imagery ---
-      thumbnail: image(), // 16:10 card image
-      thumbnailAlt: z.string(), // no image without a description
-      hero: image().optional(), // falls back to the thumbnail
-      heroAlt: z.string().optional(), // falls back to thumbnailAlt
+        // --- imagery ---
+        thumbnail: image(), // 16:10 card image
+        thumbnailAlt: z.string(), // no image without a description
+        hero: image().optional(), // falls back to the thumbnail
+        heroAlt: z.string().optional(), // falls back to thumbnailAlt
+        // A bare portrait phone screenshot (about 1179 x 2556). When present,
+        // the work strip shows the project as a phone instead of the 16:10 card.
+        phone: image().optional(),
+        phoneAlt: z.string().optional(), // required with phone
+        // A short, silent loop in public/videos/, played in place of the card
+        // or phone image. The phone screenshot (else the thumbnail) is its poster.
+        video: z
+          .string()
+          .regex(/^\/videos\/[\w-]+\.mp4$/, "Use /videos/name.mp4")
+          .optional(),
 
-      // --- description: front matter, so it cannot be missing ---
-      description: z.string(),
+        // --- description: front matter, so it cannot be missing ---
+        description: z.string(),
 
-      // --- tech stack, grouped so it scans ---
-      stack: z.object({
-        language: z.array(z.string()).default([]),
-        framework: z.array(z.string()).default([]),
-        data: z.array(z.string()).default([]),
-        tooling: z.array(z.string()).default([]),
+        // --- tech stack, grouped so it scans ---
+        stack: z.object({
+          language: z.array(z.string()).default([]),
+          framework: z.array(z.string()).default([]),
+          data: z.array(z.string()).default([]),
+          tooling: z.array(z.string()).default([]),
+        }),
+        tags: z.array(z.string()).max(3), // the ones shown on the card
+
+        // --- gallery: one image is a hero, not a gallery ---
+        gallery: z
+          .array(z.object({ src: image(), alt: z.string() }))
+          .min(2)
+          .max(6)
+          .optional(),
+
+        // --- external links, rendered only when present ---
+        links: z
+          .object({
+            live: z.url().optional(),
+            source: z.url().optional(),
+            appStore: z.url().optional(),
+            googlePlay: z.url().optional(),
+          })
+          .default({}),
+
+        draft: z.boolean().default(false), // excluded from production builds
+      })
+      .refine((p) => !p.phone || p.phoneAlt, {
+        message: "phone needs a phoneAlt describing the screenshot",
+        path: ["phoneAlt"],
       }),
-      tags: z.array(z.string()).max(3), // the ones shown on the card
-
-      // --- gallery: one image is a hero, not a gallery ---
-      gallery: z
-        .array(z.object({ src: image(), alt: z.string() }))
-        .min(2)
-        .max(6)
-        .optional(),
-
-      // --- external links, rendered only when present ---
-      links: z
-        .object({
-          live: z.url().optional(),
-          source: z.url().optional(),
-        })
-        .default({}),
-
-      draft: z.boolean().default(false), // excluded from production builds
-    }),
 });
 
 const experience = defineCollection({

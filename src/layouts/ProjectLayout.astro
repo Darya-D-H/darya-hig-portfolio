@@ -11,7 +11,7 @@
  * @example
  * <ProjectLayout project={entry} adjacent={getAdjacent(all, entry.id)} />
  */
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import { render, type CollectionEntry } from "astro:content";
 import Section from "@/components/layout/Section.astro";
 import Gallery from "@/components/sections/Gallery.astro";
@@ -19,6 +19,8 @@ import ProjectPager from "@/components/sections/ProjectPager.astro";
 import SpecRow from "@/components/sections/SpecRow.astro";
 import Chevron from "@/components/ui/Chevron.astro";
 import Eyebrow from "@/components/ui/Eyebrow.astro";
+import PhoneFrame from "@/components/ui/PhoneFrame.astro";
+import PreviewToggle from "@/components/ui/PreviewToggle.astro";
 import TextLink from "@/components/ui/TextLink.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import type { Neighbour } from "@/lib/projects";
@@ -51,6 +53,32 @@ const stackGroups = [
   { label: "Data", items: p.stack.data },
   { label: "Tooling", items: p.stack.tooling },
 ].filter((group) => group.items.length > 0);
+
+const links = (
+  [
+    [p.links.live, "View live site"],
+    [p.links.appStore, "View on the App Store"],
+    [p.links.googlePlay, "Get it on Google Play"],
+    [p.links.source, "View source"],
+  ] as const
+).flatMap(([href, label]) => (href ? [{ href, label }] : []));
+
+// A phone project shows its iPhone as the hero, with these facts beside it
+// in place of the Overview and Stack rows.
+const facts = p.phone
+  ? [
+      ...overview.map((item) => ({ ...item, wide: false })),
+      ...stackGroups.map(({ label, items }) => ({
+        label,
+        value: items.join(" · "),
+        wide: true,
+      })),
+    ]
+  : [];
+const poster =
+  p.phone && p.video
+    ? await getImage({ src: p.phone, width: 786, format: "webp" })
+    : undefined;
 ---
 
 <BaseLayout
@@ -75,19 +103,62 @@ const stackGroups = [
     </header>
 
     {/* The LCP element: loaded first, never revealed. */}
-    <Image
-      src={p.hero ?? p.thumbnail}
-      alt={p.heroAlt ?? p.thumbnailAlt}
-      widths={[640, 980, 1280, 1960]}
-      sizes="(min-width: 1069px) 980px, (min-width: 735px) 692px, calc(100vw - 44px)"
-      loading="eager"
-      fetchpriority="high"
-      class="mt-12 w-full rounded-card"
-    />
+    {p.phone ? (
+      <div class="phone-hero" data-preview={p.video ? p.title : undefined}>
+        <div class="hero-device">
+          <PhoneFrame>
+            {p.video ? (
+              <video
+                muted
+                loop
+                playsinline
+                disablepictureinpicture
+                preload="none"
+                poster={poster?.src}
+                aria-label={p.phoneAlt}
+                data-preview-video
+              >
+                <source src={p.video} type="video/mp4" />
+              </video>
+            ) : (
+              <Image
+                src={p.phone}
+                alt={p.phoneAlt ?? ""}
+                widths={[440, 660, 880]}
+                sizes="(min-width: 735px) 288px, 50vw"
+                loading="eager"
+                fetchpriority="high"
+              />
+            )}
+          </PhoneFrame>
+          {p.video && <PreviewToggle title={p.title} class="mx-auto mt-6" />}
+        </div>
+        {facts.length > 0 && (
+          <dl class="facts">
+            {facts.map(({ label, value, wide }) => (
+              <div class:list={[wide && "wide"]}>
+                <dt class="text-body-sm text-text-secondary">{label}</dt>
+                <dd class="mt-1 text-body-lg">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+    ) : (
+      <Image
+        src={p.hero ?? p.thumbnail}
+        alt={p.heroAlt ?? p.thumbnailAlt}
+        widths={[640, 980, 1280, 1960]}
+        sizes="(min-width: 1069px) 980px, (min-width: 735px) 692px, calc(100vw - 44px)"
+        loading="eager"
+        fetchpriority="high"
+        class="mt-12 w-full rounded-card"
+      />
+    )}
 
     {/* The sheet: each row draws the hairline above it, the sheet the last. */}
     <div class="mt-16 border-b border-border-subtle">
-      {overview.length > 0 && (
+      {!p.phone && overview.length > 0 && (
         <SpecRow id="overview" label="Overview">
           <dl class="flex flex-wrap gap-x-12 gap-y-4">
             {overview.map(({ label, value }) => (
@@ -116,7 +187,7 @@ const stackGroups = [
         </SpecRow>
       )}
 
-      {stackGroups.length > 0 && (
+      {!p.phone && stackGroups.length > 0 && (
         <SpecRow id="stack" label="Stack">
           <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {stackGroups.map(({ label, items }) => (
@@ -135,23 +206,16 @@ const stackGroups = [
         </SpecRow>
       )}
 
-      {(p.links.live || p.links.source) && (
+      {links.length > 0 && (
         <SpecRow id="links" label="Links">
-          <ul class="flex flex-wrap gap-x-8">
-            {p.links.live && (
+          <ul class="flex flex-wrap gap-x-8 gap-y-2">
+            {links.map(({ href, label }) => (
               <li>
-                <TextLink href={p.links.live} standalone external chevron>
-                  View live site
+                <TextLink href={href} standalone external chevron>
+                  {label}
                 </TextLink>
               </li>
-            )}
-            {p.links.source && (
-              <li>
-                <TextLink href={p.links.source} standalone external chevron>
-                  View source
-                </TextLink>
-              </li>
-            )}
+            ))}
           </ul>
         </SpecRow>
       )}
@@ -189,4 +253,58 @@ const stackGroups = [
   .prose :global(p + p) {
     margin-top: var(--space-4);
   }
+
+  /*
+   * A phone project's hero: the iPhone centred at half the column with the
+   * facts below, Year and Role sharing a line; from md the phone sits on
+   * the left with the facts beside it in one column.
+   */
+  .phone-hero {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-10);
+    margin-top: var(--space-12);
+  }
+
+  .hero-device {
+    width: min(50%, 16rem);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+    justify-self: stretch;
+  }
+
+  .facts .wide {
+    grid-column: 1 / -1;
+  }
+
+  /* 45.9375rem is the md breakpoint (--breakpoint-md). */
+  @media (width >= 45.9375rem) {
+    .phone-hero {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-16);
+    }
+
+    .hero-device {
+      width: clamp(14rem, 26vw, 18rem);
+    }
+
+    .facts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .facts .wide {
+      grid-column: auto;
+    }
+  }
 </style>
+
+<script>
+  import { initPreviewVideos } from "@/lib/preview-video";
+
+  document.addEventListener("astro:page-load", initPreviewVideos);
+</script>

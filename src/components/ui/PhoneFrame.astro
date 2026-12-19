@@ -1,0 +1,148 @@
+---
+/**
+ * PhoneFrame
+ *
+ * Draws an iPhone around a bare portrait screenshot or screen recording: a
+ * titanium band with side buttons, the black glass edge, the Dynamic Island
+ * and the home indicator. Only the screen is uploaded; the frame is CSS, so
+ * one screenshot works in both themes (the band turns black titanium in
+ * dark). Every size is a share of the frame's width (cqw), taken from
+ * iPhone 16 Pro proportions, so it scales to whatever width it is given.
+ * See docs/03-components.md §4.1a.
+ *
+ * @example
+ * <PhoneFrame><Image src={phone} alt={phoneAlt} /></PhoneFrame>
+ */
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={["device", className]}>
+  <div class="phone">
+    <div class="glass">
+      <div class="screen">
+        <slot />
+      </div>
+      <span class="island" aria-hidden="true"></span>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* The frame's width is the unit: 1cqw is 1% of it. */
+  .device {
+    container-type: inline-size;
+    width: 100%;
+  }
+
+  /* 71.5 x 149.6mm, the band 0.55% of the height, the corners 12.3%. */
+  .phone {
+    position: relative;
+    aspect-ratio: 71.5 / 149.6;
+    padding: 1.15cqw;
+    border-radius: 25.7cqw;
+    background: linear-gradient(
+      135deg,
+      var(--color-phone-band),
+      var(--color-phone-band-shade) 28%,
+      var(--color-phone-band-light) 50%,
+      var(--color-phone-band-shade) 74%,
+      var(--color-phone-band)
+    );
+    box-shadow: var(--shadow-phone);
+  }
+
+  /* Action button and volume keys on the left, side button on the right. */
+  .phone::before,
+  .phone::after {
+    content: "";
+    position: absolute;
+    width: 1.6cqw;
+    background-color: var(--color-phone-button);
+  }
+
+  .phone::before {
+    left: -1.25cqw;
+    top: 17%;
+    height: 5%;
+    border-radius: 0.8cqw 0 0 0.8cqw;
+    box-shadow:
+      0 15.7cqw 0 var(--color-phone-button),
+      0 33.5cqw 0 var(--color-phone-button);
+  }
+
+  .phone::after {
+    right: -1.25cqw;
+    top: 27%;
+    height: 10%;
+    border-radius: 0 0.8cqw 0.8cqw 0;
+  }
+
+  .glass {
+    position: relative;
+    height: 100%;
+    padding: 2.3cqw;
+    border-radius: 24.6cqw;
+    background-color: var(--color-phone-glass);
+  }
+
+  .screen {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 22.4cqw;
+    background-color: var(--color-phone-glass);
+  }
+
+  .screen > :global(img),
+  .screen > :global(video) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Home indicator: difference keeps it visible on light and dark screens. */
+  .screen::after {
+    content: "";
+    position: absolute;
+    bottom: 1.9cqw;
+    left: 32%;
+    width: 36%;
+    height: 1.4cqw;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-white);
+    mix-blend-mode: difference;
+  }
+
+  .island {
+    position: absolute;
+    top: 5cqw;
+    left: 50%;
+    width: 28%;
+    height: 7.5cqw;
+    translate: -50% 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-phone-glass);
+  }
+
+  /* The front camera's lens. */
+  .island::after {
+    content: "";
+    position: absolute;
+    top: 30%;
+    right: 18%;
+    height: 40%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 35% 35%,
+      var(--color-phone-lens),
+      var(--color-phone-glass) 70%
+    );
+  }
+</style>

@@ -7,13 +7,20 @@
  * by the summary in secondary ink. The whole slide is one link through
  * .row-link (global.css): the title is the <a>, so its accessible name is
  * just the title. No card fill, no tags.
- * See docs/03-components.md §4.1.
+ *
+ * A project with a `phone` screenshot shows it in a PhoneFrame instead of
+ * the 16:10 image; WorkStrip makes that slide narrow, at the same height.
+ * A project with a `video` plays it as a silent loop in either shape, with
+ * a play/pause button beside the caption (preview-video.ts).
+ * See docs/03-components.md §4.1 and §4.1a.
  *
  * @example
  * <ProjectSlide project={entry} headingLevel="h2" priority />
  */
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
+import PhoneFrame from "@/components/ui/PhoneFrame.astro";
+import PreviewToggle from "@/components/ui/PreviewToggle.astro";
 
 interface Props {
   project: CollectionEntry<"projects">;
@@ -24,19 +31,75 @@ interface Props {
 }
 
 const { project, headingLevel: Heading = "h3", priority = false } = Astro.props;
-const { title, summary, thumbnail, thumbnailAlt } = project.data;
+const { title, summary, thumbnail, thumbnailAlt, phone, phoneAlt, video } =
+  project.data;
+
+// The still shown before the loop plays, and instead of it with reduced motion.
+const poster = video
+  ? await getImage({
+      src: phone ?? thumbnail,
+      width: phone ? 660 : 1470,
+      format: "webp",
+    })
+  : undefined;
+const videoAlt = phone ? phoneAlt : thumbnailAlt;
 ---
 
-<article class="row-link slide group rounded-card">
-  <Image
-    src={thumbnail}
-    alt={thumbnailAlt}
-    widths={[480, 735, 1040, 1470]}
-    sizes="(min-width: 1069px) 735px, (min-width: 735px) 519px, 83vw"
-    loading={priority ? "eager" : "lazy"}
-    fetchpriority={priority ? "high" : undefined}
-    class="aspect-16/10 w-full rounded-card object-cover"
-  />
+<article
+  class:list={["row-link slide group rounded-card", video && "has-video"]}
+  data-preview={video ? title : undefined}
+>
+  {phone ? (
+    <PhoneFrame class="media">
+      {video ? (
+        <video
+          muted
+          loop
+          playsinline
+          disablepictureinpicture
+          preload="none"
+          poster={poster?.src}
+          aria-label={videoAlt}
+          data-preview-video
+        >
+          <source src={video} type="video/mp4" />
+        </video>
+      ) : (
+        <Image
+          src={phone}
+          alt={phoneAlt ?? ""}
+          widths={[336, 440, 660]}
+          sizes="(min-width: 1069px) 220px, 168px"
+          loading={priority ? "eager" : "lazy"}
+          fetchpriority={priority ? "high" : undefined}
+        />
+      )}
+    </PhoneFrame>
+  ) : video ? (
+    <video
+      class="media slide-media w-full rounded-card object-cover"
+      muted
+      loop
+      playsinline
+      disablepictureinpicture
+      preload="none"
+      poster={poster?.src}
+      aria-label={videoAlt}
+      data-preview-video
+    >
+      <source src={video} type="video/mp4" />
+    </video>
+  ) : (
+    <Image
+      src={thumbnail}
+      alt={thumbnailAlt}
+      widths={[480, 735, 1040, 1470]}
+      sizes="(min-width: 1069px) 735px, (min-width: 735px) 519px, 83vw"
+      loading={priority ? "eager" : "lazy"}
+      fetchpriority={priority ? "high" : undefined}
+      class="media slide-media w-full rounded-card object-cover"
+    />
+  )}
   <div class="mt-4 max-w-content-md text-body text-text-secondary">
     <Heading class="inline font-semibold text-text-primary group-hover:underline">
       <a href={`/projects/${project.id}`} data-row-link>
@@ -45,6 +108,7 @@ const { title, summary, thumbnail, thumbnailAlt } = project.data;
     </Heading>{" "}
     {summary}
   </div>
+  {video && <PreviewToggle title={title} class="mt-2" />}
 </article>
 
 <style>
@@ -52,5 +116,20 @@ const { title, summary, thumbnail, thumbnailAlt } = project.data;
   .slide:hover,
   .slide:has(:focus-visible) {
     background-color: transparent;
+  }
+
+  /*
+   * With a video, the button sits in its own column beside the caption. It
+   * comes after the title link and is positioned, so it paints above the
+   * link's stretched overlay and takes its own clicks.
+   */
+  .has-video {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-2);
+  }
+
+  .has-video > :global(.media) {
+    grid-column: 1 / -1;
   }
 </style>

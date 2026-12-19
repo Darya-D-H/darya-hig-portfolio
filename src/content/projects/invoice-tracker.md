@@ -9,6 +9,9 @@ role: "Solo developer"
 projectType: "Web application"
 thumbnail: "../../assets/projects/invoice-tracker/card.png"
 thumbnailAlt: "Invoice list showing five invoices, two of them marked overdue in red"
+phone: "../../assets/projects/invoice-tracker/phone.png"
+phoneAlt: "Invoice list on a phone: €4,820 outstanding, Kite Coffee overdue"
+video: "/videos/invoice-tracker.mp4"
 hero: "../../assets/projects/invoice-tracker/hero.png"
 heroAlt: "Invoice Tracker dashboard with totals for paid, due and overdue invoices"
 tags: ["PHP", "Laravel", "MySQL"]
@@ -25,13 +28,13 @@ description: >
   and a weekly digest email. Describe one real decision and the reason behind
   it.
 gallery:
-  - src: "../../assets/projects/invoice-tracker/list.png"
+  - src: "../../assets/projects/invoice-tracker/list-phone.png"
     alt: "Invoice list filtered to overdue invoices, sorted by days late"
-  - src: "../../assets/projects/invoice-tracker/detail.png"
+  - src: "../../assets/projects/invoice-tracker/detail-phone.png"
     alt: "Single invoice with line items and a payment history timeline"
-  - src: "../../assets/projects/invoice-tracker/digest.png"
+  - src: "../../assets/projects/invoice-tracker/digest-phone.png"
     alt: "Weekly digest email listing three invoices that fall due next week"
-  - src: "../../assets/projects/invoice-tracker/settings.png"
+  - src: "../../assets/projects/invoice-tracker/settings-phone.png"
     alt: "Settings page with default payment terms set to 30 days"
 links:
   live: "https://example.com"

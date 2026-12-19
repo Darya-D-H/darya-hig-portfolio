@@ -9,6 +9,8 @@ role: "Designer and developer"
 projectType: "Static website"
 thumbnail: "../../assets/projects/portfolio-site/card.png"
 thumbnailAlt: "This portfolio's home page with the hero headline and three featured project cards"
+phone: "../../assets/projects/portfolio-site/phone.png"
+phoneAlt: "This portfolio's Home page on a phone, the signature over the dot grid"
 hero: "../../assets/projects/portfolio-site/hero.png"
 tags: ["Astro", "TypeScript", "Tailwind CSS"]
 stack:
@@ -21,12 +23,14 @@ description: >
   a documented token system, no client framework and three small scripts.
   Every page is checked for accessibility in CI.
 gallery:
-  - src: "../../assets/projects/portfolio-site/home.png"
-    alt: "Home page at desktop width with the about section below the hero"
-  - src: "../../assets/projects/portfolio-site/project.png"
-    alt: "A project detail page showing its description and stack"
-  - src: "../../assets/projects/portfolio-site/menu.png"
-    alt: "Mobile menu open over the home page on a phone-sized screen"
+  - src: "../../assets/projects/portfolio-site/phone.png"
+    alt: "Home page on a phone: the dotted signature hero above Selected work"
+  - src: "../../assets/projects/portfolio-site/projects-phone.png"
+    alt: "Projects page on a phone listing three projects"
+  - src: "../../assets/projects/portfolio-site/resume-phone.png"
+    alt: "Résumé page on a phone: experience, education and a certificate"
+  - src: "../../assets/projects/portfolio-site/menu-phone.png"
+    alt: "Mobile menu open with Projects, Résumé and Contact"
 links:
   live: "https://example.com"
   source: "https://github.com/Darya-D-H/darya-hig-portfolio"
