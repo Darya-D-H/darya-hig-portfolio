@@ -19,6 +19,6 @@ export const site = {
 /** The three global nav links, in order. Home is the wordmark. */
 export const navLinks = [
   { href: "/projects", label: "Projects" },
-  { href: "/experience", label: "Experience" },
+  { href: "/resume", label: "Résumé" },
   { href: "/contact", label: "Contact" },
 ] as const;

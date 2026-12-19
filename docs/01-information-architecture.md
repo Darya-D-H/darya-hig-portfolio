@@ -10,20 +10,20 @@
 /                        Home          — hero, about, selected work
 /projects                Projects      — all projects in a work strip
 /projects/[slug]         Project       — detail page, one per project (6 at launch)
-/experience              Experience    — year chapters, roles then education
+/resume                  Résumé        — one line per entry: roles, education, certificates
 /contact                 Contact       — email button and social links
 /terms                   Terms of Use  — ownership and terms, linked from the footer only
 /404                     Not found
 ```
 
-Four top-level pages, plus Terms of Use, which only the footer links to. There is no About page; the about content is a section on Home. There is no Resume page in v1.
+Four top-level pages, plus Terms of Use, which only the footer links to. There is no About page; the about content is a section on Home. The Résumé page is the career history; a downloadable PDF is still out of scope.
 
 ### Navigation model
 
 The global nav shows three links. Home is reached via the wordmark on the left, which is standard on apple.com and saves a slot.
 
 ```
-[ Darya ]           Projects   Experience   Contact   [ ◐ ]
+[ Darya ]           Projects   Résumé       Contact   [ ◐ ]
 ```
 
 The last control is the theme toggle (added 2026-12-02): one button that switches between light and dark. Below 735px it sits in the bar beside the menu button, so it never hides inside the menu. Details in [docs/03-components.md](03-components.md) §2.3a.
@@ -176,70 +176,52 @@ The Skills page and Home's skills band were removed on 2026-12-17, at Darya's re
 
 ---
 
-## 6. Experience — `/experience`
+## 6. Résumé — `/resume`
 
-| Element                 | Content                                                                               |
-| ----------------------- | ------------------------------------------------------------------------------------- |
-| Page header, white band | Eyebrow `Career`; h1 `Experience`; one-line intro                                     |
-| Roles, white band       | One chapter per role, newest first                                                    |
-| Education, white band   | Visible h2 `Education`, after a hairline; one chapter per qualification, newest first |
+Renamed from Experience on 2026-12-19, because the page holds roles, education and certificates. `/experience` redirects here (`redirects` in `astro.config.mjs`); the redirect page is not in the sitemap.
 
-Education lives here rather than on a page of its own (decided with Darya, 2026-11-24): a recruiter reads it beside the work history, and one or two entries would make a thin page. The roles band keeps its visually hidden h2, because the page's h1 already names it.
+| Element                 | Content                                                          |
+| ----------------------- | ---------------------------------------------------------------- |
+| Page header, white band | Eyebrow `Career`; h1 `Résumé`; one-line intro                    |
+| Experience              | Visible h2 `Experience`; one row per role, newest first          |
+| Education               | Visible h2 `Education`; one row per qualification, newest first  |
+| Certificates            | Visible h2 `Certificates`; one row per certificate, newest first |
 
-### Year chapters (restyle, 2026-12-02)
+Education and certificates live here rather than on pages of their own (decided with Darya, 2026-11-24 and 2026-12-19): a recruiter reads them beside the work history, and a few entries would make a thin page.
 
-No line, no dots, no cards. Each role is a chapter that opens with the year it started, set large:
+### Just the essentials (redesign, 2026-12-19)
+
+Darya chose this from four rounds of demos: skimmable beats pretty, and the year chapters and timelines were too crowded. Every entry is one line, years then title and place, between hairlines:
 
 ```
-2024
-Software Developer
-Company · Jan 2024 — Present · Remote
-• Shipped …
-• Cut …
-
-2022
-Junior Developer
-Company · Mar 2022 — Dec 2023
-• Built …
+EXPERIENCE
+2024 – now     Software Developer · Company
+2022 – 2024    Junior Developer · Company
 ```
 
-| Element   | Token                                   | Notes                                                                |
-| --------- | --------------------------------------- | -------------------------------------------------------------------- |
-| Year      | `text-hero`, tertiary ink               | The start year. `aria-hidden="true"`: the dates line already says it |
-| Title     | `text-headline`, `mt-2`                 | `<h3>`                                                               |
-| Meta line | `text-body-sm`, secondary ink, `mt-2`   | Organisation · dates · location, as before                           |
-| Points    | `text-body`, `mt-4`, `max-w-content-md` | Bulleted list; omitted when empty                                    |
+Each row is a `<details name="resume">` whose `<summary>` is the line. Its panel holds a one-line result, then the full dates, location and credential ID in secondary ink, then a "Show credential" link and the organisation's link where they exist.
 
-- Chapters are separated by `--space-16` (64px). Above 1068px the year sits in the first of four columns, level with the title, and the chapter in the other three; at and below 1068px the year sits above the title.
-- Two roles starting in the same year both show the year; nothing is merged.
-- Tertiary ink at `text-hero` size passes the 3:1 large-text minimum in both themes: `#86868b` on white is 3.6:1, `#6e6e73` on black 4.1:1. It is only used at large-text size.
-- Education uses the same chapter at a smaller year (`text-headline`), so the two halves read as one history with a clear order of importance.
-
-Deliberately not the hairline-and-dots timeline of the first version, and not an alternating zigzag: the year itself is the marker, so nothing decorative is needed to carry it.
+- **Desktop (hover and a fine pointer):** hovering a row reveals its panel; clicking pins it open.
+- **Touch:** tapping a row opens it; a small chevron shows that it can.
+- **One open at a time:** the shared `name` makes opening a row close the one that was open, across all three lists. No JavaScript.
+- The panel slides open with `::details-content` (0fr to 1fr) only under `prefers-reduced-motion: no-preference`; a closed panel is `visibility: hidden`, so its links are out of the tab order.
+- From 735px the years take a fixed first column (`--size-resume-years`) and the panel lines up with the title; below it the place drops under the title and the years sit at the right.
 
 ### Semantics
 
-Each list is an ordered list (`<ol>`), one `<li>` per entry, each holding an `<article>` with an `<h3>` naming the role or qualification, and the organisation and dates in a `<p>` with each date in a `<time>` element. The large year is hidden from assistive technology.
+Each list is an `<ol>` under its h2, one `<li>` per entry. The title is an `<h3>` inside the `<summary>`, and every date in the panel is a `<time datetime="YYYY-MM">`.
 
-### Node content
+### Entry content
 
-| Field           | Placeholder                                                                             |
-| --------------- | --------------------------------------------------------------------------------------- |
-| Role            | `TODO: Software Developer`                                                              |
-| Company         | `TODO: Company name`                                                                    |
-| Dates           | `TODO: 2024 — Present`                                                                  |
-| Location / mode | `TODO: Remote` _(optional)_                                                             |
-| Bullets         | 2–4 achievement lines, each starting with a verb and, where possible, carrying a number |
+| Field    | Placeholder                                                                |
+| -------- | -------------------------------------------------------------------------- |
+| Role     | `TODO: Software Developer`                                                 |
+| Company  | `TODO: Company name`                                                       |
+| Dates    | `YYYY-MM`; no end date reads as now                                        |
+| Location | `TODO: Remote` _(optional)_                                                |
+| Summary  | One line on the result, starting with a verb and, where possible, a number |
 
-### Education
-
-| Field         | Placeholder                                                               |
-| ------------- | ------------------------------------------------------------------------- |
-| Qualification | `TODO: BSc Computer Science`                                              |
-| Institution   | `TODO: University Name`                                                   |
-| Dates         | `2017 — 2021`; no end date reads as Present                               |
-| Location      | `TODO: City` _(optional)_                                                 |
-| Details       | 0–3 lines: a final project, honours, coursework worth naming _(optional)_ |
+Education has the same fields with qualification and institution, and its summary is optional. A certificate has a name, issuer, issue month and optional credential ID and URL; its row shows the issue year alone.
 
 ---
 
@@ -304,7 +286,7 @@ Every page except Home and 404 opens with the same block: eyebrow, h1, one-line 
 | Home           | white → grey → white                  |
 | Projects       | white throughout                      |
 | Project detail | white throughout → grey (closing CTA) |
-| Experience     | white throughout                      |
+| Résumé         | white throughout                      |
 
 Since the 2026-12 restyle, the list pages are single white sheets ruled by hairlines, the way a tech-specs page is. Grey bands are kept for Home's rhythm and the detail page's closing CTA.
 | Contact | white |

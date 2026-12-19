@@ -32,12 +32,11 @@ The state list is not boilerplate. The most common failure in a portfolio build 
 | `WorkStrip`        | sections | yes (`featured-scroll.ts`) | home, projects                         |
 | `ProjectSlide`     | sections | no                         | home, projects                         |
 | `SpecRow`          | sections | no                         | project detail                         |
-| `Timeline`         | sections | no                         | experience (year chapters)             |
-| `TimelineNode`     | sections | no                         | experience (one chapter)               |
+| `ResumeList`       | sections | no (native `<details>`)    | résumé (one list per section)          |
 | `Signature`        | ui       | no (CSS animation)         | home hero                              |
 | `ProjectPager`     | sections | no                         | project detail                         |
 | `ErrorPage`        | sections | no                         | 404                                    |
-| `PageHeader`       | sections | no                         | experience, terms                      |
+| `PageHeader`       | sections | no                         | résumé, terms                          |
 | `Gallery`          | sections | yes (lightbox)             | project detail                         |
 | `Lightbox`         | sections | yes                        | project detail                         |
 | `ContactPanel`     | sections | yes (`copy-email.ts`)      | contact                                |
@@ -265,20 +264,21 @@ Markup: a `<section aria-labelledby={id}>` with a hairline `border-top`. Above 7
 
 Removed with the Skills page and Home's skills band on 2026-12-17.
 
-### 4.2 `Timeline` / `TimelineNode` — year chapters
+### 4.2 `ResumeList` — one line per entry
 
-Same names, same data path (`TimelineEntry` from `src/lib/timeline.ts`, dates from `src/lib/dates.ts`), new rendering. The hairline, the dots, their pseudo-elements and the `Card` are gone.
+Replaced `Timeline` and `TimelineNode` on 2026-12-19 (Résumé redesign, [docs/01-information-architecture.md](01-information-architecture.md) §6). Props: `id`, `heading` and `entries`, a `ResumeEntry[]` built by `fromRole`, `fromEducation` and `fromCertificate` in `src/lib/resume.ts`; the years come from `formatYearRange` in `src/lib/dates.ts`.
 
-`<ol>` with one `<li>` per entry, each an `<article>`:
+A visible h2 (`text-eyebrow`, secondary ink) over an `<ol>` with a hairline above it and one below each `<li>`. Each entry is a `<details class="resume-row" name="resume">`:
 
-| Element   | Token                                                            | Notes                                                                       |
-| --------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Year      | `text-hero` (roles) or `text-headline` (education), tertiary ink | The start year, `aria-hidden="true"`. Its size comes from a `yearSize` prop |
-| Title     | `text-headline`                                                  | `<h3>`                                                                      |
-| Meta line | `text-body-sm`, secondary ink                                    | Organisation (linked when it has a URL) · `<time>` range · location         |
-| Points    | `text-body`, bulleted                                            | Omitted when empty                                                          |
+| Element | Token                         | Notes                                                                   |
+| ------- | ----------------------------- | ----------------------------------------------------------------------- |
+| Years   | `text-body-sm`, secondary ink | `2022 – 2024`, `2024 – now`, or the issue year of a certificate         |
+| Title   | `text-body`, semibold         | `<h3>` inside the `<summary>`, followed by `· place`                    |
+| Result  | `text-body`                   | The one-line `summary`; omitted when absent                             |
+| Meta    | `text-body-sm`, secondary ink | `<time>` dates or "Issued", location, credential ID                     |
+| Links   | `TextLink` standalone         | "Show credential" (external) and the organisation, when they have a URL |
 
-Above 1068px the year takes column 1 of a four-column grid, level with the title, and the rest takes columns 2–4; at and below it the year sits above the title. Entries are `--space-16` apart. `Timeline` keeps its `id`, `heading` and `headingHidden` props; `tone` goes, because the page is white throughout. The education list starts with a hairline `Divider` and a visible h2.
+The row is at least `--size-touch` tall. Hover reveals the panel only under `(hover: hover) and (pointer: fine)`; under `(hover: none)` a chevron shows instead and a tap opens it. The shared `name` keeps one row open across the page. Styles live in `global.css` (`.resume-*`), because `::details-content` and the open/hover states can't be written as Tailwind utilities without arbitrary values.
 
 ### 4.2a `Signature`
 

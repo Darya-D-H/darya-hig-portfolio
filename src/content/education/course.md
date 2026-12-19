@@ -1,6 +1,6 @@
 ---
-# The minimal record: no location and no details, to check nothing is left behind.
-qualification: "TODO: Certificate or course name"
+# The minimal record: no location and no summary, to check nothing is left behind.
+qualification: "TODO: Course name"
 institution: "TODO: Provider"
 startDate: "2022-01"
 endDate: "2022-04"

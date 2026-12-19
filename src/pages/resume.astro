@@ -1,31 +1,35 @@
 ---
 import { getCollection } from "astro:content";
 import PageHeader from "@/components/sections/PageHeader.astro";
-import Timeline from "@/components/sections/Timeline.astro";
+import ResumeList from "@/components/sections/ResumeList.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { fromEducation, fromRole } from "@/lib/timeline";
+import { fromCertificate, fromEducation, fromRole } from "@/lib/resume";
 
 const roles = await getCollection("experience");
 const education = await getCollection("education");
+const certificates = await getCollection("certificates");
 ---
 
 <BaseLayout
-  title="Experience"
-  description="TODO: Darya's roles so far, newest first, with what each one achieved, and his education."
+  title="Résumé"
+  description="TODO: Darya's roles so far, education and certificates, newest first."
 >
-  <PageHeader eyebrow="Career" title="Experience">
+  <PageHeader eyebrow="Career" title="Résumé">
     TODO: One line on the kind of teams and products you have worked on.
   </PageHeader>
-  <Timeline
-    id="roles"
-    heading="Roles"
-    headingHidden
+  <ResumeList
+    id="experience"
+    heading="Experience"
     entries={roles.map(({ data }) => fromRole(data))}
   />
-  <Timeline
+  <ResumeList
     id="education"
     heading="Education"
-    yearSize="headline"
     entries={education.map(({ data }) => fromEducation(data))}
+  />
+  <ResumeList
+    id="certificates"
+    heading="Certificates"
+    entries={certificates.map(({ data }) => fromCertificate(data))}
   />
 </BaseLayout>

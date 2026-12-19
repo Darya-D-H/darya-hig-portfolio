@@ -9,7 +9,7 @@ export const PAGES = [
   "/projects/booking-widget",
   "/projects/cli-toolkit",
   "/projects/portfolio-site",
-  "/experience",
+  "/resume",
   "/contact",
   "/terms",
 ] as const;
@@ -17,6 +17,6 @@ export const PAGES = [
 /** The three global nav links, as their pages' h1 reads. */
 export const NAV = [
   { href: "/projects", label: "Projects", h1: "Projects" },
-  { href: "/experience", label: "Experience", h1: "Experience" },
+  { href: "/resume", label: "Résumé", h1: "Résumé" },
   { href: "/contact", label: "Contact", h1: "Let's talk." },
 ] as const;

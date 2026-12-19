@@ -75,12 +75,12 @@ const experience = defineCollection({
     startDate: yearMonth,
     endDate: yearMonth.optional(), // absent means current
     location: z.string().optional(),
-    bullets: z.array(z.string()).min(2).max(4),
+    summary: z.string(), // one line: what the role achieved
     order: z.number().int().positive(),
   }),
 });
 
-/** Shown on the Experience page, below the roles. */
+/** Shown on the Résumé page, below the roles. */
 const education = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/education" }),
   schema: z.object({
@@ -90,9 +90,22 @@ const education = defineCollection({
     startDate: yearMonth,
     endDate: yearMonth.optional(), // absent means in progress
     location: z.string().optional(),
-    details: z.array(z.string()).max(3).default([]),
+    summary: z.string().optional(), // one line, such as honours or a project
     order: z.number().int().positive(),
   }),
 });
 
-export const collections = { projects, experience, education };
+/** Shown on the Résumé page, below education. */
+const certificates = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/certificates" }),
+  schema: z.object({
+    name: z.string(), // "Cloud Practitioner"
+    issuer: z.string(),
+    issued: yearMonth,
+    credentialId: z.string().optional(),
+    credentialUrl: z.url().optional(), // the issuer's verification page
+    order: z.number().int().positive(),
+  }),
+});
+
+export const collections = { projects, experience, education, certificates };

@@ -9,7 +9,7 @@ const PAGES = [
   { name: "home", path: "/" },
   { name: "projects", path: "/projects" },
   { name: "project", path: "/projects/invoice-tracker" },
-  { name: "experience", path: "/experience" },
+  { name: "resume", path: "/resume" },
   { name: "contact", path: "/contact" },
   { name: "not-found", path: "/no-such-page" },
 ] as const;
