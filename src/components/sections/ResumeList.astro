@@ -1,0 +1,129 @@
+---
+/**
+ * ResumeList
+ *
+ * One of the Résumé page's three lists (experience, education,
+ * certificates): a small visible h2, then one line per entry on hairlines,
+ * newest first. A line is years, title and place, nothing else. Its detail
+ * (one summary line, the full dates, a credential link) opens under it: on
+ * hover where the device can hover, on tap or Enter everywhere. Each line is
+ * a native <details> sharing one name across the page, so opening one closes
+ * the others, with no script. Each collection is mapped to a ResumeEntry
+ * first (src/lib/resume.ts), so this never knows which it shows.
+ * See docs/03-components.md §4.2 and docs/01-information-architecture.md §6.
+ *
+ * @example
+ * <ResumeList id="experience" heading="Experience"
+ *   entries={roles.map(({ data }) => fromRole(data))} />
+ */
+import Section from "@/components/layout/Section.astro";
+import Reveal from "@/components/ui/Reveal.astro";
+import TextLink from "@/components/ui/TextLink.astro";
+import { formatYearMonth as display, formatYearRange } from "@/lib/dates";
+import { byOrder, type ResumeEntry } from "@/lib/resume";
+
+interface Props {
+  /** Prefix for the id of the heading that names the list. */
+  id: string;
+  heading: string;
+  entries: ResumeEntry[];
+}
+
+const { id, heading } = Astro.props;
+const entries = byOrder(Astro.props.entries);
+const headingId = `${id}-heading`;
+---
+
+{entries.length > 0 && (
+  <Section labelledBy={headingId} padding="none" class="pb-12 md:pb-16">
+    <Reveal>
+      <h2 id={headingId} class="text-eyebrow text-text-secondary">
+        {heading}
+      </h2>
+      <ol class="mt-3 border-t border-border-subtle">
+        {entries.map((entry) => (
+          <li class="border-b border-border-subtle">
+            <details class="resume-row" name="resume">
+              <summary class="resume-line">
+                <span class="resume-years text-body-sm text-text-secondary">
+                  {formatYearRange(
+                    entry.startDate,
+                    entry.endDate,
+                    entry.single,
+                  )}
+                </span>
+                <span class="resume-what">
+                  <h3 class="inline text-body font-semibold">{entry.title}</h3>
+                  <span class="resume-place text-body text-text-secondary">
+                    <span aria-hidden="true" class="resume-dot">
+                      {" "}
+                      ·{" "}
+                    </span>
+                    {entry.place}
+                  </span>
+                </span>
+                <span class="resume-chevron" aria-hidden="true" />
+              </summary>
+              <div class="resume-panel">
+                <div class="resume-panel-inner">
+                  {entry.summary && <p class="text-body">{entry.summary}</p>}
+                  <p class="text-body-sm text-text-secondary">
+                    {entry.single ? (
+                      <>
+                        Issued{" "}
+                        <time datetime={entry.startDate}>
+                          {display(entry.startDate)}
+                        </time>
+                      </>
+                    ) : (
+                      <>
+                        <time datetime={entry.startDate}>
+                          {display(entry.startDate)}
+                        </time>
+                        {" — "}
+                        {entry.endDate ? (
+                          <time datetime={entry.endDate}>
+                            {display(entry.endDate)}
+                          </time>
+                        ) : (
+                          "Present"
+                        )}
+                      </>
+                    )}
+                    {entry.location && (
+                      <>
+                        <span aria-hidden="true"> · </span>
+                        {entry.location}
+                      </>
+                    )}
+                    {entry.credentialId && (
+                      <>
+                        <span aria-hidden="true"> · </span>
+                        Credential ID {entry.credentialId}
+                      </>
+                    )}
+                  </p>
+                  {entry.credentialUrl && (
+                    <TextLink
+                      href={entry.credentialUrl}
+                      standalone
+                      external
+                      chevron
+                    >
+                      Show credential
+                    </TextLink>
+                  )}
+                  {entry.placeUrl && (
+                    <TextLink href={entry.placeUrl} standalone external chevron>
+                      {entry.place}
+                    </TextLink>
+                  )}
+                </div>
+              </div>
+            </details>
+          </li>
+        ))}
+      </ol>
+    </Reveal>
+  </Section>
+)}

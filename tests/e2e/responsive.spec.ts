@@ -19,7 +19,7 @@ for (const path of [...PAGES, "/no-such-page"]) {
 // On a screen taller than the page, the space left above the footer belongs
 // to the page's last band, so a grey band meets the grey footer instead of
 // leaving a strip of page white between them. Seen at 2560 × 1440,
-// and on Projects and Experience at 4K. One project only: the viewports are
+// and on Projects and the Résumé at 4K. One project only: the viewports are
 // set here.
 test.describe("tall screens", () => {
   test.beforeEach(() => {

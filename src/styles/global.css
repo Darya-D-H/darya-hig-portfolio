@@ -257,6 +257,8 @@
   --size-focus-offset: 2px;
   --size-hairline: 1px;
   --size-menu-width: 220px;
+  /* The Résumé list's years column, from md: fits "2022 – 2024". */
+  --size-resume-years: 7.5rem;
   --size-signature: 36rem;
   --size-hero-min-height: calc(100svh - var(--size-nav-height));
 }
@@ -621,5 +623,167 @@
   .row-link:has([data-row-link]:focus-visible) {
     outline: var(--size-focus-ring) solid var(--color-focus);
     outline-offset: var(--size-focus-offset);
+  }
+
+  /*
+   * The Résumé list (docs/03-components.md §4.2). Each entry is a native
+   * <details>: the <summary> is the one visible line, and its panel opens
+   * on tap or Enter, or on hover where the device has a fine pointer. The
+   * shared name="resume" keeps one open at a time. ::details-content stays
+   * rendered and collapses to zero rows, so the panel can slide open;
+   * browsers without it simply show and hide the panel.
+   */
+  .resume-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "what years chevron";
+    align-items: baseline;
+    column-gap: var(--space-4);
+    min-height: var(--size-touch-min);
+    padding-block: var(--space-4);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .resume-line::-webkit-details-marker {
+    display: none;
+  }
+
+  .resume-line:focus-visible {
+    outline: var(--size-focus-ring) solid var(--color-focus);
+    outline-offset: var(--size-focus-offset);
+    border-radius: var(--radius-xs);
+  }
+
+  .resume-years {
+    grid-area: years;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .resume-what {
+    grid-area: what;
+  }
+
+  /* On a phone the place goes under the title, without the dot. */
+  .resume-place {
+    display: block;
+  }
+
+  .resume-dot {
+    display: none;
+  }
+
+  .resume-chevron {
+    grid-area: chevron;
+    display: none;
+    align-self: center;
+    width: var(--space-2);
+    height: var(--space-2);
+    border-right: var(--size-focus-ring) solid var(--color-text-tertiary);
+    border-bottom: var(--size-focus-ring) solid var(--color-text-tertiary);
+    transform: translateY(-25%) rotate(45deg);
+  }
+
+  .resume-row[open] .resume-chevron {
+    transform: translateY(25%) rotate(225deg);
+  }
+
+  .resume-row::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    content-visibility: visible;
+  }
+
+  .resume-row[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+
+  /* Collapsed content stays out of the tab order and the accessibility tree. */
+  .resume-panel {
+    min-height: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
+
+  .resume-row[open] .resume-panel {
+    visibility: visible;
+  }
+
+  .resume-panel-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+    padding-bottom: var(--space-4);
+    max-width: var(--container-content-md);
+  }
+
+  @media (min-width: 735px) {
+    .resume-line {
+      grid-template-columns: var(--size-resume-years) minmax(0, 1fr) auto;
+      grid-template-areas: "years what chevron";
+      column-gap: var(--space-5);
+    }
+
+    .resume-place {
+      display: inline;
+    }
+
+    .resume-dot {
+      display: inline;
+    }
+
+    .resume-panel-inner {
+      padding-left: calc(var(--size-resume-years) + var(--space-5));
+      max-width: none;
+    }
+  }
+
+  /* No hover on touch screens: the chevron says a line opens on tap. */
+  @media (hover: none) {
+    .resume-chevron {
+      display: block;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .resume-row:hover::details-content {
+      grid-template-rows: 1fr;
+    }
+
+    .resume-row:hover .resume-panel {
+      visibility: visible;
+    }
+  }
+
+  /* Slower, gentler slide with the text fading in behind it (Darya, 2026-12-19). */
+  @media (prefers-reduced-motion: no-preference) {
+    .resume-row::details-content {
+      transition: grid-template-rows var(--duration-reveal) var(--ease-nav);
+    }
+
+    .resume-panel {
+      transition: visibility var(--duration-reveal) allow-discrete;
+    }
+
+    .resume-panel-inner {
+      opacity: 0;
+      transition: opacity var(--duration-reveal) var(--ease-nav);
+    }
+
+    .resume-row[open] .resume-panel-inner {
+      opacity: 1;
+    }
+
+    .resume-chevron {
+      transition: transform var(--duration-reveal) var(--ease-nav);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .resume-row:hover .resume-panel-inner {
+      opacity: 1;
+    }
   }
 }

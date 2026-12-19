@@ -232,72 +232,82 @@ test("a featured row is one link, named by its title, ringed as a row", async ({
   await expect(row.getByRole("link")).toHaveCSS("outline-style", "none");
 });
 
-test.describe("Experience", () => {
-  test("roles come first, then Education as its own named band", async ({
+test.describe("Résumé", () => {
+  test("experience, education and certificates are three named lists", async ({
     page,
   }) => {
-    await page.goto("/experience");
+    await page.goto("/resume");
     const h2s = await page.locator("main h2").allTextContents();
-    expect(h2s.map((t) => t.trim())).toEqual(["Roles", "Education"]);
+    expect(h2s.map((t) => t.trim())).toEqual([
+      "Experience",
+      "Education",
+      "Certificates",
+    ]);
+    await expect(page.locator("main ol")).toHaveCount(3);
+  });
+
+  test("each entry is one line whose detail stays closed until asked for", async ({
+    page,
+  }) => {
+    await page.goto("/resume");
+    const rows = page.locator("main ol > li details");
+    expect(await rows.count()).toBeGreaterThan(0);
+    for (const row of await rows.all()) {
+      await expect(row.locator("summary h3")).toHaveCount(1);
+      await expect(row).not.toHaveAttribute("open");
+    }
+    // Closed detail is hidden, so its links are out of the tab order.
     await expect(
-      page.getByRole("heading", { level: 2, name: "Education" }),
+      page.getByRole("link", { name: /Show credential/ }),
+    ).toBeHidden();
+  });
+
+  test("opening an entry closes the one that was open", async ({ page }) => {
+    await page.goto("/resume");
+    const lines = page.locator("main summary");
+    await lines.nth(0).click();
+    await expect(page.locator("main details[open]")).toHaveCount(1);
+    await lines.nth(1).click();
+    await expect(page.locator("main details[open]")).toHaveCount(1);
+    await expect(page.locator("main details").nth(1)).toHaveAttribute("open");
+  });
+
+  test("an open certificate shows its credential link", async ({ page }) => {
+    await page.goto("/resume");
+    const cert = page
+      .locator('section[aria-labelledby="certificates-heading"] details')
+      .first();
+    await cert.locator("summary").click();
+    await expect(
+      cert.getByRole("link", { name: /Show credential/ }),
     ).toBeVisible();
   });
 
-  test("each qualification is an article with an h3 and machine-readable dates", async ({
-    page,
-  }) => {
-    await page.goto("/experience");
-    const items = page.locator(
-      'section[aria-labelledby="education-heading"] ol > li',
-    );
-    await expect(items).toHaveCount(2);
-    for (const item of await items.all()) {
-      await expect(item.locator("article h3")).toHaveCount(1);
-      for (const time of await item.locator("time").all()) {
-        expect(await time.getAttribute("datetime")).toMatch(/^\d{4}-\d{2}$/);
-      }
+  test("every date is machine-readable", async ({ page }) => {
+    await page.goto("/resume");
+    const times = await page.locator("main time").all();
+    expect(times.length).toBeGreaterThan(0);
+    for (const time of times) {
+      expect(await time.getAttribute("datetime")).toMatch(/^\d{4}-\d{2}$/);
     }
   });
 
-  test("roles and education are two ordered lists of year chapters", async ({
+  test("an entry without a summary or location leaves nothing behind", async ({
     page,
   }) => {
-    await page.goto("/experience");
-    await expect(page.locator("main ol")).toHaveCount(2);
-    const chapters = await page
-      .locator("main ol > li article")
-      .evaluateAll((articles) =>
-        articles.map((article) => {
-          const year = article.firstElementChild;
-          return {
-            hidden: year?.getAttribute("aria-hidden"),
-            matchesStart:
-              article
-                .querySelector("time")
-                ?.getAttribute("datetime")
-                ?.startsWith(year?.textContent?.trim() ?? "-") ?? false,
-          };
-        }),
-      );
-    expect(chapters.length).toBeGreaterThan(0);
-    // The large year is the start year, and only for the eye.
-    for (const chapter of chapters) {
-      expect(chapter).toEqual({ hidden: "true", matchesStart: true });
-    }
-  });
-
-  test("an entry without details or location leaves nothing behind", async ({
-    page,
-  }) => {
-    await page.goto("/experience");
+    await page.goto("/resume");
     const minimal = page
-      .locator('section[aria-labelledby="education-heading"] article')
-      .filter({ hasText: "Certificate or course name" });
-    await expect(minimal.locator("ul")).toHaveCount(0);
-    await expect(minimal.locator("p")).toHaveText(
-      /^TODO: Provider · Jan 2022 — Apr 2022$/,
-    );
+      .locator('section[aria-labelledby="education-heading"] details')
+      .filter({ hasText: "Course name" });
+    await minimal.locator("summary").click();
+    const panel = minimal.locator(".resume-panel-inner");
+    await expect(panel.locator("p")).toHaveCount(1);
+    await expect(panel.locator("p")).toHaveText(/^Jan 2022 — Apr 2022$/);
+  });
+
+  test("the old /experience address lands on the Résumé", async ({ page }) => {
+    await page.goto("/experience");
+    await expect(page).toHaveURL(/\/resume$/);
   });
 });
 

@@ -12,6 +12,9 @@ export default defineConfig({
   // form, matching every link and the host (wrangler.jsonc).
   trailingSlash: "never",
   output: "static",
+  // The page was /experience until it became the Résumé (2026-12-19); old
+  // links and bookmarks land on the new address.
+  redirects: { "/experience": "/resume" },
   integrations: [
     // The 404 is noindex and served at any unknown URL: never listed.
     sitemap({

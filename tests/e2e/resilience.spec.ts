@@ -36,6 +36,7 @@ async function problems(page: Page): Promise<string[]> {
       const style = getComputedStyle(el);
       if (style.clipPath === "inset(50%)") continue; // visually hidden
       if (el.closest("dialog, #mobile-menu")) continue; // closed overlays
+      if (el.closest("details:not([open])")) continue; // collapsed on purpose
       const clips = [style.overflowX, style.overflowY].some((o) =>
         ["hidden", "clip"].includes(o),
       );

@@ -4,7 +4,7 @@
 
 Content lives in Astro content collections — Markdown files with typed front matter, validated by Zod at build time. A typo in a field name fails the build rather than rendering an empty section, which is the entire reason for using collections over hardcoded arrays in a component.
 
-Three collections: `projects`, `experience`, `education`. A fourth, `skills`, was removed with the Skills page on 2026-12-17.
+Four collections: `projects`, `experience`, `education`, `certificates`. A fourth, `skills`, was removed with the Skills page on 2026-12-17.
 
 ---
 
@@ -174,7 +174,7 @@ const experience = defineCollection({
     startDate: yearMonth, // "2024-03", for <time datetime>
     endDate: yearMonth.optional(), // absent means current
     location: z.string().optional(),
-    bullets: z.array(z.string()).min(2).max(4),
+    summary: z.string(), // one line on the result
     order: z.number().int().positive(),
   }),
 });
@@ -184,7 +184,7 @@ const experience = defineCollection({
 
 **`endDate` absent means current**, which is cleaner than a `current: boolean` that can contradict an end date.
 
-**`bullets` is capped at 4.** Four achievement lines per role is the limit of what gets read on a portfolio. Anything longer belongs on a CV.
+**`summary` is one line.** It replaced `bullets` on 2026-12-19: the Résumé page shows one result per role, opened on hover or tap, because Darya found more text too crowded. Anything longer belongs on a CV.
 
 ### Example
 
@@ -194,10 +194,7 @@ role: "TODO: Software Developer"
 company: "TODO: Company Name"
 startDate: "2024-03"
 location: "TODO: Remote"
-bullets:
-  - "TODO: Start with a verb and include a number where you honestly can."
-  - "TODO: Name a technical decision you made and its effect."
-  - "TODO: Something about collaboration, review, or mentoring."
+summary: "TODO: One line on what you achieved. Start with a verb and include a number where you honestly can."
 order: 1
 ---
 ```
@@ -206,7 +203,7 @@ order: 1
 
 ## 2a. `education`
 
-One file per qualification at `src/content/education/<slug>.md`, shown on the Experience page below the roles (added 2026-11-24).
+One file per qualification at `src/content/education/<slug>.md`, shown on the Résumé page below the roles (added 2026-11-24).
 
 ```ts
 const education = defineCollection({
@@ -218,15 +215,37 @@ const education = defineCollection({
     startDate: yearMonth,
     endDate: yearMonth.optional(), // absent means in progress
     location: z.string().optional(),
-    details: z.array(z.string()).max(3).default([]),
+    summary: z.string().optional(),
     order: z.number().int().positive(),
   }),
 });
 ```
 
-Dates follow the `experience` rules: `YYYY-MM` strings, and an absent `endDate` means in progress. `details` is optional and capped at three, because education on a portfolio is a line, not a transcript.
+Dates follow the `experience` rules: `YYYY-MM` strings, and an absent `endDate` means in progress. `summary` is optional, because education on a portfolio is a line, not a transcript.
 
-Two placeholder entries, so both shapes are tested: `degree.md` with every field and one detail line, and `course.md` with no location and no details.
+Two placeholder entries, so both shapes are tested: `degree.md` with every field, and `course.md` with no location and no summary.
+
+---
+
+## 2b. `certificates`
+
+One file per certificate at `src/content/certificates/<slug>.md`, shown on the Résumé page below education (added 2026-12-19).
+
+```ts
+const certificates = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/certificates" }),
+  schema: z.object({
+    name: z.string(),
+    issuer: z.string(),
+    issued: yearMonth,
+    credentialId: z.string().optional(),
+    credentialUrl: z.url().optional(), // the issuer's verification page
+    order: z.number().int().positive(),
+  }),
+});
+```
+
+The row shows the issue year; the panel shows "Issued May 2024", the credential ID, and a "Show credential" link to `credentialUrl`. Two placeholders: `cloud.md` with every field and `scrum.md` with fewer.
 
 ---
 
