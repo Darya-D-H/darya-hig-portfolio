@@ -22,7 +22,6 @@ export interface ResumeEntry {
   summary?: string;
   credentialId?: string;
   credentialUrl?: string;
-  order: number;
 }
 
 type Role = CollectionEntry<"experience">["data"];
@@ -38,7 +37,6 @@ export function fromRole(role: Role): ResumeEntry {
     endDate: role.endDate,
     location: role.location,
     summary: role.summary,
-    order: role.order,
   };
 }
 
@@ -51,7 +49,6 @@ export function fromEducation(entry: Education): ResumeEntry {
     endDate: entry.endDate,
     location: entry.location,
     summary: entry.summary,
-    order: entry.order,
   };
 }
 
@@ -63,11 +60,19 @@ export function fromCertificate(entry: Certificate): ResumeEntry {
     single: true,
     credentialId: entry.credentialId,
     credentialUrl: entry.credentialUrl,
-    order: entry.order,
   };
 }
 
-/** Newest first: ascending `order`, which the content files set. */
-export function byOrder(entries: ResumeEntry[]): ResumeEntry[] {
-  return [...entries].sort((a, b) => a.order - b.order);
+/** The date a row is sorted by: its end, or its start for a certificate. */
+function sortDate(e: ResumeEntry): string {
+  return e.single ? e.startDate : (e.endDate ?? "9999-99"); // no end = current, so newest
+}
+
+/** Newest first: current entries on top, then by end date, then start date. */
+export function byDate(entries: ResumeEntry[]): ResumeEntry[] {
+  return [...entries].sort(
+    (a, b) =>
+      sortDate(b).localeCompare(sortDate(a)) ||
+      b.startDate.localeCompare(a.startDate),
+  );
 }

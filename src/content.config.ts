@@ -15,7 +15,10 @@ const yearMonth = z
   .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use YYYY-MM, for example 2024-03");
 
 const projects = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/projects" }),
+  loader: glob({
+    pattern: ["**/*.md", "!**/_*.md"],
+    base: "./src/content/projects",
+  }),
   schema: ({ image }) =>
     z
       .object({
@@ -84,7 +87,10 @@ const projects = defineCollection({
 });
 
 const experience = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/experience" }),
+  loader: glob({
+    pattern: ["**/*.md", "!**/_*.md"],
+    base: "./src/content/experience",
+  }),
   schema: z.object({
     role: z.string(),
     company: z.string(),
@@ -93,13 +99,15 @@ const experience = defineCollection({
     endDate: yearMonth.optional(), // absent means current
     location: z.string().optional(),
     summary: z.string(), // one line: what the role achieved
-    order: z.number().int().positive(),
   }),
 });
 
 /** Shown on the Résumé page, below the roles. */
 const education = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/education" }),
+  loader: glob({
+    pattern: ["**/*.md", "!**/_*.md"],
+    base: "./src/content/education",
+  }),
   schema: z.object({
     qualification: z.string(), // "BSc Computer Science"
     institution: z.string(),
@@ -108,20 +116,21 @@ const education = defineCollection({
     endDate: yearMonth.optional(), // absent means in progress
     location: z.string().optional(),
     summary: z.string().optional(), // one line, such as honours or a project
-    order: z.number().int().positive(),
   }),
 });
 
 /** Shown on the Résumé page, below education. */
 const certificates = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/certificates" }),
+  loader: glob({
+    pattern: ["**/*.md", "!**/_*.md"],
+    base: "./src/content/certificates",
+  }),
   schema: z.object({
     name: z.string(), // "Cloud Practitioner"
     issuer: z.string(),
     issued: yearMonth,
     credentialId: z.string().optional(),
     credentialUrl: z.url().optional(), // the issuer's verification page
-    order: z.number().int().positive(),
   }),
 });
 
