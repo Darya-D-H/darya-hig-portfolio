@@ -20,7 +20,7 @@ import Section from "@/components/layout/Section.astro";
 import Reveal from "@/components/ui/Reveal.astro";
 import TextLink from "@/components/ui/TextLink.astro";
 import { formatYearMonth as display, formatYearRange } from "@/lib/dates";
-import { byOrder, type ResumeEntry } from "@/lib/resume";
+import { byDate, type ResumeEntry } from "@/lib/resume";
 
 interface Props {
   /** Prefix for the id of the heading that names the list. */
@@ -30,7 +30,7 @@ interface Props {
 }
 
 const { id, heading } = Astro.props;
-const entries = byOrder(Astro.props.entries);
+const entries = byDate(Astro.props.entries);
 const headingId = `${id}-heading`;
 ---
 

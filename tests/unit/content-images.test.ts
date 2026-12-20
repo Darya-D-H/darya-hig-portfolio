@@ -17,7 +17,10 @@ const markdownFiles = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) return markdownFiles(path);
-    return entry.name.endsWith(".md") ? [path] : [];
+    // _template.md files are skipped by the site too (src/content.config.ts).
+    return entry.name.endsWith(".md") && !entry.name.startsWith("_")
+      ? [path]
+      : [];
   });
 
 describe("content images", () => {

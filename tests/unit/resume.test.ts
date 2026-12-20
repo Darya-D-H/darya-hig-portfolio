@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  byOrder,
-  fromCertificate,
-  fromEducation,
-  fromRole,
-} from "@/lib/resume";
+import { byDate, fromCertificate, fromEducation, fromRole } from "@/lib/resume";
 
 describe("fromRole", () => {
   it("maps a role onto the shared row shape", () => {
@@ -16,7 +11,6 @@ describe("fromRole", () => {
         startDate: "2024-03",
         location: "Remote",
         summary: "Did a thing.",
-        order: 1,
       }),
     ).toEqual({
       title: "Engineer",
@@ -26,7 +20,6 @@ describe("fromRole", () => {
       endDate: undefined,
       location: "Remote",
       summary: "Did a thing.",
-      order: 1,
     });
   });
 });
@@ -39,7 +32,6 @@ describe("fromEducation", () => {
         institution: "University",
         startDate: "2017-09",
         endDate: "2021-06",
-        order: 2,
       }),
     ).toMatchObject({
       title: "BSc Computer Science",
@@ -47,7 +39,6 @@ describe("fromEducation", () => {
       startDate: "2017-09",
       endDate: "2021-06",
       summary: undefined,
-      order: 2,
     });
   });
 });
@@ -61,7 +52,6 @@ describe("fromCertificate", () => {
         issued: "2024-05",
         credentialId: "CP-1",
         credentialUrl: "https://verify.example/CP-1",
-        order: 1,
       }),
     ).toEqual({
       title: "Cloud Practitioner",
@@ -70,21 +60,46 @@ describe("fromCertificate", () => {
       single: true,
       credentialId: "CP-1",
       credentialUrl: "https://verify.example/CP-1",
-      order: 1,
     });
   });
 });
 
-describe("byOrder", () => {
-  it("puts the lowest order first without changing the input", () => {
-    const entry = (order: number) => ({
-      title: `t${order}`,
+describe("byDate", () => {
+  const row = (title: string, startDate: string, endDate?: string) => ({
+    title,
+    place: "p",
+    startDate,
+    endDate,
+  });
+
+  it("puts current entries first, then the latest end date", () => {
+    const input = [
+      row("old", "2018-01", "2019-06"),
+      row("current", "2024-03"),
+      row("recent", "2020-01", "2024-02"),
+    ];
+    expect(byDate(input).map((e) => e.title)).toEqual([
+      "current",
+      "recent",
+      "old",
+    ]);
+    expect(input.map((e) => e.title)).toEqual(["old", "current", "recent"]);
+  });
+
+  it("breaks a tie on end date by the later start", () => {
+    const input = [row("long", "2015-01"), row("short", "2023-01")];
+    expect(byDate(input).map((e) => e.title)).toEqual(["short", "long"]);
+  });
+
+  it("sorts certificates by their issue date", () => {
+    const cert = (title: string, issued: string) => ({
+      title,
       place: "p",
-      startDate: "2020-01",
-      order,
+      startDate: issued,
+      single: true,
     });
-    const input = [entry(3), entry(1), entry(2)];
-    expect(byOrder(input).map((e) => e.order)).toEqual([1, 2, 3]);
-    expect(input.map((e) => e.order)).toEqual([3, 1, 2]);
+    expect(
+      byDate([cert("a", "2022-05"), cert("b", "2024-01")]).map((e) => e.title),
+    ).toEqual(["b", "a"]);
   });
 });

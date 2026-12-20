@@ -23,7 +23,10 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod"; // Astro 7 ships Zod 4 here
 
 const projects = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/projects" }),
+  loader: glob({
+    pattern: ["**/*.md", "!**/_*.md"],
+    base: "./src/content/projects",
+  }),
   schema: ({ image }) =>
     z.object({
       // --- identity ---
@@ -171,7 +174,10 @@ const yearMonth = z
   .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use YYYY-MM, for example 2024-03");
 
 const experience = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/experience" }),
+  loader: glob({
+    pattern: ["**/*.md", "!**/_*.md"],
+    base: "./src/content/experience",
+  }),
   schema: z.object({
     role: z.string(),
     company: z.string(),
@@ -180,7 +186,6 @@ const experience = defineCollection({
     endDate: yearMonth.optional(), // absent means current
     location: z.string().optional(),
     summary: z.string(), // one line on the result
-    order: z.number().int().positive(),
   }),
 });
 ```
@@ -188,6 +193,8 @@ const experience = defineCollection({
 **Dates are `YYYY-MM` strings, not `Date` objects.** A role that started in March 2024 did not start on 1 March at midnight; a `Date` invents a precision that does not exist and introduces timezone bugs where a role can appear to start a month early. The string is used directly in `<time datetime="2024-03">` and formatted for display separately.
 
 **`endDate` absent means current**, which is cleaner than a `current: boolean` that can contradict an end date.
+
+**Sorted by date, not by an `order` field** (2026-12-20). Each Résumé list is newest first: current entries on top, then by end date, then by start date; certificates by issue date (`byDate` in `src/lib/resume.ts`). Adding an entry never means renumbering the others.
 
 **`summary` is one line.** It replaced `bullets` on 2026-12-19: the Résumé page shows one result per role, opened on hover or tap, because Darya found more text too crowded. Anything longer belongs on a CV.
 
@@ -200,7 +207,6 @@ company: "TODO: Company Name"
 startDate: "2024-03"
 location: "TODO: Remote"
 summary: "TODO: One line on what you achieved. Start with a verb and include a number where you honestly can."
-order: 1
 ---
 ```
 
@@ -212,7 +218,10 @@ One file per qualification at `src/content/education/<slug>.md`, shown on the R�
 
 ```ts
 const education = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/education" }),
+  loader: glob({
+    pattern: ["**/*.md", "!**/_*.md"],
+    base: "./src/content/education",
+  }),
   schema: z.object({
     qualification: z.string(), // "BSc Computer Science"
     institution: z.string(),
@@ -221,7 +230,6 @@ const education = defineCollection({
     endDate: yearMonth.optional(), // absent means in progress
     location: z.string().optional(),
     summary: z.string().optional(),
-    order: z.number().int().positive(),
   }),
 });
 ```
@@ -238,14 +246,16 @@ One file per certificate at `src/content/certificates/<slug>.md`, shown on the R
 
 ```ts
 const certificates = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/certificates" }),
+  loader: glob({
+    pattern: ["**/*.md", "!**/_*.md"],
+    base: "./src/content/certificates",
+  }),
   schema: z.object({
     name: z.string(),
     issuer: z.string(),
     issued: yearMonth,
     credentialId: z.string().optional(),
     credentialUrl: z.url().optional(), // the issuer's verification page
-    order: z.number().int().positive(),
   }),
 });
 ```
