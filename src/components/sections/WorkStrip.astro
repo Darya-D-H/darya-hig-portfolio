@@ -53,52 +53,55 @@ const {
   class:list={["bg-surface py-16 md:py-20 lg:py-25", className]}
   data-scroller
 >
-  <Container>
-    <div class="flex items-end justify-between gap-6">
-      <div>
-        <slot name="header" />
-      </div>
-      <div class="controls hidden shrink-0 items-center gap-4 md:flex">
-        <button type="button" class="control" data-scroller-prev>
-          <span class="sr-only">Previous project</span>
-          <Chevron direction="back" />
-        </button>
-        <span class="bar" aria-hidden="true">
-          <span class="thumb" data-scroller-thumb></span>
-        </span>
-        <button type="button" class="control" data-scroller-next>
-          <span class="sr-only">Next project</span>
-          <Chevron />
-        </button>
-      </div>
-    </div>
-  </Container>
-
-  <ul class="track mt-12 flex gap-4 md:gap-6" data-scroller-track>
-    {projects.map((project, i) => (
-      <Reveal
-        as="li"
-        delay={staggerDelay(i)}
-        enabled={!(first && i === 0)}
-        class:list={[
-          "shrink-0",
-          project.data.phone ? "slide-phone" : "slide-wide",
-        ]}
-      >
-        <ProjectSlide
-          project={project}
-          headingLevel={headingLevel}
-          priority={first && i === 0}
-        />
-      </Reveal>
-    ))}
-  </ul>
-
-  {Astro.slots.has("default") && (
+  {/* One block, so a band made a flex column (class) can centre it. */}
+  <div>
     <Container>
-      <slot />
+      <div class="flex items-end justify-between gap-6">
+        <div>
+          <slot name="header" />
+        </div>
+        <div class="controls hidden shrink-0 items-center gap-4 md:flex">
+          <button type="button" class="control" data-scroller-prev>
+            <span class="sr-only">Previous project</span>
+            <Chevron direction="back" />
+          </button>
+          <span class="bar" aria-hidden="true">
+            <span class="thumb" data-scroller-thumb></span>
+          </span>
+          <button type="button" class="control" data-scroller-next>
+            <span class="sr-only">Next project</span>
+            <Chevron />
+          </button>
+        </div>
+      </div>
     </Container>
-  )}
+
+    <ul class="track mt-12 flex gap-4 md:gap-6" data-scroller-track>
+      {projects.map((project, i) => (
+        <Reveal
+          as="li"
+          delay={staggerDelay(i)}
+          enabled={!(first && i === 0)}
+          class:list={[
+            "shrink-0",
+            project.data.phone ? "slide-phone" : "slide-wide",
+          ]}
+        >
+          <ProjectSlide
+            project={project}
+            headingLevel={headingLevel}
+            priority={first && i === 0}
+          />
+        </Reveal>
+      ))}
+    </ul>
+
+    {Astro.slots.has("default") && (
+      <Container>
+        <slot />
+      </Container>
+    )}
+  </div>
 </section>
 
 <style>

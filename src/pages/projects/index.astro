@@ -16,13 +16,15 @@ const projects = sortProjects(await getCollection("projects"), {
 >
   {/* Home's work strip with the page header as its header: every project,
       the buttons level with the intro. Slide titles are h2s under the h1.
-      flex-1: the strip's script, not the band, is main's last child. */}
+      flex-1: the strip's script, not the band, is main's last child.
+      flex justify-center: on tall screens the strip sits in the middle of
+      the space between nav and footer, not at the top. */}
   <WorkStrip
     projects={projects}
     labelledBy="page-title"
     headingLevel="h2"
     first
-    class="flex-1"
+    class="flex flex-1 flex-col justify-center"
   >
     <Fragment slot="header">
       <Eyebrow>Work</Eyebrow>
