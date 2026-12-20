@@ -337,11 +337,11 @@ test.describe("Résumé", () => {
     await page.goto("/resume");
     const minimal = page
       .locator('section[aria-labelledby="education-heading"] details')
-      .filter({ hasText: "Course name" });
+      .filter({ hasText: "Software Engineering" });
     await minimal.locator("summary").click();
     const panel = minimal.locator(".resume-panel-inner");
     await expect(panel.locator("p")).toHaveCount(1);
-    await expect(panel.locator("p")).toHaveText(/^Jan 2022 — Apr 2022$/);
+    await expect(panel.locator("p")).toHaveText(/^Nov 2024 — Present$/);
   });
 
   test("the old /experience address lands on the Résumé", async ({ page }) => {
